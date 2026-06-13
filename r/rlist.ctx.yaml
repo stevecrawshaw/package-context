@@ -1,0 +1,880 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'rlist'. Use this context to write correct code using rlist functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: rlist
+version: 0.4.6.2
+language: R
+description: A Toolbox for Non-Tabular Data Manipulation
+---
+kind: function
+name: list.parse
+exported: true
+signature: list.parse(x, ...) UseMethod("list.parse")
+arguments:
+  '...': Additional parameters passed to converter function
+  type: The type of data to parse. Currently json and yaml are supported.
+  x: An object
+returns: list object representing the data in x
+examples:
+- code: x <- data.frame(a=1:3,type=c('A','C','B'))
+- code: list.parse(x)
+- code: x <- matrix(rnorm(1000),ncol=5)
+---
+kind: function
+name: list.sample
+exported: true
+signature: list.sample(.data, size, replace = FALSE, weight = 1, prob = NULL)
+arguments:
+  .data: A list or vector
+  prob: A vector of probability weights for obtaining the elements of the list being sampled.
+  replace: logical. Should sampling be with replacement?
+  size: integer. The size of the sample
+  weight: A lambda expression to determine the weight of each list member, which only takes effect if prob is NULL.
+examples:
+- code: x <- list(a = 1, b = c(1,2,3), c = c(2,3,4))
+- code: list.sample(x, 2, weight = sum(.))
+---
+kind: function
+name: list.all
+exported: true
+signature: list.all(.data, cond, na.rm = FALSE)
+arguments:
+  .data: A list or vector
+  cond: A logical lambda expression
+  na.rm: logical. If true NA values are ignored in the evaluation.
+returns: TRUE if cond is evaluated to be TRUE for all elements in .data.
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.all(x, type=='B')
+- code: list.all(x, mean(unlist(score))>=6)
+---
+kind: function
+name: list.any
+exported: true
+signature: list.any(.data, cond, na.rm = FALSE)
+arguments:
+  .data: A list or vector
+  cond: A logical lambda expression
+  na.rm: logical. If true NA values are ignored in the evaluation.
+returns: TRUE if cond is evaluated to be TRUE for any element in .data.
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.any(x,type=='B')
+- code: list.any(x,mean(unlist(score))>=6)
+---
+kind: function
+name: list.save
+exported: true
+signature: list.save(x, file, type = tools::file_ext(file), ...)
+arguments:
+  '...': Additional parameters passed to the output function
+  file: The file for output
+  type: The type of output which, by default, is determined by file extension. Currently supports RData, RDS, JSON, YAML.
+  x: The list to save
+returns: x will be returned.
+examples:
+- code: x <- lapply(1:5,function(i) data.frame(a=i,b=i^2))
+- code: list.save(x, 'list.rds')
+- code: list.save(x, 'list.rdata')
+---
+kind: function
+name: list.select
+exported: true
+signature: list.select(.data, ...)
+arguments:
+  '...': A group of implicit labmda expressions
+  .data: A list or vector
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.select(x, type)
+- code: list.select(x, tp = type)
+---
+kind: function
+name: list.first
+exported: true
+signature: list.first(.data, cond)
+arguments:
+  .data: A list or vector
+  cond: a logical lambda expression
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.first(x, score$c1 < 10)
+- code: 'list.first(x, score$c1 < 9 || score$c3 >= 5) # NULL for all results are NA or FALSE'
+---
+kind: function
+name: list.last
+exported: true
+signature: list.last(.data, cond)
+arguments:
+  .data: A list or vector
+  cond: a logical lambda expression
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.last(x, score$c1 < 10)
+- code: 'list.last(x, score$c1 < 9 || score$c3 >= 5) # NULL for all results are NA or FALSE'
+---
+kind: function
+name: list.names
+exported: true
+signature: list.names(.data, expr)
+arguments:
+  .data: A list or vector
+  expr: the expression whose value will be set as the name for each list element. If missing then the names of the list will be returned. If NULL then the names of the list will be removed.
+examples:
+- code: list.names(c(1,2,3))
+- code: list.names(c(a=1,b=2,c=3))
+- code: list.names(c(1,2,3),letters[.])
+---
+kind: function
+name: list.load
+exported: true
+signature: list.load(file, type = tools::file_ext(file), ..., guess = c("json","yaml", "rds", "rdata", "xml"), action = c("none", "merge", "ungroup"), progress = length(file) >=5L) {if (length(file) == 0L)
+arguments:
+  '...': Additional parameters passed to the loader function
+  action: The post-processing action if multiple files are supplied. This parameter will be ignored if only a single file is supplied. 'none' (default) to leave the resulted list as a list of elements corresponding to elements in file vector. 'merge' to merge the list elements iteratively, the later lists always modify the former ones through modifyList. 'ungroup' to ungroup the list elements, especially when each file is a page of elements with identical structure.
+  file: a character vector. The file as input.
+  guess: a character vector to guess iteratively if type of file is unrecognized, NA or empty string.
+  progress: TRUE to show a text progress bar in console while loading files. By default, if file contains 5 elements, then the progress bar will automatically be triggered to indicate loading progress.
+  type: The type of input which, by default, is determined by file extension. Currently supports RData, RDS, JSON, YAML.
+examples:
+- code: list.load('list.rds')
+- code: list.load('list.rdata')
+- code: list.load('list.yaml')
+---
+kind: function
+name: list.is
+exported: true
+signature: list.is(.data, cond, use.names = TRUE)
+purpose: Return a logical vector that indicates if each member of a list satisfies a given condition
+arguments:
+  .data: list
+  cond: A logical lambda expression
+  use.names: logical Should the names of .data be kept?
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.is(x,type=='B')
+- code: list.is(x,min(score$c1,score$c2) >= 8)
+---
+kind: function
+name: list.reverse
+exported: true
+signature: list.reverse(.data)
+arguments:
+  .data: A list or vector
+examples:
+- code: x <- list(a=1,b=2,c=3)
+- code: list.reverse(x)
+---
+kind: function
+name: list.match
+exported: true
+signature: list.match(.data, pattern, ...)
+arguments:
+  '...': Additional parameters to pass to grep
+  .data: A list or vector
+  pattern: character. The regex pattern to match the name of the members
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.match(x,'p[12]')
+- code: list.match(x,'3')
+---
+kind: function
+name: list.serialize
+exported: true
+signature: list.serialize(x, file, type = tools::file_ext(file), ...)
+arguments:
+  '...': Additional parameters passed to the serializer function
+  file: The file for output
+  type: The type of serialization, including native serializer and json serializer, which is by default determined by file extension
+  x: list
+examples:
+- code: x <- list(a=1,b=2,c=3)
+- code: list.serialize(x,'test.dat')
+- code: list.serialize(x,'test.json')
+---
+kind: function
+name: list.unserialize
+exported: true
+signature: list.unserialize(file, type = tolower(tools::file_ext(file)), ...)
+arguments:
+  '...': Additional parameters passed to the unserializer function
+  file: The file as input
+  type: The type of serialization, including native unserializer and json unserializer, which is by default determined by file extension
+examples:
+- code: list.unserialize('test.dat')
+- code: list.unserialize('test.json')
+---
+kind: function
+name: list.filter
+exported: true
+signature: list.filter(.data, ...)
+arguments:
+  '...': logical conditions
+  .data: A list or vector
+returns: elements in .data satisfying all conditions
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.filter(x, type=='B')
+- code: list.filter(x, min(score$c1, score$c2) >= 8)
+---
+kind: function
+name: list.find
+exported: true
+signature: list.find(.data, cond, n = 1L)
+purpose: Find a specific number of elements in a list or vector satisfying a given condition
+arguments:
+  .data: A list or vector
+  cond: A logical lambda expression
+  n: The number of items to find. (n = 1L by default)
+returns: A list or vector of at most n elements in .data found to satisfy cond.
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.find(x, type=='B', 1)
+- code: list.find(x, min(score$c1,score$c2) >= 9)
+---
+kind: function
+name: list.findi
+exported: true
+signature: list.findi(.data, cond, n = 1L)
+purpose: Find the indices of a number of elements in a list or vector satisfying a given condition
+arguments:
+  .data: A list or vector
+  cond: A logical lambda expression
+  n: The number of items to find. (n = 1L by default)
+returns: an integer vector consisting of the elements indices
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.findi(x, type=='B')
+- code: list.findi(x, min(score$c1,score$c2) >= 8)
+---
+kind: function
+name: list.zip
+exported: true
+signature: list.zip(..., use.argnames = TRUE, use.names = TRUE)
+arguments:
+  '...': lists
+  use.argnames: logical. Should the names of the arguments be used as the names of list items?
+  use.names: logical. Should the names of the first argument be used as the zipped list?
+examples:
+- code: x <- list(1,2,3)
+- code: y <- list('x','y','z')
+- code: list.zip(num=x,sym=y)
+---
+kind: function
+name: list.unzip
+exported: true
+signature: list.unzip(.data, .fields = c("intersect", "union"), ..., .aggregate = "simplify2array",.missing = NA)
+arguments:
+  '...': The custom aggregate functions. Can be a named list of functions or character vectors. If a function is specified as a list of functions, then the functions will be evaluated recursively on the result of the field. Use identity to avoid aggregating results. Use NULL to remove certain field.
+  .aggregate: The default aggregate function, by default, simplify2array. Can be a function, character vector or a list of functions. Use identity to avoid aggregating results.
+  .data: A list of elements containing common fields
+  .fields: '''intersect'' to select only common fields for all .data''s elements. ''union'' to select any field that is defined in any elements in .data.'
+  .missing: When .fields is 'union' and some elements do not contain certain fields, then NULL will be replaced by the value of .missing, by default, NA. This often makes the result more friendly.
+examples:
+- code: list.unzip(list(p1 = list(a = 1, b = 2), p2 = list(a = 2, b = 3)))
+- code: list.unzip(list(p1 = list(a = 1, b = 2), p2 = list(a = 2, b = 3, c = 4)))
+- code: list.unzip(list(p1 = list(a = 1, b = 2), p2 = list(a = 2, b = 3, c = 4)), 'union')
+---
+kind: function
+name: list.table
+exported: true
+signature: list.table(.data, ..., table.args = list(useNA = "ifany"))
+arguments:
+  '...': A group of lambda expressions. If missing, table will be directly called upon .data with table.args.
+  .data: A list or vector
+  table.args: list. The additional parameters passed to table
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.table(x, type)
+- code: list.table(x, type, c1 = score$c1)
+---
+kind: function
+name: list.expand
+exported: true
+signature: list.expand(...)
+arguments:
+  '...': vectors or lists
+returns: A list of all combinations of the supplied vectors or lists.
+examples:
+- code: list.expand(x=1:10, y=c("a","b","c"))
+- code: list.expand(x=list(c(1,2), c(2,3)), y = c("a","b","c"))
+- code: |-
+    list.expand(
+    a=list(list(x=1,y="a"), list(x=2, y="b")),
+    b=list(c("x","y"), c("y","z","w")))
+---
+kind: function
+name: list.join
+exported: true
+signature: list.join(x, y, xkey, ykey, ..., keep.order = TRUE)
+arguments:
+  '...': The additional parameters passed to merge.data.frame
+  keep.order: Should the order of x be kept?
+  x: The first list
+  xkey: A lambda expression that determines the key for list x
+  y: The second list
+  ykey: A lambda expression that determines the key for list y, same to xkey if missing
+examples:
+- code: |-
+    l1 <- list(p1=list(name='Ken',age=20),
+    p2=list(name='James',age=21),
+    p3=list(name='Jenny',age=20))
+- code: |-
+    l2 <- list(p1=list(name='Jenny',age=20,type='A'),
+    p2=list(name='Ken',age=20,type='B'),
+    p3=list(name='James',age=22,type='A'))
+- code: list.join(l1, l2, name)
+---
+kind: function
+name: tryGet
+exported: true
+signature: tryGet(symbol, def = NULL, ..., envir = parent.frame())
+arguments:
+  '...': additional parameters passed to exists and get
+  def: the default value if the symbol does not exist
+  envir: the environment to examine whether the symbol exists and get the symbol
+  symbol: the symbol to examine
+examples:
+- code: x <- list(a=c(x=1,y=2),b=c(x=2,p=3))
+- code: list.map(x, tryGet(y,0))
+---
+kind: function
+name: tryEval
+exported: true
+signature: tryEval(expr, def = NULL)
+purpose: Try to evaluate an expression and return a default value if an error occurs or otherwise return its value.
+arguments:
+  def: the default value if an error occurs in the evaluation of expr
+  expr: the expression to evaluate
+examples:
+- code: x <- list(a=c(x=1,y=2),b=c(x=2,p=3))
+- code: list.map(x, tryEval(x+y, NA))
+---
+kind: function
+name: list.count
+exported: true
+signature: list.count(.data, cond)
+arguments:
+  .data: A list or vector
+  cond: A logical lambda expression for each element of .data to evaluate. If cond is missing then the total number of elements in .data will be returned.
+returns: An integer that indicates the number of elements with which cond is evaluated to be TRUE.
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.count(x, type=='B')
+- code: list.count(x, min(unlist(score)) >= 9)
+---
+kind: function
+name: list.flatten
+exported: true
+signature: list.flatten(x, use.names = TRUE, classes = "ANY")
+arguments:
+  classes: A character vector of class names, or "ANY" to match any class.
+  use.names: logical. Should the names of x be kept?
+  x: list
+examples:
+- code: p <- list(a=1,b=list(b1=2,b2=3),c=list(c1=list(c11='a',c12='x'),c2=3))
+- code: list.flatten(p)
+- code: p <- list(a=1,b=list(x="a",y="b",z=10))
+---
+kind: function
+name: list.stack
+exported: true
+signature: list.stack(.data, ..., data.table = FALSE)
+arguments:
+  '...': additional parameters passed to data.table::rbindlist.
+  .data: list of vectors, lists, data.frames or data.tables.
+  data.table: TRUE to keep the result as data.table
+examples:
+- code: x <- lapply(1:3, function(i) { list(a=i,b=i^2) })
+- code: list.stack(x)
+- code: x <- lapply(1:3, function(i) { list(a=i,b=i^2,c=letters[i])})
+---
+kind: function
+name: list.map
+exported: true
+signature: list.map(.data, expr)
+arguments:
+  .data: a list or vector
+  expr: A lambda expression
+returns: A list in which each element is mapped by expr in .data
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.map(x, type)
+- code: list.map(x, min(score$c1,score$c2))
+---
+kind: function
+name: list.mapv
+exported: true
+signature: list.mapv(.data, expr, as, use.names = TRUE)
+arguments:
+  .data: a list or vector
+  as: the mode to corece. Missing to unlist the mapped results.
+  expr: a lambda expression
+  use.names: Should the names of the results be preserved?
+returns: A vector in which each element is mapped by expr in .data
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.mapv(x, type)
+- code: list.mapv(x, min(score$c1,score$c2))
+---
+kind: function
+name: list.maps
+exported: true
+signature: list.maps(expr, ...)
+arguments:
+  '...': Named arguments of lists with equal length. The names of the lists are available as symbols that represent the element for each list.
+  expr: An implicit lambda expression where only .i and .name are defined.
+examples:
+- code: l1 <- list(p1=list(x=1,y=2), p2=list(x=3,y=4), p3=list(x=1,y=3))
+- code: l2 <- list(2,3,5)
+- code: list.maps(a$x*b+a$y,a=l1,b=l2)
+---
+kind: function
+name: list.iter
+exported: true
+signature: list.iter(.data, expr)
+purpose: Iterate a list by evaluating an expression on each list element
+arguments:
+  .data: list
+  expr: A lambda expression
+returns: invisible(.data)
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.iter(x,cat(paste(type,'\n')))
+- code: list.iter(x,cat(str(.)))
+---
+kind: function
+name: list.group
+exported: true
+signature: list.group(.data, ..., sorted = TRUE)
+arguments:
+  '...': One or more expressions in the scope of each element to evaluate as keys
+  .data: A list or vector
+  sorted: TRUE to sort the group keys. Ignored when the key has multiple entries.
+returns: A list of group elements each contain all the elements in .data belonging to the group
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.group(x, type)
+- code: list.group(x, mean(unlist(score)))
+---
+kind: function
+name: list.ungroup
+exported: true
+signature: list.ungroup(.data, level = 1L, ..., group.names = FALSE, sort.names = FALSE)
+arguments:
+  '...': Preserved use of parameter passing
+  .data: list
+  group.names: logical. Should the group names be preserved?
+  level: integer to indicate to which level of list elements should be ungroupped to the first level.
+  sort.names: logical. Should the members be sorted after ungrouping?
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: xg <- list.group(x, type)
+- code: list.ungroup(xg)
+---
+kind: function
+name: list.class
+exported: true
+signature: list.class(.data, ..., sorted = TRUE)
+arguments:
+  '...': keys
+  .data: A list or vector
+  sorted: TRUE to sort the group keys. Ignored when the key has multiple entries.
+returns: a list of possible cases each of which contains elements belonging to the case non-exclusively.
+examples:
+- code: x <-
+- code: |-
+    list(
+    p1=list(name='Ken',age=24,
+    interest=c('reading','music','movies'),
+    lang=list(r=2,csharp=4,python=3)),
+    p2=list(name='James',age=25,
+    interest=c('sports','music'),
+    lang=list(r=3,java=2,cpp=5)),
+    p3=list(name='Penny',age=24,
+    interest=c('movies','reading'),
+    lang=list(r=1,cpp=4,python=2)))
+- code: list.class(x,interest)
+---
+kind: function
+name: list.cases
+exported: true
+signature: list.cases(.data, expr, simplify = TRUE, sorted = TRUE)
+arguments:
+  .data: A list or vector
+  expr: A lambda expression. The function will returns all cases of the elements if expr is missing.
+  simplify: logical. Should atomic vectors be simplified by unlist?
+  sorted: logical. Should the cases be sorted in ascending order?
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.cases(x,type)
+- code: list.cases(x,mean(unlist(score)))
+---
+kind: function
+name: list.search
+exported: true
+signature: list.search(.data, expr, classes = "ANY", n, unlist = FALSE)
+arguments:
+  .data: A list or vector
+  classes: a character vector of class names that restrict the search. By default, the range is unrestricted (ANY).
+  expr: a lambda expression
+  n: the maximal number of vectors to return
+  unlist: logical Should the result be unlisted?
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=c(c1=9)),
+    p2 = list(type=c('A','B'),score=c(c1=8,c2=9)),
+    p3 = list(type=c('B','C'),score=c(c1=9,c2=7)),
+    p4 = list(type=c('B','C'),score=c(c1=8,c2=NA)))
+- code: list.search(x, identical(., 'A'))
+- code: list.search(x, identical(., c('A','B')))
+---
+kind: function
+name: list.order
+exported: true
+signature: list.order(.data, ..., keep.names = FALSE, na.last = TRUE)
+arguments:
+  '...': A group of lambda expressions
+  .data: A list or vector
+  keep.names: Whether to keep the names of x in the result
+  na.last: The way to deal with NAs.
+returns: an integer vector.
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: 'list.order(x, type, (score$c2)) # order by type (ascending) and score$c2 (descending)'
+- code: list.order(x, min(score$c1,score$c2))
+---
+kind: function
+name: list.sort
+exported: true
+signature: list.sort(.data, ..., na.last = NA)
+arguments:
+  '...': A group of lambda expressions. For each expression, the data is sorted ascending by default unless the expression is enclosed by ().
+  .data: a list or vector
+  na.last: The way to deal with NAs.
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: |-
+    list.sort(x, type, (score$c2)) # sort by score$c2 in descending order
+    list.sort(x, min(score$c1,score$c2))
+---
+kind: function
+name: list.which
+exported: true
+signature: list.which(.data, cond)
+purpose: Give the indices of list elements satisfying a given condition
+arguments:
+  .data: A list or vector
+  cond: A logical lambda expression
+returns: an integer vector
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.which(x, type == 'B')
+- code: list.which(x, min(score$c1,score$c2) >= 8)
+---
+kind: function
+name: list.skip
+exported: true
+signature: list.skip(.data, n)
+arguments:
+  .data: A list or vector
+  n: integer. The number of elements to skip
+examples:
+- code: x <- list(a=1,b=2,c=3)
+- code: list.skip(x, 1)
+- code: list.skip(x, 2)
+---
+kind: function
+name: list.skipWhile
+exported: true
+signature: list.skipWhile(.data, cond)
+arguments:
+  .data: A list or vector
+  cond: A logical lambda expression
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.skipWhile(x, type=='A')
+- code: list.skipWhile(x, min(score$c1,score$c2) >= 8)
+---
+kind: function
+name: list.remove
+exported: true
+signature: list.remove(.data, range = integer())
+arguments:
+  .data: A list or vector
+  range: A numeric vector of indices or a character vector of names to remove from .data
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.remove(x, 'p1')
+- code: list.remove(x, c(1,2))
+---
+kind: function
+name: list.exclude
+exported: true
+signature: list.exclude(.data, cond)
+arguments:
+  .data: A list or vector
+  cond: A logical lambda expression to exclude items
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.exclude(x, type=='B')
+- code: list.exclude(x, min(score$c1,score$c2) >= 8)
+---
+kind: function
+name: list.common
+exported: true
+signature: list.common(.data, expr)
+arguments:
+  .data: list
+  expr: An anonymous (or "lambda") expression to determine common cases. If one is not specified, list.common simply returns all identical sub-elements within lists.
+examples:
+- code: x <- list(c('a','b','c'),c('a','b'),c('b','c'))
+- code: list.common(x, .)
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+---
+kind: function
+name: list.clean
+exported: true
+signature: list.clean(.data, fun = is.null, recursive = FALSE)
+arguments:
+  .data: A list or vector to operate over.
+  fun: A character or a function that returns TRUE or FALSE to indicate if an element of .data should be removed.
+  recursive: logical. Should the list be cleaned recursively? Set to FALSE by default.
+examples:
+- code: x <- list(a=NULL,b=list(x=NULL,y=character()),d=1,e=2)
+- code: list.clean(x)
+- code: list.clean(x, recursive = TRUE)
+---
+kind: function
+name: List
+exported: true
+signature: List(data = list())
+purpose: Create a List environment that wraps given data and most list functions are defined for chainable operations.
+arguments:
+  data: A list or vector
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: m <- List(x)
+- code: |-
+    m$filter(type=='B')$
+    map(score$c1) []
+---
+kind: function
+name: list.do
+exported: true
+signature: list.do(.data, fun, ...)
+arguments:
+  '...': The additional parameters passed to do.call
+  .data: list. vector will be coreced to list before being passed to fun.
+  fun: The function to call
+examples:
+- code: x <- lapply(1:3, function(i) { c(a=i,b=i^2)})
+- code: df <- lapply(1:3, function(i) { data.frame(a=i,b=i^2,c=letters[i])})
+- code: list.do(x, rbind)
+---
+kind: function
+name: list.rbind
+exported: true
+signature: list.rbind(.data)
+arguments:
+  .data: list
+examples:
+- code: x <- lapply(1:3,function(i) { c(a=i,b=i^2)})
+- code: df <- lapply(1:3,function(i) { data.frame(a=i,b=i^2,c=letters[i])})
+- code: list.rbind(x)
+---
+kind: function
+name: list.cbind
+exported: true
+signature: list.cbind(.data)
+arguments:
+  .data: list
+examples:
+- code: |-
+    x <- list(data.frame(i=1:5,x=rnorm(5)),
+    data.frame(y=rnorm(5),z=rnorm(5)))
+- code: list.cbind(x)
+---
+kind: function
+name: list.apply
+exported: true
+signature: list.apply(.data, .fun, ...) lapply(X = .data, FUN = .fun, ...)
+arguments:
+  '...': Additional parameters passed to FUN.
+  .data: A list or vector
+  .fun: function
+---
+kind: function
+name: list.update
+exported: true
+signature: list.update(.data, ..., keep.null = FALSE)
+arguments:
+  '...': A group of labmda expressions
+  .data: list
+  keep.null: Should NULL values be preserved for modifyList
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.update(x, high=max(score$c1,score$c2), low=min(score$c1,score$c2))
+- code: list.update(x, exams=length(score))
+---
+kind: function
+name: list.insert
+exported: true
+signature: list.insert(.data, index, ...)
+arguments:
+  '...': A group of lists
+  .data: A list or vector
+  index: The index at which the lists are inserted
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.insert(x, 2, p2.1 = list(type='B',score=list(c1=8,c2=9)))
+---
+kind: function
+name: list.append
+exported: true
+signature: list.append(.data, ...)
+arguments:
+  '...': A vector or list to append after x
+  .data: A list or vector
+examples:
+- code: x <- list(a=1,b=2,c=3)
+- code: list.append(x,d=4,e=5)
+- code: list.append(x,d=4,f=c(2,3))
+---
+kind: function
+name: list.prepend
+exported: true
+signature: list.prepend(.data, ...)
+arguments:
+  '...': The vector or list to prepend before x
+  .data: A list or vector
+examples:
+- code: x <- list(a=1,b=2,c=3)
+- code: list.prepend(x, d=4, e=5)
+- code: list.prepend(x, d=4, f=c(2,3))
+---
+kind: function
+name: list.merge
+exported: true
+signature: list.merge(...)
+arguments:
+  '...': named lists
+examples:
+- code: l1 <- list(a=1,b=list(x=1,y=1))
+- code: l2 <- list(a=2,b=list(z=2))
+- code: l3 <- list(a=2,b=list(x=3))
+---
+kind: function
+name: list.take
+exported: true
+signature: list.take(.data, n, force = FALSE)
+arguments:
+  .data: list or vector
+  force: TRUE to disable the length check
+  n: integer. The number of elements to take
+examples:
+- code: x <- list(a=1,b=2,c=3)
+- code: list.take(x,1)
+- code: list.take(x,10)
+---
+kind: function
+name: list.takeWhile
+exported: true
+signature: list.takeWhile(.data, cond)
+arguments:
+  .data: list or vector
+  cond: A logical lambda expression
+examples:
+- code: |-
+    x <- list(p1 = list(type='A',score=list(c1=10,c2=8)),
+    p2 = list(type='B',score=list(c1=9,c2=9)),
+    p3 = list(type='B',score=list(c1=9,c2=7)))
+- code: list.takeWhile(x, type=='B')
+- code: list.takeWhile(x, min(score$c1,score$c2) >= 8)

@@ -1,0 +1,1447 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'timetk'. Use this context to write correct code using timetk functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: timetk
+version: 2.9.1
+language: R
+description: A Tool Kit for Working with Time Series
+---
+kind: function
+name: future_frame
+exported: true
+signature: future_frame(.data, .date_var, .length_out,.inspect_weekdays = FALSE, .inspect_months = FALSE,.skip_values = NULL, .insert_values = NULL,.bind_data = FALSE)
+arguments:
+  .bind_data: 'Whether or not to perform a row-wise bind of the .data and the future data. Default: FALSE'
+  .data: A data.frame or tibble
+  .date_var: A date or date-time variable.
+  .insert_values: A vector of same class as idx of timeseries values to insert.
+  .inspect_months: Uses a logistic regression algorithm to inspect whether certain days of months (e.g. last two weeks of year or seasonal days) should be excluded from the future dates. Default is FALSE.
+  .inspect_weekdays: Uses a logistic regression algorithm to inspect whether certain weekdays (e.g. weekends) should be excluded from the future dates. Default is FALSE.
+  .length_out: Number of future observations. Can be numeric number or a phrase like "1 year".
+  .skip_values: A vector of same class as idx of timeseries values to skip.
+returns: A tibble that has been extended with future date, date-time timestamps.
+examples:
+- code: library(dplyr)
+- code: taylor_30_min \%>\%
+- code: future_frame(date, .length_out = "1 week")
+---
+kind: function
+name: tk_get_holiday_signature
+exported: true
+signature: tk_get_holiday_signature(idx,holiday_pattern = ".",locale_set = c("all", "none", "World", "US", "CA", "GB", "FR", "IT", "JP", "CH", "DE"),exchange_set = c("all", "none", "NYSE", "LONDON", "NERC", "TSX", "ZURICH"))
+---
+kind: function
+name: tk_get_holidays_by_year
+exported: true
+signature: tk_get_holidays_by_year(years = year(today()))
+---
+kind: function
+name: diff_vec
+exported: true
+signature: diff_vec(x, lag = 1, difference = 1, log = FALSE, initial_values = NULL, silent = FALSE)
+arguments:
+  difference: The number of differences to perform. 1 Difference is equivalent to measuring period change. 2 Differences is equivalent to measuring period acceleration.
+  initial_values: Only used in the diff_vec_inv() operation. A numeric vector of the initial values, which are used to invert differences. This vector is the original values that are the length of the NA missing differences.
+  lag: Which lag (how far back) to be included in the differencing calculation.
+  log: If log differences should be calculated. Note that difference inversion of a log-difference is approximate.
+  silent: Whether or not to report the initial values used to invert the difference as a message.
+  x: A numeric vector to be differenced or inverted.
+returns: A numeric vector
+examples:
+- code: library(dplyr)
+- code: |-
+    diff_vec(1:10, lag = 2, difference = 2) \%>\%
+    diff_inv_vec(lag = 2, difference = 2, initial_values = 1:4)
+- code: 1:10 \%>\% diff_vec()
+---
+kind: function
+name: diff_inv_vec
+exported: true
+signature: diff_inv_vec(x, lag = 1, difference = 1, log = FALSE, initial_values = NULL)
+---
+kind: function
+name: tk_anomaly_diagnostics
+exported: true
+signature: tk_anomaly_diagnostics(.data, .date_var, .value,.frequency = "auto", .trend = "auto",.alpha = 0.05, .max_anomalies = 0.2,.message = TRUE)
+arguments:
+  .alpha: Controls the width of the "normal" range. Lower values are more conservative while higher values are less prone to incorrectly classifying "normal" observations.
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .frequency: Controls the seasonal adjustment (removal of seasonality). Input can be either "auto", a time-based definition (e.g. "2 weeks"), or a numeric number of observations per frequency (e.g. 10). Refer to \link[=tk_get_frequency]{tk_get_frequency()}.
+  .max_anomalies: The maximum percent of anomalies permitted to be identified.
+  .message: A boolean. If TRUE, will output information related to automatic frequency and trend selection (if applicable).
+  .trend: Controls the trend component. For STL, trend controls the sensitivity of the LOESS smoother, which is used to remove the remainder. Refer to \link[=tk_get_trend]{tk_get_trend()}.
+  .value: A column containing numeric values
+returns: A tibble or data.frame with STL Decomposition Features (observed, season, trend, remainder, seasadj) and Anomaly Features (remainder_l1, remainder_l2, anomaly, recomposed_l1, and recomposed_l2)
+examples:
+- code: library(dplyr)
+- code: walmart_sales_weekly \%>\%
+- code: |-
+    filter(id \%in\% c("1_1", "1_3")) \%>\%
+    group_by(id) \%>\%
+    tk_anomaly_diagnostics(Date, Weekly_Sales)
+---
+kind: function
+name: smooth_vec
+exported: true
+signature: smooth_vec(x, period = 30, span = NULL, degree = 2)
+arguments:
+  degree: 'The degree of the polynomials to be used. Accetable values (least to most flexible): 0, 1, 2. Set to 2 by default for 2nd order polynomial (most flexible).'
+  period: The number of periods to include in the local smoothing. Similar to window size for a moving average. See details for an explanation period vs span specification.
+  span: The span is a percentage of data to be included in the smoothing window. Period is preferred for shorter windows to fix the window size. See details for an explanation period vs span specification.
+  x: A numeric vector to have a smoothing transformation applied.
+returns: A numeric vector
+examples:
+- code: library(dplyr)
+- code: library(ggplot2)
+- code: FB_tbl <- FANG \%>\%
+---
+kind: function
+name: plot_time_series_boxplot
+exported: true
+signature: plot_time_series_boxplot(.data, .date_var, .value,.period,.color_var = NULL,.facet_vars = NULL,.facet_ncol = 1,.facet_nrow = 1,.facet_scales = "free_y",.facet_dir = "h",.facet_collapse = FALSE,.facet_collapse_sep = " ",.facet_strip_remove = FALSE,.line_color = "#2c3e50",.line_size = 0.5,.line_type = 1,.line_alpha = 1,.y_intercept = NULL,.y_intercept_color = "#2c3e50",.smooth = TRUE,.smooth_func = ~ mean(.x, na.rm = TRUE),.smooth_period = "auto",.smooth_message = FALSE,.smooth_span = NULL,.smooth_degree = 2,.smooth_color = "#3366FF",.smooth_size = 1,.smooth_alpha = 1,.legend_show = TRUE,.title = "Time Series Plot", .x_lab = "", .y_lab = "",.color_lab = "Legend",.interactive = TRUE,.plotly_slider = FALSE,.trelliscope = FALSE,.trelliscope_params = list())
+arguments:
+  .color_lab: Legend label if a color_var is used.
+  .color_var: A categorical column that can be used to change the line color
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .facet_collapse: Multiple facets included on one facet strip instead of multiple facet strips.
+  .facet_collapse_sep: The separator used for collapsing facets.
+  .facet_dir: The direction of faceting ("h" for horizontal, "v" for vertical). Default is "h".
+  .facet_ncol: Number of facet columns.
+  .facet_nrow: Number of facet rows (only used for .trelliscope = TRUE)
+  .facet_scales: Control facet x & y-axis ranges. Options include "fixed", "free", "free_y", "free_x"
+  .facet_strip_remove: Whether or not to remove the strip and text label for each facet.
+  .facet_vars: One or more grouping columns that broken out into ggplot2 facets. These can be selected using tidyselect() helpers (e.g contains()).
+  .interactive: Returns either a static (ggplot2) visualization or an interactive (plotly) visualization
+  .legend_show: Toggles on/off the Legend
+  .line_alpha: 'Line alpha (opacity). Range: (0, 1).'
+  .line_color: Line color. Overrided if .color_var is specified.
+  .line_size: Line size.
+  .line_type: Line type.
+  .period: 'A time series unit of aggregation for the boxplot. Examples include: "1 week" "3 years" "30 minutes"'
+  .plotly_slider: If TRUE, returns a plotly date range slider.
+  .smooth: Logical - Whether or not to include a trendline smoother. Uses See \link[=smooth_vec]{smooth_vec()} to apply a LOESS smoother.
+  .smooth_alpha: 'Smoother alpha (opacity). Range: (0, 1).'
+  .smooth_color: Smoother line color
+  .smooth_degree: Flexibility of Loess Polynomial. Either 0, 1, 2 (0 = lest flexible, 2 = more flexible).
+  .smooth_func: 'Defines how to aggregate the .value to show the smoothed trendline. The default is ~ mean(.x, na.rm = TRUE), which uses lambda function to ensure NA values are removed. Possible values are: A function, e.g. mean. A purrr-style lambda, e.g. ~ mean(.x, na.rm = TRUE)'
+  .smooth_message: Logical. Whether or not to return the trend selected as a message. Useful for those that want to see what .smooth_period was selected.
+  .smooth_period: Number of observations to include in the Loess Smoother. Set to "auto" by default, which uses tk_get_trend() to determine a logical trend cycle.
+  .smooth_size: Smoother line size
+  .smooth_span: Percentage of observations to include in the Loess Smoother. You can use either period or span. See \link[=smooth_vec]{smooth_vec()}.
+  .title: Title for the plot
+  .trelliscope: Returns either a normal plot or a trelliscopejs plot (great for many time series) Must have trelliscopejs installed.
+  .trelliscope_params: 'Pass parameters to the trelliscopejs::facet_trelliscope() function as a list(). The only parameters that cannot be passed are: ncol: use .facet_ncol nrow: use .facet_nrow scales: use facet_scales as_plotly: use .interactive'
+  .value: A column containing numeric values
+  .x_lab: X-axis label for the plot
+  .y_intercept: Value for a y-intercept on the plot
+  .y_intercept_color: Color for the y-intercept
+  .y_lab: Y-axis label for the plot
+returns: A static ggplot2 plot or an interactive plotly plot
+examples:
+- code: library(dplyr)
+- code: library(lubridate)
+- code: FANG \%>\%
+---
+kind: function
+name: tk_get_timeseries_signature
+exported: true
+signature: tk_get_timeseries_signature(idx)
+---
+kind: function
+name: tk_get_timeseries_summary
+exported: true
+signature: tk_get_timeseries_summary(idx)
+---
+kind: function
+name: tk_tbl
+exported: true
+signature: tk_tbl(data, preserve_index = TRUE, rename_index = "index", timetk_idx = FALSE, silent = FALSE, ...)
+arguments:
+  '...': Additional parameters passed to the \link[tibble:as_tibble]{tibble::as_tibble()} function.
+  data: A time-series object.
+  preserve_index: Attempts to preserve a time series index. Default is TRUE.
+  rename_index: Enables the index column to be renamed.
+  silent: Used to toggle printing of messages and warnings.
+  timetk_idx: Used to return a date / datetime index for regularized objects that contain a timetk "index" attribute. Refer to \link[=tk_index]{tk_index()} for more information on returning index information from regularized timeseries objects (i.e. ts).
+returns: Returns a tibble object.
+examples:
+- code: library(dplyr)
+- code: |-
+    data_tbl <- tibble(
+    date = seq.Date(from = as.Date("2010-01-01"), by = 1, length.out = 5),
+    x    = seq(100, 120, by = 5)
+    )
+- code: data_ts <- tk_ts(data_tbl, start = c(2010,1), freq = 365)
+---
+kind: function
+name: slidify_vec
+exported: true
+signature: slidify_vec(.x, .f, ..., .period = 1, .align = c("center", "left", "right"), .partial = FALSE)
+arguments:
+  '...': Additional arguments passed on to the .f function.
+  .align: One of "center", "left" or "right".
+  .f: A summary [function / formula] If a function, e.g. mean, the function is used with any additional arguments, .... If a formula, e.g. ~ mean(., na.rm = TRUE), it is converted to a function. This syntax allows you to create very compact anonymous functions.
+  .partial: Should the moving window be allowed to return partial (incomplete) windows instead of NA values. Set to FALSE by default, but can be switched to TRUE to remove NA's.
+  .period: The number of periods to include in the local rolling window. This is effectively the "window size".
+  .x: A vector to have a rolling window transformation applied.
+returns: A numeric vector
+examples:
+- code: library(dplyr)
+- code: library(ggplot2)
+- code: FB_tbl <- FANG \%>\%
+---
+kind: function
+name: anomalize
+exported: true
+signature: anomalize(.data,.date_var,.value,.frequency = "auto",.trend = "auto",.method = "stl",.iqr_alpha = 0.05,.clean_alpha = 0.75,.max_anomalies = 0.2,.message = TRUE)
+arguments:
+  .clean_alpha: Controls the threshold for cleaning the outliers. The default is 0.75, which means that the anomalies will be cleaned using the 0.75 * lower or upper bound of the recomposed time series, depending on the direction of the anomaly.
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .frequency: Controls the seasonal adjustment (removal of seasonality). Input can be either "auto", a time-based definition (e.g. "2 weeks"), or a numeric number of observations per frequency (e.g. 10). Refer to \link[=tk_get_frequency]{tk_get_frequency()}.
+  .iqr_alpha: Controls the width of the "normal" range. Lower values are more conservative while higher values are less prone to incorrectly classifying "normal" observations.
+  .max_anomalies: The maximum percent of anomalies permitted to be identified.
+  .message: A boolean. If TRUE, will output information related to automatic frequency and trend selection (if applicable).
+  .method: 'The outlier detection method. Default: "stl". Currently "stl" is the only method. "twitter" is planned.'
+  .trend: Controls the trend component. For STL, trend controls the sensitivity of the LOESS smoother, which is used to remove the remainder. Refer to \link[=tk_get_trend]{tk_get_trend()}.
+  .value: A column containing numeric values
+returns: 'A tibble or data.frame with the following columns: observed: original data seasonal: seasonal component seasadaj: seasonal adjusted trend: trend component remainder: residual component anomaly: Yes/No flag for outlier detection anomaly score: distance from centerline anomaly direction: -1, 0, 1 inidicator for direction of the anomaly recomposed_l1: lower level bound of recomposed time series recomposed_l2: upper level bound of recomposed time series observed_clean: original data with anomalies interpolated'
+examples:
+- code: library(dplyr)
+- code: walmart_sales_weekly \%>\%
+- code: |-
+    filter(id \%in\% c("1_1", "1_3")) \%>\%
+    group_by(id) \%>\%
+    anomalize(Date, Weekly_Sales)
+---
+kind: function
+name: time_series_split
+exported: true
+signature: time_series_split(data, date_var = NULL, initial = 5, assess = 1,skip = 1, lag = 0, cumulative = FALSE, slice = 1,point_forecast = FALSE, ...)
+arguments:
+  '...': These dots are for future extensions and must be empty.
+  assess: The number of samples used for each assessment resample.
+  cumulative: A logical. Should the analysis resample grow beyond the size specified by initial at each resample?.
+  data: A data frame.
+  date_var: A date or date-time variable.
+  initial: The number of samples used for analysis/modeling in the initial resample.
+  lag: A value to include an lag between the assessment and analysis set. This is useful if lagged predictors will be used during training and testing.
+  point_forecast: 'Whether or not to have the testing set be a single point forecast or to be a forecast horizon. The default is to be a forecast horizon. Default: FALSE'
+  skip: A integer indicating how many (if any) additional resamples to skip to thin the total amount of data points in the analysis resample. See the example below.
+  slice: Returns a single slice from time_series_cv
+returns: An rsplit object that can be used with the training and testing functions to extract the data in each split.
+examples:
+- code: library(dplyr)
+- code: m750 <- m4_monthly \%>\% dplyr::filter(id == "M750")
+- code: m750 \%>\%
+---
+kind: function
+name: tk_seasonal_diagnostics
+exported: true
+signature: tk_seasonal_diagnostics(.data, .date_var, .value, .feature_set = "auto")
+arguments:
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .feature_set: 'One or multiple selections to analyze for seasonality. Choices include: "auto" - Automatically selects features based on the time stamps and length of the series. "second" - Good for analyzing seasonality by second of each minute. "minute" - Good for analyzing seasonality by minute of the hour "hour" - Good for analyzing seasonality by hour of the day "wday.lbl" - Labeled weekdays. Good for analyzing seasonality by day of the week. "week" - Good for analyzing seasonality by week of the year. "month.lbl" - Labeled months. Good for analyzing seasonality by month of the year. "quarter" - Good for analyzing seasonality by quarter of the year "year" - Good for analyzing seasonality over multiple years.'
+  .value: A column containing numeric values
+returns: A tibble or data.frame with seasonal features
+examples:
+- code: library(dplyr)
+- code: m4_hourly \%>\%
+- code: |-
+    group_by(id) \%>\%
+    tk_seasonal_diagnostics(date, value)
+---
+kind: function
+name: plot_time_series_regression
+exported: true
+signature: plot_time_series_regression(.data, .date_var, .formula, .show_summary = FALSE, ...)
+arguments:
+  '...': Additional arguments passed to \link[=plot_time_series]{plot_time_series()}
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .formula: A linear regression formula. The left-hand side of the formula is used as the y-axis value. The right-hand side of the formula is used to develop the linear regression model. See \link[stats:lm]{stats::lm()} for details.
+  .show_summary: If TRUE, prints the summary.lm().
+returns: A static ggplot2 plot or an interactive plotly plot
+examples:
+- code: library(dplyr)
+- code: library(lubridate)
+- code: m4_monthly \%>\%
+---
+kind: function
+name: plot_anomalies
+exported: true
+signature: plot_anomalies(.data,.date_var,.facet_vars = NULL,.facet_ncol = 1,.facet_nrow = 1,.facet_scales = "free",.facet_dir = "h",.facet_collapse = FALSE,.facet_collapse_sep = " ",.facet_strip_remove = FALSE,.line_color = "#2c3e50",.line_size = 0.5,.line_type = 1,.line_alpha = 1,.anom_color = "#e31a1c",.anom_alpha = 1,.anom_size = 1.5,.ribbon_fill = "grey20",.ribbon_alpha = 0.20,.legend_show = TRUE,.title = "Anomaly Plot",.x_lab = "",.y_lab = "",.color_lab = "Anomaly",.interactive = TRUE,.trelliscope = FALSE,.trelliscope_params = list())
+arguments:
+  .anom_alpha: 'Opacity for the anomaly dots. Range: (0, 1).'
+  .anom_color: Color for the anomaly dots
+  .anom_size: Size for the anomaly dots
+  .cleaned_line_alpha: 'Line alpha (opacity). Range: (0, 1).'
+  .cleaned_line_color: Line color.
+  .cleaned_line_size: Line size.
+  .cleaned_line_type: Line type.
+  .color_lab: Plot label for the color legend
+  .data: A tibble or data.frame that has been anomalized by anomalize()
+  .date_var: A column containing either date or date-time values
+  .facet_collapse: Multiple facets included on one facet strip instead of multiple facet strips.
+  .facet_collapse_sep: The separator used for collapsing facets.
+  .facet_dir: The direction of faceting ("h" for horizontal, "v" for vertical). Default is "h".
+  .facet_ncol: Number of facet columns.
+  .facet_nrow: Number of facet rows (only used for .trelliscope = TRUE)
+  .facet_scales: Control facet x & y-axis ranges. Options include "fixed", "free", "free_y", "free_x"
+  .facet_strip_remove: Whether or not to remove the strip and text label for each facet.
+  .facet_vars: One or more grouping columns that broken out into ggplot2 facets. These can be selected using tidyselect() helpers (e.g contains()).
+  .interactive: If TRUE, returns a plotly interactive plot. If FALSE, returns a static ggplot2 plot.
+  .legend_show: Toggles on/off the Legend
+  .line_alpha: 'Line alpha (opacity). Range: (0, 1).'
+  .line_color: Line color.
+  .line_size: Line size.
+  .line_type: Line type.
+  .ribbon_alpha: 'Fill opacity for the acceptable range. Range: (0, 1).'
+  .ribbon_fill: Fill color for the acceptable range
+  .title: Plot title.
+  .trelliscope: Returns either a normal plot or a trelliscopejs plot (great for many time series) Must have trelliscopejs installed.
+  .trelliscope_params: 'Pass parameters to the trelliscopejs::facet_trelliscope() function as a list(). The only parameters that cannot be passed are: ncol: use .facet_ncol nrow: use .facet_nrow scales: use facet_scales as_plotly: use .interactive'
+  .x_lab: Plot x-axis label
+  .y_lab: Plot y-axis label
+returns: A plotly or ggplot2 visualization
+examples:
+- code: library(dplyr)
+- code: walmart_sales_weekly \%>\%
+- code: |-
+    filter(id \%in\% c("1_1", "1_3")) \%>\%
+    group_by(id) \%>\%
+    anomalize(Date, Weekly_Sales) \%>\%
+    plot_anomalies(Date, .facet_ncol = 2, .ribbon_alpha = 0.25, .interactive = FALSE)
+---
+kind: function
+name: plot_anomalies_decomp
+exported: true
+signature: plot_anomalies_decomp(.data,.date_var,.facet_vars = NULL,.facet_scales = "free",.line_color = "#2c3e50",.line_size = 0.5,.line_type = 1,.line_alpha = 1,.title = "Anomaly Decomposition Plot",.x_lab = "",.y_lab = "",.interactive = TRUE)
+---
+kind: function
+name: plot_anomalies_cleaned
+exported: true
+signature: plot_anomalies_cleaned(.data,.date_var,.facet_vars = NULL,.facet_ncol = 1,.facet_nrow = 1,.facet_scales = "free",.facet_dir = "h",.facet_collapse = FALSE,.facet_collapse_sep = " ",.facet_strip_remove = FALSE,.line_color = "#2c3e50",.line_size = 0.5,.line_type = 1,.line_alpha = 1,.cleaned_line_color = "#e31a1c",.cleaned_line_size = 0.5,.cleaned_line_type = 1,.cleaned_line_alpha = 1,.legend_show = TRUE,.title = "Anomalies Cleaned Plot",.x_lab = "",.y_lab = "",.color_lab = "Legend",.interactive = TRUE,.trelliscope = FALSE,.trelliscope_params = list())
+---
+kind: function
+name: tk_zooreg
+exported: true
+signature: tk_zooreg(data, select = NULL, date_var = NULL, start = 1, end = numeric(), frequency = 1,deltat = 1, ts.eps = getOption("ts.eps"), order.by = NULL, silent = FALSE)
+arguments:
+  data: A time-based tibble or time-series object.
+  date_var: Applicable to tibbles and data frames only. Column name to be used to order.by. NULL by default. If NULL, function will find the date or date-time column.
+  deltat: the fraction of the sampling period between successive observations; e.g., 1/12 for monthly data. Only one of frequency or deltat should be provided.
+  end: the time of the last observation, specified in the same way as start.
+  frequency: the number of observations per unit of time.
+  order.by: a vector by which the observations in x are ordered. If this is specified the arguments start and end are ignored and zoo(data, order.by, frequency) is called. See \link[zoo]{zoo} for more information.
+  select: Applicable to tibbles and data frames only. The column or set of columns to be coerced to zooreg class.
+  silent: Used to toggle printing of messages and warnings.
+  start: the time of the first observation. Either a single number or a vector of two integers, which specify a natural time unit and a (1-based) number of samples into the time unit.
+  ts.eps: time series comparison tolerance. Frequencies are considered equal if their absolute difference is less than ts.eps.
+returns: Returns a zooreg object.
+examples:
+- code: |-
+    data_tbl <- tibble::tibble(
+    date = seq.Date(as.Date("2016-01-01"), by = 1, length.out = 5),
+    x    = rep("chr values", 5),
+    y    = cumsum(1:5),
+    z    = cumsum(11:15) * rnorm(1))
+- code: data_zooreg <- zoo::zooreg(data_tbl[,-1], start = 2016, freq = 365)
+- code: 'data_zooreg                # Numeric values coerced to character'
+---
+kind: function
+name: tk_zooreg_
+exported: true
+signature: tk_zooreg_(data, select = NULL, date_var = NULL, start = 1, end = numeric(), frequency = 1,deltat = 1, ts.eps = getOption("ts.eps"), order.by = NULL, silent = FALSE)
+---
+kind: function
+name: tk_zooreg_dispatch_
+exported: true
+signature: tk_zooreg_dispatch_(data, select, date_var, start, end, frequency, deltat, ts.eps, order.by, silent)
+arguments:
+  data: A time-based tibble or time-series object.
+  date_var: Applicable to tibbles and data frames only. Column name to be used to order.by. NULL by default. If NULL, function will find the date or date-time column.
+  deltat: the fraction of the sampling period between successive observations; e.g., 1/12 for monthly data. Only one of frequency or deltat should be provided.
+  end: the time of the last observation, specified in the same way as start.
+  frequency: the number of observations per unit of time.
+  order.by: a vector by which the observations in x are ordered. If this is specified the arguments start and end are ignored and zoo(data, order.by, frequency) is called. See \link[zoo]{zoo} for more information.
+  select: Applicable to tibbles and data frames only. The column or set of columns to be coerced to zooreg class.
+  silent: Used to toggle printing of messages and warnings.
+  start: the time of the first observation. Either a single number or a vector of two integers, which specify a natural time unit and a (1-based) number of samples into the time unit.
+  ts.eps: time series comparison tolerance. Frequencies are considered equal if their absolute difference is less than ts.eps.
+returns: A character vector
+---
+kind: function
+name: tk_zooreg_.data.frame
+exported: true
+signature: tk_zooreg_.data.frame(data, select, date_var, start, end, frequency, deltat, ts.eps, order.by, silent)
+---
+kind: function
+name: tk_zooreg_.default
+exported: true
+signature: tk_zooreg_.default(data, select, date_var, start, end, frequency, deltat, ts.eps, order.by, silent)
+---
+kind: function
+name: standardize_vec
+exported: true
+signature: standardize_vec(x, mean = NULL, sd = NULL, silent = FALSE)
+arguments:
+  mean: The mean used to invert the standardization
+  sd: The standard deviation used to invert the standardization process.
+  silent: Whether or not to report the automated mean and sd parameters as a message.
+  x: A numeric vector.
+returns: Returns a numeric vector with the standardization transformation applied.
+examples:
+- code: library(dplyr)
+- code: d10_daily <- m4_daily \%>\% dplyr::filter(id == "D10")
+- code: value_std <- standardize_vec(d10_daily$value)
+---
+kind: function
+name: standardize_inv_vec
+exported: true
+signature: standardize_inv_vec(x, mean, sd)
+---
+kind: function
+name: plot_seasonal_diagnostics
+exported: true
+signature: plot_seasonal_diagnostics(.data, .date_var, .value, .facet_vars = NULL,.feature_set = "auto",.geom = c("boxplot", "violin"),.geom_color = "#2c3e50",.geom_outlier_color = "#2c3e50",# .jitter = FALSE,# .jitter_color = "#2c3e50", .jitter_alpha = 0.5,# .jitter_width = NULL,.title = "Seasonal Diagnostics",.x_lab = "", .y_lab = "",.interactive = TRUE)
+arguments:
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .facet_vars: One or more grouping columns that broken out into ggplot2 facets. These can be selected using tidyselect() helpers (e.g contains()).
+  .feature_set: 'One or multiple selections to analyze for seasonality. Choices include: "auto" - Automatically selects features based on the time stamps and length of the series. "second" - Good for analyzing seasonality by second of each minute. "minute" - Good for analyzing seasonality by minute of the hour "hour" - Good for analyzing seasonality by hour of the day "wday.lbl" - Labeled weekdays. Good for analyzing seasonality by day of the week. "week" - Good for analyzing seasonality by week of the year. "month.lbl" - Labeled months. Good for analyzing seasonality by month of the year. "quarter" - Good for analyzing seasonality by quarter of the year "year" - Good for analyzing seasonality over multiple years.'
+  .geom: Either "boxplot" or "violin"
+  .geom_color: 'Geometry color. Line color. Use keyword: "scale_color" to change the color by the facet.'
+  .geom_outlier_color: Color used to highlight outliers.
+  .interactive: If TRUE, returns a plotly interactive plot. If FALSE, returns a static ggplot2 plot.
+  .title: Plot title.
+  .value: A column containing numeric values
+  .x_lab: Plot x-axis label
+  .y_lab: Plot y-axis label
+returns: A plotly or ggplot2 visualization
+examples:
+- code: library(dplyr)
+- code: taylor_30_min
+- code: taylor_30_min \%>\%
+---
+kind: function
+name: summarise_by_time
+exported: true
+signature: summarise_by_time(.data, .date_var, .by = "day", ...,.type = c("floor", "ceiling", "round"),.week_start = NULL)
+arguments:
+  '...': 'Name-value pairs of summary functions. The name will be the name of the variable in the result. The value can be: A vector of length 1, e.g. min(x), n(), or sum(is.na(y)). A vector of length n, e.g. quantile(). A data frame, to add multiple columns from a single expression.'
+  .by: 'A time unit to summarise by. Time units are collapsed using lubridate::floor_date() or lubridate::ceiling_date(). The value can be: second minute hour day week month bimonth quarter season halfyear year Arbitrary unique English abbreviations as in the lubridate::period() constructor are allowed.'
+  .data: A tbl object or data.frame
+  .date_var: A column containing date or date-time values to summarize. If missing, attempts to auto-detect date column.
+  .type: One of "floor", "ceiling", or "round. Defaults to "floor". See lubridate::round_date.
+  .week_start: when unit is weeks, specify the reference day. 7 represents Sunday and 1 represents Monday.
+returns: A tibble or data.frame
+examples:
+- code: library(dplyr)
+- code: m4_daily \%>\%
+- code: |-
+    group_by(id) \%>\%
+    summarise_by_time(
+    .date_var = date,
+    .by       = "month", # Setup for monthly aggregation
+    # Summarization
+    value  = first(value)
+    )
+---
+kind: function
+name: tk_get_frequency
+exported: true
+signature: tk_get_frequency(idx, period = "auto", message = TRUE)
+arguments:
+  idx: A date or datetime index.
+  message: A boolean. If message = TRUE, the frequency or trend is output as a message along with the units in the scale of the data.
+  period: Either "auto", a time-based definition (e.g. "2 weeks"), or a numeric number of observations per frequency (e.g. 10).
+returns: Returns a scalar numeric value indicating the number of observations in the frequency or trend span.
+examples:
+- code: library(dplyr)
+- code: idx_FB <- FANG \%>\%
+- code: |-
+    filter(symbol == "FB") \%>\%
+    pull(date)
+---
+kind: function
+name: tk_get_trend
+exported: true
+signature: tk_get_trend(idx, period = "auto", message = TRUE)
+---
+kind: function
+name: set_tk_time_scale_template
+exported: true
+signature: set_tk_time_scale_template(.data)
+---
+kind: function
+name: get_tk_time_scale_template
+exported: true
+signature: get_tk_time_scale_template()
+---
+kind: function
+name: tk_time_scale_template
+exported: true
+signature: tk_time_scale_template()
+arguments:
+  .data: A tibble with a "time_scale", "frequency", and "trend" columns.
+returns: 'get_tk_time_scale_template(): Returns tibble containing the time scale template information. set_tk_time_scale_template(): Returns nothing.'
+examples:
+- code: get_tk_time_scale_template()
+- code: set_tk_time_scale_template(tk_time_scale_template())
+---
+kind: function
+name: tk_summary_diagnostics
+exported: true
+signature: tk_summary_diagnostics(.data, .date_var)
+arguments:
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values. If missing, attempts to auto-detect the date or date-time column.
+returns: A tibble or data.frame with timeseries summary features
+examples:
+- code: library(dplyr)
+- code: m4_monthly \%>\%
+- code: |-
+    filter(id == "M750") \%>\%
+    tk_summary_diagnostics()
+---
+kind: function
+name: tk_augment_differences
+exported: true
+signature: tk_augment_differences(.data,.value,.lags = 1,.differences = 1,.log = FALSE,.names = "auto")
+arguments:
+  .data: A tibble.
+  .differences: The number of differences to apply.
+  .lags: One or more lags for the difference(s)
+  .log: If TRUE, applies log-differences.
+  .names: A vector of names for the new columns. Must be of same length as the number of output columns. Use "auto" to automatically rename the columns.
+  .value: One or more column(s) to have a transformation applied. Usage of tidyselect functions (e.g. contains()) can be used to select multiple columns.
+returns: Returns a tibble object describing the timeseries.
+examples:
+- code: library(dplyr)
+- code: m4_monthly \%>\%
+- code: |-
+    group_by(id) \%>\%
+    tk_augment_differences(value, .lags = 1:20)
+---
+kind: function
+name: ts_clean_vec
+exported: true
+signature: ts_clean_vec(x, period = 1, lambda = NULL)
+arguments:
+  lambda: A box cox transformation parameter. If set to "auto", performs automated lambda selection.
+  period: A seasonal period to use during the transformation. If period = 1, seasonality is not included and supsmu() is used to fit a trend. If period > 1, a robust STL decomposition is first performed and a linear interpolation is applied to the seasonally adjusted data.
+  x: A numeric vector.
+returns: A numeric vector with the missing values and/or anomalies transformed to imputed values.
+examples:
+- code: library(dplyr)
+- code: values <- c(1,2,3, 4*2, 5,6,7, NA, 9,10,11, 12*2)
+- code: values
+---
+kind: function
+name: parse_date2
+exported: true
+signature: parse_date2(x, ..., silent = FALSE)
+arguments:
+  '...': Additional parameters passed to \link[anytime:anytime]{anytime::anytime()} and \link[anytime:anytime]{anytime::anydate()}
+  silent: If TRUE, warns the user of parsing failures.
+  tz: Datetime only. A timezone (see OlsenNames()).
+  tz_shift: Datetime only. If FALSE, forces the datetime into the time zone. If TRUE, offsets the datetime from UTC to the new time zone.
+  x: A character vector
+returns: Returns a date or datatime vector from the transformation applied to character timestamp vector.
+examples:
+- code: parse_date2("2011")
+- code: parse_date2("2011 June 3rd")
+- code: parse_datetime2("2011")
+---
+kind: function
+name: parse_datetime2
+exported: true
+signature: parse_datetime2(x, tz = "UTC", tz_shift = FALSE, ..., silent = FALSE)
+---
+kind: function
+name: tk_get_timeseries_variables
+exported: true
+signature: tk_get_timeseries_variables(data)
+arguments:
+  data: An object of class data.frame
+returns: tk_get_timeseries_variables returns a vector containing column names of date-like classes.
+examples:
+- code: library(dplyr)
+- code: FANG \%>\%
+- code: tk_get_timeseries_variables()
+---
+kind: function
+name: tk_get_timeseries_unit_frequency
+exported: true
+signature: tk_get_timeseries_unit_frequency()
+returns: tk_get_timeseries_unit_frequency returns a tibble containing the timeseries frequencies in seconds for the primary time scales including "sec", "min", "hour", "day", "week", "month", "quarter", and "year".
+examples:
+- code: tk_get_timeseries_unit_frequency()
+---
+kind: function
+name: is_date_class
+exported: true
+signature: is_date_class(x)
+arguments:
+  x: A vector to check
+returns: Logical (TRUE/FALSE)
+examples:
+- code: library(dplyr)
+- code: tk_make_timeseries("2011") \%>\% is_date_class()
+- code: letters \%>\% is_date_class()
+---
+kind: function
+name: tk_stl_diagnostics
+exported: true
+signature: tk_stl_diagnostics(.data, .date_var, .value,.frequency = "auto", .trend = "auto",.message = TRUE)
+arguments:
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .frequency: Controls the seasonal adjustment (removal of seasonality). Input can be either "auto", a time-based definition (e.g. "2 weeks"), or a numeric number of observations per frequency (e.g. 10). Refer to \link[=tk_get_frequency]{tk_get_frequency()}.
+  .message: A boolean. If TRUE, will output information related to automatic frequency and trend selection (if applicable).
+  .trend: Controls the trend component. For STL, trend controls the sensitivity of the lowess smoother, which is used to remove the remainder.
+  .value: A column containing numeric values
+returns: A tibble or data.frame with Observed, Season, Trend, Remainder, and Seasonally-Adjusted features
+examples:
+- code: library(dplyr)
+- code: m4_daily \%>\%
+- code: |-
+    group_by(id) \%>\%
+    tk_stl_diagnostics(date, box_cox_vec(value))
+---
+kind: function
+name: tk_time_series_cv_plan
+exported: true
+signature: tk_time_series_cv_plan(.data)
+arguments:
+  .data: A time series resample specification of of either rolling_origin or time_series_cv class.
+returns: A tibble containing the time series crossvalidation plan.
+examples:
+- code: library(dplyr)
+- code: library(rsample)
+- code: FB_tbl <- FANG \%>\%
+---
+kind: function
+name: tk_ts
+exported: true
+signature: tk_ts(data, select = NULL, start = 1, end = numeric(), frequency = 1,deltat = 1, ts.eps = getOption("ts.eps"), silent = FALSE)
+arguments:
+  data: A time-based tibble or time-series object.
+  deltat: the fraction of the sampling period between successive observations; e.g., 1/12 for monthly data. Only one of frequency or deltat should be provided.
+  end: the time of the last observation, specified in the same way as start.
+  frequency: the number of observations per unit of time.
+  select: Applicable to tibbles and data frames only. The column or set of columns to be coerced to ts class.
+  silent: Used to toggle printing of messages and warnings.
+  start: the time of the first observation. Either a single number or a vector of two numbers (the second of which is an integer), which specify a natural time unit and a (1-based) number of samples into the time unit. See the examples for the use of the second form.
+  ts.eps: time series comparison tolerance. Frequencies are considered equal if their absolute difference is less than ts.eps.
+returns: Returns a ts object.
+examples:
+- code: library(dplyr)
+- code: |-
+    data_tbl <- tibble::tibble(
+    date = seq.Date(as.Date("2016-01-01"), by = 1, length.out = 5),
+    x    = rep("chr values", 5),
+    y    = cumsum(1:5),
+    z    = cumsum(11:15) * rnorm(1))
+- code: stats::ts(data_tbl[,-1], start = 2016)
+---
+kind: function
+name: tk_ts_
+exported: true
+signature: tk_ts_(data, select = NULL, start = 1, end = numeric(), frequency = 1,deltat = 1, ts.eps = getOption("ts.eps"), silent = FALSE)
+---
+kind: function
+name: tk_ts_dispatch_
+exported: true
+signature: tk_ts_dispatch_(data, select, start, end, frequency, deltat, ts.eps, silent)
+arguments:
+  data: A time-based tibble or time-series object.
+  deltat: the fraction of the sampling period between successive observations; e.g., 1/12 for monthly data. Only one of frequency or deltat should be provided.
+  end: the time of the last observation, specified in the same way as start.
+  frequency: the number of observations per unit of time.
+  select: Applicable to tibbles and data frames only. The column or set of columns to be coerced to ts class.
+  silent: Used to toggle printing of messages and warnings.
+  start: the time of the first observation. Either a single number or a vector of two numbers (the second of which is an integer), which specify a natural time unit and a (1-based) number of samples into the time unit. See the examples for the use of the second form.
+  ts.eps: time series comparison tolerance. Frequencies are considered equal if their absolute difference is less than ts.eps.
+returns: A character vector
+---
+kind: function
+name: tk_ts_.data.frame
+exported: true
+signature: tk_ts_.data.frame(data, select, start, end, frequency, deltat, ts.eps, silent)
+---
+kind: function
+name: tk_ts_.default
+exported: true
+signature: tk_ts_.default(data, select, start, end, frequency, deltat, ts.eps, silent)
+---
+kind: function
+name: plot_acf_diagnostics
+exported: true
+signature: plot_acf_diagnostics(.data, .date_var, .value, .ccf_vars = NULL, .lags = 1000,.show_ccf_vars_only = FALSE,.show_white_noise_bars = TRUE,.facet_ncol = 1, .facet_scales = "fixed",.line_color = "#2c3e50", .line_size = 0.5,.line_alpha = 1,.point_color = "#2c3e50", .point_size = 1,.point_alpha = 1,.x_intercept = NULL,.x_intercept_color = "#E31A1C",.hline_color = "#2c3e50",.white_noise_line_type = 2,.white_noise_line_color = "#A6CEE3",.title = "Lag Diagnostics",.x_lab = "Lag", .y_lab = "Correlation",.interactive = TRUE, .plotly_slider = FALSE)
+arguments:
+  .ccf_vars: Additional features to perform Lag Cross Correlations (CCFs) versus the .value. Useful for evaluating external lagged regressors.
+  .data: A data frame or tibble with numeric features (values) in descending chronological order
+  .date_var: A column containing either date or date-time values
+  .facet_ncol: 'Facets: Number of facet columns. Has no effect if using grouped_df.'
+  .facet_scales: 'Facets: Options include "fixed", "free", "free_y", "free_x"'
+  .hline_color: Color for the y-intercept = 0 line.
+  .interactive: Returns either a static (ggplot2) visualization or an interactive (plotly) visualization
+  .lags: A sequence of one or more lags to evaluate.
+  .line_alpha: 'Line opacity. Adjust the transparency of the line. Range: (0, 1)'
+  .line_color: 'Line color. Use keyword: "scale_color" to change the color by the facet.'
+  .line_size: Line size (linewidth)
+  .plotly_slider: If TRUE, returns a plotly x-axis range slider.
+  .point_alpha: 'Opacity. Adjust the transparency of the points. Range: (0, 1)'
+  .point_color: 'Point color. Use keyword: "scale_color" to change the color by the facet.'
+  .point_size: Point size
+  .show_ccf_vars_only: Hides the ACF and PACF plots so you can focus on only CCFs.
+  .show_white_noise_bars: Shows the white noise significance bounds.
+  .title: Title for the plot
+  .value: A numeric column with a value to have ACF and PACF calculations performed.
+  .white_noise_line_color: Line color for white noise bars. Set to tidyquant::palette_light() "steel blue" by default.
+  .white_noise_line_type: Line type for white noise bars. Set to 2 for "dashed" by default.
+  .x_intercept: Numeric lag. Adds a vertical line.
+  .x_intercept_color: Color for the x-intercept line.
+  .x_lab: X-axis label for the plot
+  .y_lab: Y-axis label for the plot
+returns: A static ggplot2 plot or an interactive plotly plot
+examples:
+- code: library(dplyr)
+- code: library(ggplot2)
+- code: m4_hourly \%>\%
+---
+kind: function
+name: tk_augment_lags
+exported: true
+signature: tk_augment_lags(.data,.value,.lags = 1,.names = "auto")
+arguments:
+  .data: A tibble.
+  .lags: One or more lags for the difference(s)
+  .names: A vector of names for the new columns. Must be of same length as .lags.
+  .value: One or more column(s) to have a transformation applied. Usage of tidyselect functions (e.g. contains()) can be used to select multiple columns.
+returns: Returns a tibble object describing the timeseries.
+examples:
+- code: library(dplyr)
+- code: m4_monthly \%>\%
+- code: |-
+    group_by(id) \%>\%
+    tk_augment_lags(contains("value"), .lags = 1:20)
+---
+kind: function
+name: tk_augment_leads
+exported: true
+signature: tk_augment_leads(.data,.value,.lags = -1,.names = "auto")
+---
+kind: function
+name: slidify
+exported: true
+signature: slidify(.f, .period = 1,.align = c("center", "left", "right"),.partial = FALSE,.unlist = TRUE)
+arguments:
+  .align: One of "center", "left" or "right".
+  .f: A function, formula, or vector (not necessarily atomic). If a function, it is used as is. If a formula, e.g. ~ .x + 2, it is converted to a function. No longer recommended. If character vector, numeric vector, or list, it is converted to an extractor function. Character vectors index by name and numeric vectors index by position; use a list to index by position and name at different levels. If a component is not present, the value of .default will be returned.
+  .partial: Should the moving window be allowed to return partial (incomplete) windows instead of NA values. Set to FALSE by default, but can be switched to TRUE to remove NA's.
+  .period: The period size to roll over
+  .unlist: If the function returns a single value each time it is called, use .unlist = TRUE. If the function returns more than one value, or a more complicated object (like a linear model), use .unlist = FALSE to create a list-column of the rolling results.
+returns: A function with the rolling/sliding conversion applied.
+examples:
+- code: library(dplyr)
+- code: FB <- FANG \%>\% dplyr::filter(symbol == "FB")
+- code: mean_roll_5 <- slidify(mean, .period = 5, .align = "right")
+---
+kind: function
+name: add_time
+exported: true
+signature: add_time(index, period)
+---
+kind: function
+name: subtract_time
+exported: true
+signature: subtract_time(index, period)
+---
+kind: function
+name: log_interval_vec
+exported: true
+signature: log_interval_vec(x, limit_lower = "auto", limit_upper = "auto", offset = 0, silent = FALSE)
+arguments:
+  limit_lower: A lower limit. Must be less than the minimum value. If set to "auto", selects zero.
+  limit_upper: An upper limit. Must be greater than the maximum value. If set to "auto", selects a value that is 10% greater than the maximum value.
+  offset: An offset to include in the log transformation. Useful when the data contains values less than or equal to zero.
+  silent: Whether or not to report the parameter selections as a message.
+  x: A positive numeric vector.
+returns: A numeric vector of the transformed series.
+examples:
+- code: library(dplyr)
+- code: values_trans <- log_interval_vec(1:10, limit_lower = 0, limit_upper = 11)
+- code: values_trans
+---
+kind: function
+name: log_interval_inv_vec
+exported: true
+signature: log_interval_inv_vec(x, limit_lower, limit_upper, offset = 0)
+---
+kind: function
+name: box_cox_vec
+exported: true
+signature: box_cox_vec(x, lambda = "auto", silent = FALSE)
+arguments:
+  lambda: The box cox transformation parameter. If set to "auto", performs automated lambda selection using auto_lambda().
+  lambda_lower: A lower limit for automatic lambda selection
+  lambda_upper: An upper limit for automatic lambda selection
+  method: The method used for automatic lambda selection. Either "guerrero" or "loglik".
+  silent: Whether or not to report the automated lambda selection as a message.
+  x: A numeric vector.
+returns: Returns a numeric vector that has been transformed.
+examples:
+- code: library(dplyr)
+- code: d10_daily <- m4_daily \%>\% dplyr::filter(id == "D10")
+- code: value_bc <- box_cox_vec(d10_daily$value)
+---
+kind: function
+name: box_cox_inv_vec
+exported: true
+signature: box_cox_inv_vec(x, lambda)
+---
+kind: function
+name: auto_lambda
+exported: true
+signature: auto_lambda(x, method = c("guerrero", "loglik"), lambda_lower = -1, lambda_upper = 2)
+---
+kind: function
+name: ts_impute_vec
+exported: true
+signature: ts_impute_vec(x, period = 1, lambda = NULL)
+arguments:
+  lambda: A box cox transformation parameter. If set to "auto", performs automated lambda selection.
+  period: A seasonal period to use during the transformation. If period = 1, linear interpolation is performed. If period > 1, a robust STL decomposition is first performed and a linear interpolation is applied to the seasonally adjusted data.
+  x: A numeric vector.
+returns: A numeric vector with the missing values imputed.
+examples:
+- code: library(dplyr)
+- code: values <- c(1,2,3, 4*2, 5,6,7, NA, 9,10,11, 12*2)
+- code: values
+---
+kind: function
+name: tk_augment_slidify
+exported: true
+signature: tk_augment_slidify(.data,.value,.period,.f,...,.align = c("center", "left", "right"),.partial = FALSE,.names = "auto")
+arguments:
+  '...': Optional arguments for the summary function
+  .align: Rolling functions generate .period - 1 fewer values than the incoming vector. Thus, the vector needs to be aligned. Select one of "center", "left", or "right".
+  .data: A tibble.
+  .f: A summary [function / formula],
+  .names: A vector of names for the new columns. Must be of same length as .period. Default is "auto".
+  .partial: .partial Should the moving window be allowed to return partial (incomplete) windows instead of NA values. Set to FALSE by default, but can be switched to TRUE to remove NA's.
+  .period: One or more periods for the rolling window(s)
+  .value: One or more column(s) to have a transformation applied. Usage of tidyselect functions (e.g. contains()) can be used to select multiple columns.
+returns: Returns a tibble object describing the timeseries.
+examples:
+- code: library(dplyr)
+- code: FANG \%>\%
+- code: |-
+    select(symbol, date, adjusted) \%>\%
+    group_by(symbol) \%>\%
+    tk_augment_slidify(
+    .value   = contains("adjust"),
+    # Multiple rolling windows
+    .period  = c(10, 30, 60, 90),
+    .f       = mean,
+    .partial = TRUE,
+    .names   = stringr::str_c("MA_", c(10, 30, 60, 90))
+    ) \%>\%
+---
+kind: function
+name: time_series_cv
+exported: true
+signature: time_series_cv(data, date_var = NULL, initial = 5, assess = 1,skip = 1, lag = 0, cumulative = FALSE,slice_limit = n(), point_forecast = FALSE, ...)
+arguments:
+  '...': These dots are for future extensions and must be empty.
+  assess: The number of samples used for each assessment resample.
+  cumulative: A logical. Should the analysis resample grow beyond the size specified by initial at each resample?.
+  data: A data frame.
+  date_var: A date or date-time variable.
+  initial: The number of samples used for analysis/modeling in the initial resample.
+  lag: A value to include an lag between the assessment and analysis set. This is useful if lagged predictors will be used during training and testing.
+  point_forecast: 'Whether or not to have the testing set be a single point forecast or to be a forecast horizon. The default is to be a forecast horizon. Default: FALSE'
+  skip: A integer indicating how many (if any) additional resamples to skip to thin the total amount of data points in the analysis resample. See the example below.
+  slice_limit: The number of slices to return. Set to dplyr::n(), which returns the maximum number of slices.
+returns: An tibble with classes time_series_cv, rset, tbl_df, tbl, and data.frame. The results include a column for the data split objects and a column called id that has a character string with the resample identifier.
+examples:
+- code: library(dplyr)
+- code: m750 <- m4_monthly \%>\% dplyr::filter(id == "M750")
+- code: |-
+    resample_spec <- time_series_cv(data = m750,
+    initial     = "6 years",
+    assess      = "24 months",
+    skip        = "24 months",
+    cumulative  = FALSE,
+    slice_limit = 3)
+---
+kind: function
+name: plot_anomaly_diagnostics
+exported: true
+signature: plot_anomaly_diagnostics(.data, .date_var, .value,.facet_vars = NULL,.frequency = "auto",.trend = "auto",.alpha = 0.05,.max_anomalies = 0.2,.message = TRUE,.facet_ncol = 1,.facet_nrow = 1,.facet_scales = "free",.facet_dir = "h",.facet_collapse = FALSE,.facet_collapse_sep = " ",.facet_strip_remove = FALSE,.line_color = "#2c3e50",.line_size = 0.5,.line_type = 1,.line_alpha = 1,.anom_color = "#e31a1c",.anom_alpha = 1,.anom_size = 1.5,.ribbon_fill = "grey20",.ribbon_alpha = 0.20,.legend_show = TRUE,.title = "Anomaly Diagnostics",.x_lab = "",.y_lab = "",.color_lab = "Anomaly",.interactive = TRUE,.trelliscope = FALSE,.trelliscope_params = list())
+arguments:
+  .alpha: Controls the width of the "normal" range. Lower values are more conservative while higher values are less prone to incorrectly classifying "normal" observations.
+  .anom_alpha: 'Opacity for the anomaly dots. Range: (0, 1).'
+  .anom_color: Color for the anomaly dots
+  .anom_size: Size for the anomaly dots
+  .color_lab: Plot label for the color legend
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .facet_collapse: Multiple facets included on one facet strip instead of multiple facet strips.
+  .facet_collapse_sep: The separator used for collapsing facets.
+  .facet_dir: The direction of faceting ("h" for horizontal, "v" for vertical). Default is "h".
+  .facet_ncol: Number of facet columns.
+  .facet_nrow: Number of facet rows (only used for .trelliscope = TRUE)
+  .facet_scales: Control facet x & y-axis ranges. Options include "fixed", "free", "free_y", "free_x"
+  .facet_strip_remove: Whether or not to remove the strip and text label for each facet.
+  .facet_vars: One or more grouping columns that broken out into ggplot2 facets. These can be selected using tidyselect() helpers (e.g contains()).
+  .frequency: Controls the seasonal adjustment (removal of seasonality). Input can be either "auto", a time-based definition (e.g. "2 weeks"), or a numeric number of observations per frequency (e.g. 10). Refer to \link[=tk_get_frequency]{tk_get_frequency()}.
+  .interactive: If TRUE, returns a plotly interactive plot. If FALSE, returns a static ggplot2 plot.
+  .legend_show: Toggles on/off the Legend
+  .line_alpha: 'Line alpha (opacity). Range: (0, 1).'
+  .line_color: Line color.
+  .line_size: Line size.
+  .line_type: Line type.
+  .max_anomalies: The maximum percent of anomalies permitted to be identified.
+  .message: A boolean. If TRUE, will output information related to automatic frequency and trend selection (if applicable).
+  .ribbon_alpha: 'Fill opacity for the acceptable range. Range: (0, 1).'
+  .ribbon_fill: Fill color for the acceptable range
+  .title: Plot title.
+  .trelliscope: Returns either a normal plot or a trelliscopejs plot (great for many time series) Must have trelliscopejs installed.
+  .trelliscope_params: 'Pass parameters to the trelliscopejs::facet_trelliscope() function as a list(). The only parameters that cannot be passed are: ncol: use .facet_ncol nrow: use .facet_nrow scales: use facet_scales as_plotly: use .interactive'
+  .trend: Controls the trend component. For STL, trend controls the sensitivity of the LOESS smoother, which is used to remove the remainder. Refer to \link[=tk_get_trend]{tk_get_trend()}.
+  .value: A column containing numeric values
+  .x_lab: Plot x-axis label
+  .y_lab: Plot y-axis label
+returns: A plotly or ggplot2 visualization
+examples:
+- code: library(dplyr)
+- code: walmart_sales_weekly \%>\%
+- code: |-
+    group_by(id) \%>\%
+    plot_anomaly_diagnostics(Date, Weekly_Sales,
+    .message = FALSE,
+    .facet_ncol = 3,
+    .ribbon_alpha = 0.25,
+    .interactive = FALSE)
+---
+kind: function
+name: tk_augment_timeseries_signature
+exported: true
+signature: tk_augment_timeseries_signature(.data, .date_var = NULL)
+---
+kind: function
+name: pad_by_time
+exported: true
+signature: pad_by_time(.data, .date_var, .by = "auto",.pad_value = NA,.fill_na_direction = c("none", "down", "up", "downup", "updown"),.start_date = NULL, .end_date = NULL)
+arguments:
+  .by: Either "auto", a time-based frequency like "year", "month", "day", "hour", etc, or a time expression like "5 min", or "7 days". See Details.
+  .data: A tibble with a time-based column.
+  .date_var: A column containing date or date-time values to pad
+  .end_date: Specifies the end of the padded series. If NULL it will use the highest value of the input variable.
+  .fill_na_direction: 'Users can provide an NA fill strategy using tidyr::fill(). Possible values: ''none'', ''down'', ''up'', ''downup'', ''updown''. Default: ''none'''
+  .pad_value: Fills in padded values. Default is NA.
+  .start_date: Specifies the start of the padded series. If NULL it will use the lowest value of the input variable.
+returns: A tibble or data.frame with rows containing missing timestamps added.
+examples:
+- code: library(dplyr)
+- code: |-
+    missing_data_tbl <- tibble::tibble(
+    date = tk_make_timeseries("2014-01-01", "2015-01-01", by = "quarter"),
+    value = 1:5
+    ) \%>\%
+- code: |-
+    slice(-4) # Lose the 4th quarter on purpose
+    missing_data_tbl
+---
+kind: function
+name: plot_time_series_cv_plan
+exported: true
+signature: plot_time_series_cv_plan(.data, .date_var, .value, ...,.smooth = FALSE,.title = "Time Series Cross Validation Plan")
+arguments:
+  '...': Additional parameters passed to \link[=plot_time_series]{plot_time_series()}
+  .data: A time series resample specification of of either rolling_origin or time_series_cv class or a data frame (tibble) that has been prepared using \link[=tk_time_series_cv_plan]{tk_time_series_cv_plan()}.
+  .date_var: A column containing either date or date-time values
+  .smooth: Logical - Whether or not to include a trendline smoother. Uses See \link[=smooth_vec]{smooth_vec()} to apply a LOESS smoother.
+  .title: Title for the plot
+  .value: A column containing numeric values
+returns: Returns a static ggplot or interactive plotly object depending on whether or not .interactive is FALSE or TRUE, respectively.
+examples:
+- code: library(dplyr)
+- code: library(rsample)
+- code: FB_tbl <- FANG \%>\%
+---
+kind: function
+name: tk_xts
+exported: true
+signature: tk_xts(data, select = NULL, date_var = NULL, silent = FALSE, ...)
+arguments:
+  '...': Additional parameters to be passed to xts::xts(). Refer to xts::xts().
+  data: A time-based tibble or time-series object.
+  date_var: Applicable to tibbles and data frames only. Column name to be used to order.by. NULL by default. If NULL, function will find the date or date-time column.
+  select: Applicable to tibbles and data frames only. The column or set of columns to be coerced to ts class.
+  silent: Used to toggle printing of messages and warnings.
+returns: Returns a xts object.
+examples:
+- code: library(dplyr)
+- code: |-
+    data_tbl <- tibble::tibble(
+    date = seq.Date(as.Date("2016-01-01"), by = 1, length.out = 5),
+    x    = rep("chr values", 5),
+    y    = cumsum(1:5),
+    z    = cumsum(11:15) * rnorm(1))
+- code: xts::xts(data_tbl[,-1], order.by = data_tbl$date)
+---
+kind: function
+name: tk_xts_
+exported: true
+signature: tk_xts_(data, select = NULL, date_var = NULL, silent = FALSE, ...)
+---
+kind: function
+name: filter_by_time
+exported: true
+signature: filter_by_time(.data, .date_var, .start_date = "start", .end_date = "end")
+arguments:
+  .data: A tibble with a time-based column.
+  .date_var: A column containing date or date-time values to filter. If missing, attempts to auto-detect date column.
+  .end_date: The ending date for the filter sequence
+  .start_date: The starting date for the filter sequence
+returns: Returns a tibble or data.frame that has been filtered.
+examples:
+- code: library(dplyr)
+- code: FANG \%>\%
+- code: |-
+    group_by(symbol) \%>\%
+    filter_by_time(.start_date = "start", .end_date = "2013-02") \%>\%
+    plot_time_series(date, adjusted, .facet_ncol = 2, .interactive = FALSE)
+---
+kind: function
+name: slice_period
+exported: true
+signature: slice_period(.data, ..., .date_var, .period = "1 day")
+arguments:
+  '...': 'For slice(): <\link[rlang:args_data_masking]{data-masking}> Integer row values. Provide either positive values to keep, or negative values to drop. The values provided must be either all positive or all negative. Indices beyond the number of rows in the input are silently ignored. For slice_*(), these arguments are passed on to methods.'
+  .data: A tbl object or data.frame
+  .date_var: A column containing date or date-time values. If missing, attempts to auto-detect date column.
+  .period: 'A period to slice within. Time units are grouped using lubridate::floor_date() or lubridate::ceiling_date(). The value can be: second minute hour day week month bimonth quarter season halfyear year Arbitrary unique English abbreviations as in the lubridate::period() constructor are allowed: "1 year" "2 months" "30 seconds"'
+returns: A tibble or data.frame
+examples:
+- code: library(dplyr)
+- code: m4_daily \%>\%
+- code: |-
+    group_by(id) \%>\%
+    slice_period(1:5, .period = "1 month")
+---
+kind: function
+name: tk_make_future_timeseries
+exported: true
+signature: tk_make_future_timeseries(idx, length_out, inspect_weekdays = FALSE,inspect_months = FALSE, skip_values = NULL, insert_values = NULL,n_future = NULL)
+arguments:
+  idx: A vector of dates
+  insert_values: A vector of same class as idx of timeseries values to insert.
+  inspect_months: Uses a logistic regression algorithm to inspect whether certain days of months (e.g. last two weeks of year or seasonal days) should be excluded from the future dates. Default is FALSE.
+  inspect_weekdays: Uses a logistic regression algorithm to inspect whether certain weekdays (e.g. weekends) should be excluded from the future dates. Default is FALSE.
+  length_out: Number of future observations. Can be numeric number or a phrase like "1 year".
+  n_future: (DEPRECATED) Number of future observations. Can be numeric number or a phrase like "1 year".
+  skip_values: A vector of same class as idx of timeseries values to skip.
+returns: A vector containing future index of the same class as the incoming index idx
+examples:
+- code: library(dplyr)
+- code: idx <- tk_make_timeseries("2016-01-01 00:00:00", by = "3 sec", length_out = 3)
+- code: idx
+---
+kind: function
+name: condense_period
+exported: true
+signature: condense_period(.data, .date_var, .period = "1 day", .side = c("start", "end"))
+arguments:
+  .data: A tbl object or data.frame
+  .date_var: A column containing date or date-time values. If missing, attempts to auto-detect date column.
+  .period: 'A period to condense the time series to. Time units are condensed using lubridate::floor_date() or lubridate::ceiling_date(). The value can be: second minute hour day week month bimonth quarter season halfyear year Arbitrary unique English abbreviations as in the lubridate::period() constructor are allowed: "1 year" "2 months" "30 seconds"'
+  .side: One of "start" or "end". Determines if the first observation in the period should be returned or the last.
+returns: A tibble or data.frame
+examples:
+- code: library(dplyr)
+- code: m4_daily \%>\%
+- code: |-
+    group_by(id) \%>\%
+    condense_period(.period = "1 month")
+---
+kind: function
+name: tk_augment_holiday_signature
+exported: true
+signature: tk_augment_holiday_signature(.data,.date_var = NULL,.holiday_pattern = ".",.locale_set = c("all", "none", "World", "US", "CA", "GB", "FR", "IT", "JP", "CH", "DE"),.exchange_set = c("all", "none", "NYSE", "LONDON", "NERC", "TSX", "ZURICH"))
+---
+kind: function
+name: tk_zoo
+exported: true
+signature: tk_zoo(data, select = NULL, date_var = NULL, silent = FALSE, ...)
+arguments:
+  '...': Additional parameters to be passed to xts::xts(). Refer to xts::xts().
+  data: A time-based tibble or time-series object.
+  date_var: Applicable to tibbles and data frames only. Column name to be used to order.by. NULL by default. If NULL, function will find the date or date-time column.
+  select: Applicable to tibbles and data frames only. The column or set of columns to be coerced to ts class.
+  silent: Used to toggle printing of messages and warnings.
+returns: Returns a zoo object.
+examples:
+- code: library(dplyr)
+- code: |-
+    data_tbl <- dplyr::tibble(
+    date = seq.Date(as.Date("2016-01-01"), by = 1, length.out = 5),
+    x    = rep("chr values", 5),
+    y    = cumsum(1:5),
+    z    = cumsum(11:15) * rnorm(1))
+- code: zoo::zoo(data_tbl[,-c(1,2)], order.by = data_tbl$date)
+---
+kind: function
+name: tk_zoo_
+exported: true
+signature: tk_zoo_(data, select = NULL, date_var = NULL, silent = FALSE, ...)
+---
+kind: function
+name: tk_index
+exported: true
+signature: tk_index(data, timetk_idx = FALSE, silent = FALSE)
+arguments:
+  data: A time-based tibble, time-series object, time-series model, or forecast object.
+  silent: Used to toggle printing of messages and warnings.
+  timetk_idx: If timetk_idx is TRUE a timetk time-based index attribute is attempted to be returned. If FALSE the default index is returned. See discussion below for further details.
+returns: Returns a vector of date or date times
+examples:
+- code: |-
+    data_tbl <- tibble::tibble(
+    date = seq.Date(from = as.Date("2000-01-01"), by = 1, length.out = 5),
+    x    = rnorm(5) * 10,
+    y    = 5:1
+    )
+- code: 'tk_index(data_tbl) # Returns time-based index vector'
+- code: data_ts <- tk_ts(data_tbl)
+---
+kind: function
+name: has_timetk_idx
+exported: true
+signature: has_timetk_idx(data)
+---
+kind: function
+name: plot_stl_diagnostics
+exported: true
+signature: plot_stl_diagnostics(.data, .date_var, .value, .facet_vars = NULL,.feature_set = c("observed", "season", "trend", "remainder", "seasadj"),.frequency = "auto", .trend = "auto", .message = TRUE,.facet_scales = "free",.line_color = "#2c3e50", .line_size = 0.5,.line_type = 1, .line_alpha = 1,.title = "STL Diagnostics",.x_lab = "", .y_lab = "",.interactive = TRUE)
+arguments:
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .facet_scales: Control facet x & y-axis ranges. Options include "fixed", "free", "free_y", "free_x"
+  .facet_vars: One or more grouping columns that broken out into ggplot2 facets. These can be selected using tidyselect() helpers (e.g contains()).
+  .feature_set: The STL decompositions to visualize. Select one or more of "observed", "season", "trend", "remainder", "seasadj".
+  .frequency: Controls the seasonal adjustment (removal of seasonality). Input can be either "auto", a time-based definition (e.g. "2 weeks"), or a numeric number of observations per frequency (e.g. 10). Refer to \link[=tk_get_frequency]{tk_get_frequency()}.
+  .interactive: If TRUE, returns a plotly interactive plot. If FALSE, returns a static ggplot2 plot.
+  .line_alpha: 'Line alpha (opacity). Range: (0, 1).'
+  .line_color: Line color.
+  .line_size: Line size.
+  .line_type: Line type.
+  .message: A boolean. If TRUE, will output information related to automatic frequency and trend selection (if applicable).
+  .title: Plot title.
+  .trend: Controls the trend component. For STL, trend controls the sensitivity of the lowess smoother, which is used to remove the remainder.
+  .value: A column containing numeric values
+  .x_lab: Plot x-axis label
+  .y_lab: Plot y-axis label
+returns: A plotly or ggplot2 visualization
+examples:
+- code: library(dplyr)
+- code: m4_hourly \%>\%
+- code: |-
+    filter(id == "H10") \%>\%
+    plot_stl_diagnostics(
+    date, value,
+    # Set features to return, desired frequency and trend
+    .feature_set = c("observed", "season", "trend", "remainder"),
+    .frequency   = "24 hours",
+    .trend       = "1 week",
+    .interactive = FALSE)
+---
+kind: function
+name: plot_time_series
+exported: true
+signature: plot_time_series(.data, .date_var, .value,.color_var = NULL,.facet_vars = NULL,.facet_ncol = 1,.facet_nrow = 1,.facet_scales = "free_y",.facet_dir = "h",.facet_collapse = FALSE,.facet_collapse_sep = " ",.facet_strip_remove = FALSE,.line_color = "#2c3e50",.line_size = 0.5,.line_type = 1,.line_alpha = 1,.y_intercept = NULL,.y_intercept_color = "#2c3e50",.x_intercept = NULL,.x_intercept_color = "#2c3e50",.smooth = TRUE,.smooth_period = "auto",.smooth_message = FALSE,.smooth_span = NULL,.smooth_degree = 2,.smooth_color = "#3366FF",.smooth_size = 1,.smooth_alpha = 1,.legend_show = TRUE,.title = "Time Series Plot",.x_lab = "",.y_lab = "",.color_lab = "Legend",.interactive = TRUE,.plotly_slider = FALSE,.trelliscope = FALSE,.trelliscope_params = list())
+arguments:
+  .color_lab: Legend label if a color_var is used.
+  .color_var: A categorical column that can be used to change the line color
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .facet_collapse: Multiple facets included on one facet strip instead of multiple facet strips.
+  .facet_collapse_sep: The separator used for collapsing facets.
+  .facet_dir: The direction of faceting ("h" for horizontal, "v" for vertical). Default is "h".
+  .facet_ncol: Number of facet columns.
+  .facet_nrow: Number of facet rows (only used for .trelliscope = TRUE)
+  .facet_scales: Control facet x & y-axis ranges. Options include "fixed", "free", "free_y", "free_x"
+  .facet_strip_remove: Whether or not to remove the strip and text label for each facet.
+  .facet_vars: One or more grouping columns that broken out into ggplot2 facets. These can be selected using tidyselect() helpers (e.g contains()).
+  .interactive: Returns either a static (ggplot2) visualization or an interactive (plotly) visualization
+  .legend_show: Toggles on/off the Legend
+  .line_alpha: 'Line alpha (opacity). Range: (0, 1).'
+  .line_color: Line color. Overrided if .color_var is specified.
+  .line_size: Line size.
+  .line_type: Line type.
+  .plotly_slider: If TRUE, returns a plotly date range slider.
+  .smooth: Logical - Whether or not to include a trendline smoother. Uses See \link[=smooth_vec]{smooth_vec()} to apply a LOESS smoother.
+  .smooth_alpha: 'Smoother alpha (opacity). Range: (0, 1).'
+  .smooth_color: Smoother line color
+  .smooth_degree: Flexibility of Loess Polynomial. Either 0, 1, 2 (0 = lest flexible, 2 = more flexible).
+  .smooth_message: Logical. Whether or not to return the trend selected as a message. Useful for those that want to see what .smooth_period was selected.
+  .smooth_period: Number of observations to include in the Loess Smoother. Set to "auto" by default, which uses tk_get_trend() to determine a logical trend cycle.
+  .smooth_size: Smoother line size
+  .smooth_span: Percentage of observations to include in the Loess Smoother. You can use either period or span. See \link[=smooth_vec]{smooth_vec()}.
+  .title: Title for the plot
+  .trelliscope: Returns either a normal plot or a trelliscopejs plot (great for many time series) Must have trelliscopejs installed.
+  .trelliscope_params: 'Pass parameters to the trelliscopejs::facet_trelliscope() function as a list(). The only parameters that cannot be passed are: ncol: use .facet_ncol nrow: use .facet_nrow scales: use facet_scales as_plotly: use .interactive'
+  .value: A column containing numeric values
+  .x_intercept: Value for a x-intercept on the plot
+  .x_intercept_color: Color for the x-intercept
+  .x_lab: X-axis label for the plot
+  .y_intercept: Value for a y-intercept on the plot
+  .y_intercept_color: Color for the y-intercept
+  .y_lab: Y-axis label for the plot
+returns: A static ggplot2 plot or an interactive plotly plot
+examples:
+- code: library(dplyr)
+- code: library(lubridate)
+- code: FANG \%>\%
+---
+kind: function
+name: normalize_vec
+exported: true
+signature: normalize_vec(x, min = NULL, max = NULL, silent = FALSE)
+arguments:
+  max: The population max value in the normalization process.
+  min: The population min value in the normalization process.
+  silent: Whether or not to report the automated min and max parameters as a message.
+  x: A numeric vector.
+returns: A numeric vector with the transformation applied.
+examples:
+- code: library(dplyr)
+- code: d10_daily <- m4_daily \%>\% dplyr::filter(id == "D10")
+- code: value_norm <- normalize_vec(d10_daily$value)
+---
+kind: function
+name: normalize_inv_vec
+exported: true
+signature: normalize_inv_vec(x, min, max)
+---
+kind: function
+name: tk_augment_fourier
+exported: true
+signature: tk_augment_fourier(.data,.date_var,.periods,.K = 1,.names = "auto")
+arguments:
+  .K: The maximum number of fourier orders.
+  .data: A tibble.
+  .date_var: A date or date-time column used to calculate a fourier series
+  .names: A vector of names for the new columns. Must be of same length as the number of output columns. Use "auto" to automatically rename the columns.
+  .periods: One or more periods for the fourier series
+returns: Returns a tibble object describing the timeseries.
+examples:
+- code: library(dplyr)
+- code: m4_monthly \%>\%
+- code: |-
+    group_by(id) \%>\%
+    tk_augment_fourier(date, .periods = c(6, 12), .K = 2)
+---
+kind: function
+name: tk_acf_diagnostics
+exported: true
+signature: tk_acf_diagnostics(.data, .date_var, .value, .ccf_vars = NULL, .lags = 1000)
+arguments:
+  .ccf_vars: Additional features to perform Lag Cross Correlations (CCFs) versus the .value. Useful for evaluating external lagged regressors.
+  .data: A data frame or tibble with numeric features (values) in descending chronological order
+  .date_var: A column containing either date or date-time values
+  .lags: A seqence of one or more lags to evaluate.
+  .value: A numeric column with a value to have ACF and PACF calculations performed.
+returns: A tibble or data.frame containing the autocorrelation, partial autocorrelation and cross correlation data.
+examples:
+- code: library(dplyr)
+- code: FANG \%>\%
+- code: |-
+    filter(symbol == "FB") \%>\%
+    tk_acf_diagnostics(date, adjusted,                # ACF & PACF
+    .ccf_vars = c(volume, close),  # CCFs
+    .lags     = 500)
+---
+kind: function
+name: tk_make_holiday_sequence
+exported: true
+signature: tk_make_holiday_sequence(start_date, end_date,calendar = c("NYSE", "LONDON", "NERC", "TSX", "ZURICH"),skip_values = NULL, insert_values = NULL)
+arguments:
+  calendar: 'The calendar to be used in Date Sequence calculations for Holidays from the timeDate package. Acceptable values are: "NYSE", "LONDON", "NERC", "TSX", "ZURICH".'
+  end_date: Used to define the ending date for date sequence generation. Provide in "YYYY-MM-DD" format.
+  insert_values: A daily date sequence to insert
+  remove_holidays: A logical value indicating whether or not to remove common holidays from the date sequence
+  remove_weekends: A logical value indicating whether or not to remove weekends (Saturday and Sunday) from the date sequence
+  skip_values: A daily date sequence to skip
+  start_date: Used to define the starting date for date sequence generation. Provide in "YYYY-MM-DD" format.
+returns: A vector containing future dates
+examples:
+- code: library(dplyr)
+- code: |-
+    options_old <- options()$max.print
+    options(max.print = 50)
+- code: tk_make_holiday_sequence("2017-01-01", "2017-12-31", calendar = "NYSE")
+---
+kind: function
+name: tk_make_weekend_sequence
+exported: true
+signature: tk_make_weekend_sequence(start_date, end_date)
+---
+kind: function
+name: tk_make_weekday_sequence
+exported: true
+signature: tk_make_weekday_sequence(start_date, end_date,remove_weekends = TRUE, remove_holidays = FALSE,calendar = c("NYSE", "LONDON", "NERC", "TSX", "ZURICH"),skip_values = NULL, insert_values = NULL)
+---
+kind: function
+name: mutate_by_time
+exported: true
+signature: mutate_by_time(.data, .date_var, .by = "day", ...,.type = c("floor", "ceiling", "round"))
+arguments:
+  '...': 'Name-value pairs. The name gives the name of the column in the output. The value can be: A vector of length 1, which will be recycled to the correct length. A vector the same length as the current group (or the whole data frame if ungrouped). NULL, to remove the column. A data frame or tibble, to create multiple columns in the output.'
+  .by: 'A time unit to summarise by. Time units are collapsed using lubridate::floor_date() or lubridate::ceiling_date(). The value can be: second minute hour day week month bimonth quarter season halfyear year Arbitrary unique English abbreviations as in the lubridate::period() constructor are allowed.'
+  .data: A tbl object or data.frame
+  .date_var: A column containing date or date-time values to summarize. If missing, attempts to auto-detect date column.
+  .type: One of "floor", "ceiling", or "round. Defaults to "floor". See lubridate::round_date.
+returns: A tibble or data.frame
+examples:
+- code: library(dplyr)
+- code: m4_daily_first_by_month_tbl <- m4_daily \%>\%
+- code: |-
+    group_by(id) \%>\%
+    mutate_by_time(
+    .date_var = date,
+    .by       = "month", # Setup for monthly aggregation
+    # mutate recycles a single value
+    first_value_by_month  = first(value)
+    )
+---
+kind: function
+name: lag_vec
+exported: true
+signature: lag_vec(x, lag = 1)
+arguments:
+  lag: Which lag (how far back) to be included in the differencing calculation. Negative lags are leads.
+  x: A vector to be lagged.
+returns: A numeric vector
+examples:
+- code: library(dplyr)
+- code: 1:10 \%>\% lag_vec(lag = 1)
+- code: 1:10 \%>\% lag_vec(lag = -1)
+---
+kind: function
+name: lead_vec
+exported: true
+signature: lead_vec(x, lag = -1)
+---
+kind: function
+name: filter_period
+exported: true
+signature: filter_period(.data, ..., .date_var, .period = "1 day")
+arguments:
+  '...': Filtering expression. Expressions that return a logical value, and are defined in terms of the variables in .data. If multiple expressions are included, they are combined with the & operator. Only rows for which all conditions evaluate to TRUE are kept.
+  .data: A tbl object or data.frame
+  .date_var: A column containing date or date-time values. If missing, attempts to auto-detect date column.
+  .period: 'A period to filter within. Time units are grouped using lubridate::floor_date() or lubridate::ceiling_date(). The value can be: second minute hour day week month bimonth quarter season halfyear year Arbitrary unique English abbreviations as in the lubridate::period() constructor are allowed: "1 year" "2 months" "30 seconds"'
+returns: A tibble or data.frame
+examples:
+- code: library(dplyr)
+- code: m4_daily \%>\%
+- code: |-
+    group_by(id) \%>\%
+    filter_period(.period = "1 month", value == max(value))
+---
+kind: function
+name: tk_make_timeseries
+exported: true
+signature: tk_make_timeseries(start_date, end_date, by, length_out = NULL,include_endpoints = TRUE,skip_values = NULL, insert_values = NULL)
+arguments:
+  by: A character string, containing one of "sec", "min", "hour", "day", "week", "month", "quarter" or "year". You can create regularly spaced sequences using phrases like by = "10 min". See Details.
+  end_date: Used to define the ending date for date sequence generation. Provide in "YYYY-MM-DD" format.
+  include_endpoints: Logical. Whether or not to keep the last value when length_out is a time-based phrase. Default is TRUE (keep last value).
+  insert_values: A sequence to insert
+  length_out: 'Optional length of the sequence. Can be used instead of one of: start_date, end_date, or by. Can be specified as a number or a time-based phrase.'
+  skip_values: A sequence to skip
+  start_date: Used to define the starting date for date sequence generation. Provide in "YYYY-MM-DD" format.
+returns: A vector containing date or date-times
+examples:
+- code: library(dplyr)
+- code: |-
+    options_old <- options()$max.print
+    options(max.print = 50)
+- code: tk_make_timeseries("2017-01-01", "2017-12-31")
+---
+kind: function
+name: fourier_vec
+exported: true
+signature: fourier_vec(x, period, K = 1, type = c("sin", "cos"), scale_factor = NULL)
+arguments:
+  K: The fourier term order.
+  period: The number of observations that complete one cycle.
+  scale_factor: 'Scale factor is a calculated value that scales date sequences to numeric sequences. A user can provide a different value of scale factor to override the date scaling. Default: NULL (auto-scale).'
+  type: Either "sin" or "cos" for the appropriate type of fourier term.
+  x: A date, POSIXct, yearmon, yearqtr, or numeric sequence (scaled to difference 1 for period alignment) to be converted to a fourier series.
+returns: A numeric vector
+examples:
+- code: library(dplyr)
+- code: |-
+    options_old <- options()$max.print
+    options(max.print = 50)
+- code: date_sequence <- tk_make_timeseries("2016-01-01", "2016-01-31", by = "hour")
+---
+kind: function
+name: tk_tsfeatures
+exported: true
+signature: tk_tsfeatures(.data,.date_var,.value,.period = "auto",.features = c("frequency", "stl_features", "entropy", "acf_features"),.scale = TRUE,.trim = FALSE,.trim_amount = 0.1,.parallel = FALSE,.na_action = na.pass,.prefix = "ts_",.silent = TRUE,...)
+arguments:
+  '...': Other arguments get passed to the feature functions.
+  .data: A tibble or data.frame with a time-based column
+  .date_var: A column containing either date or date-time values
+  .features: 'Passed to features in the underlying tsfeatures() function. A vector of function names that represent a feature aggregation function. Examples: Use one of the function names from tsfeatures R package e.g.("lumpiness", "stl_features"). Use a function name (e.g. "mean" or "median") Create your own function and provide the function name'
+  .na_action: A function to handle missing values. Use na.interp to estimate missing values.
+  .parallel: If TRUE, multiple cores (or multiple sessions) will be used. This only speeds things up when there are a large number of time series. When .parallel = TRUE, the multiprocess = future::multisession. This can be adjusted by setting multiprocess parameter. See the tsfeatures::tsfeatures() function for mor details.
+  .period: 'The periodicity (frequency) of the time series data. Values can be provided as follows: "auto" (default) Calculates using tk_get_frequency(). "2 weeks": Would calculate the median number of observations in a 2-week window. 7 (numeric): Would interpret the ts frequency as 7 observations per cycle (common for weekly data)'
+  .prefix: 'A prefix to prefix the feature columns. Default: "ts_".'
+  .scale: If TRUE, time series are scaled to mean 0 and sd 1 before features are computed.
+  .silent: Whether or not to show messages and warnings.
+  .trim: If TRUE, time series are trimmed by trim_amount before features are computed. Values larger than trim_amount in absolute value are set to NA.
+  .trim_amount: 'Default level of trimming if trim==TRUE. Default: 0.1.'
+  .value: A column containing numeric values
+returns: A tibble or data.frame with aggregated features that describe each time series.
+examples:
+- code: library(dplyr)
+- code: walmart_sales_weekly \%>\%
+- code: |-
+    group_by(id) \%>\%
+    tk_tsfeatures(
+    .date_var = Date,
+    .value    = Weekly_Sales,
+    .period   = 52,
+    .features = c("frequency", "stl_features", "entropy", "acf_features", "mean"),
+    .scale    = TRUE,
+    .prefix   = "ts_"
+    )
+---
+kind: function
+name: between_time
+exported: true
+signature: between_time(index, start_date = "start", end_date = "end")
+arguments:
+  end_date: The ending date
+  index: A date or date-time vector.
+  start_date: The starting date
+returns: A logical vector the same length as index indicating whether or not the timestamp value was within the start_date and end_date range.
+examples:
+- code: library(dplyr)
+- code: index_daily <- tk_make_timeseries("2016-01-01", "2017-01-01", by = "day")
+- code: index_min   <- tk_make_timeseries("2016-01-01", "2017-01-01", by = "min")

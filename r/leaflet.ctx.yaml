@@ -1,0 +1,1088 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'leaflet'. Use this context to write correct code using leaflet functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: leaflet
+version: 2.2.3
+language: R
+description: Create Interactive Web Maps with the JavaScript 'Leaflet'
+---
+kind: function
+name: addMiniMap
+exported: true
+signature: addMiniMap(map,position = "bottomright",width = 150,height = 150,collapsedWidth = 19,collapsedHeight = 19,zoomLevelOffset = -5,zoomLevelFixed = FALSE,centerFixed = FALSE,zoomAnimation = FALSE,toggleDisplay = FALSE,autoToggleDisplay = FALSE,minimized = FALSE,aimingRectOptions = list(color = "#ff7800", weight = 1, clickable = FALSE),shadowRectOptions = list(color = "#000000", weight = 1, clickable = FALSE,opacity = 0, fillOpacity = 0),strings = list(hideText = "Hide MiniMap", showText = "Show MiniMap"),tiles = NULL,mapOptions = list())
+arguments:
+  aimingRectOptions: Sets the style of the aiming rectangle by passing in a Path.Options (https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#path-options) object. (Clickable will always be overridden and set to false.)
+  autoToggleDisplay: Sets whether the minimap should hide automatically, if the parent map bounds does not fit within the minimap bounds. Especially useful when 'zoomLevelFixed' is set.
+  centerFixed: Applies a fixed position to the minimap regardless of the main map's view / position. Prevents panning the minimap, but does allow zooming (both in the minimap and the main map). If the minimap is zoomed, it will always zoom around the centerFixed point. You can pass in a LatLng-equivalent object. Defaults to false.
+  collapsedHeight: The height of the toggle marker and the minimap when collapsed, in pixels. Defaults to 19.
+  collapsedWidth: The width of the toggle marker and the minimap when collapsed, in pixels. Defaults to 19.
+  height: The height of the minimap in pixels. Defaults to 150.
+  map: a map widget object
+  mapOptions: Sets Leaflet options for the MiniMap map. It does not override the MiniMap default map options but extends them.
+  minimized: Sets whether the minimap should start in a minimized position.
+  position: The standard Leaflet.Control position parameter, used like all the other controls. Defaults to "bottomright".
+  shadowRectOptions: Sets the style of the aiming shadow rectangle by passing in a Path.Options (https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#path-option) object. (Clickable will always be overridden and set to false.)
+  strings: Overrides the default strings allowing for translation.
+  tiles: URL for tiles or one of the pre-defined providers.
+  toggleDisplay: Sets whether the minimap should have a button to minimize it. Defaults to false.
+  width: The width of the minimap in pixels. Defaults to 150.
+  zoomAnimation: Sets whether the minimap should have an animated zoom. (Will cause it to lag a bit after the movement of the main map.) Defaults to false.
+  zoomLevelFixed: Overrides the offset to apply a fixed zoom level to the minimap regardless of the main map zoom. Set it to any valid zoom level, if unset zoomLevelOffset is used instead.
+  zoomLevelOffset: The offset applied to the zoom in the minimap compared to the zoom of the main map. Can be positive or negative, defaults to -5.
+examples:
+- code: |-
+    leaf <- leaflet() \%>\%
+    addTiles() \%>\%
+    addMiniMap()
+- code: leaf
+---
+kind: function
+name: evalFormula
+exported: true
+signature: evalFormula(list, data)
+arguments:
+  data: map data
+  list: with members as formulae
+---
+kind: function
+name: expandLimits
+exported: true
+signature: expandLimits(map, lat, lng)
+arguments:
+  lat: vector of latitudes
+  lng: vector of longitudes
+  map: map object
+---
+kind: function
+name: expandLimitsBbox
+exported: true
+signature: expandLimitsBbox(map, poly)
+arguments:
+  map: map object
+  poly: A spatial object representing a polygon.
+---
+kind: function
+name: clearGroup
+exported: true
+signature: clearGroup(map, group)
+---
+kind: function
+name: showGroup
+exported: true
+signature: showGroup(map, group)
+arguments:
+  group: character vector of one or more group names to show or hide
+  map: the map to modify
+---
+kind: function
+name: hideGroup
+exported: true
+signature: hideGroup(map, group)
+---
+kind: function
+name: groupOptions
+exported: true
+signature: groupOptions(map, group, zoomLevels = NULL)
+arguments:
+  group: character vector of one or more group names to set options on
+  map: the map to modify
+  zoomLevels: numeric vector of zoom levels at which group(s) should be visible, or TRUE to display at all zoom levels
+examples:
+- code: pal <- colorQuantile("YlOrRd", quakes$mag)
+- code: |-
+    leaflet() \%>\%
+    # Basic markers
+- code: |-
+    addTiles(group = "basic") \%>\%
+    addMarkers(data = quakes, group = "basic") \%>\%
+    # When zoomed in, we'll show circles at the base of each marker whose
+---
+kind: function
+name: addTiles
+exported: true
+signature: addTiles(map,urlTemplate = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",attribution = NULL,layerId = NULL,group = NULL,options = tileOptions(),data = getMapData(map))
+---
+kind: function
+name: addRasterImage
+exported: true
+signature: addRasterImage(map,x,colors = if (is.factor(x)[1]) "Set1" else "Spectral",opacity = 1,attribution = NULL,layerId = NULL,group = NULL,project = TRUE,method = c("auto", "bilinear", "ngb"),maxBytes = 4 * 1024 * 1024,options = gridOptions(),data = getMapData(map))
+arguments:
+  attribution: the HTML string to show as the attribution for this layer
+  colors: 'the color palette (see \link[=colorNumeric]{colorNumeric()}) or function to use to color the raster values (hint: if providing a function, set na.color to "#00000000" to make NA areas transparent). The palette is ignored if x is a SpatRaster with a color table or if it has RGB channels.'
+  data: the data object from which the argument values are derived; by default, it is the data object provided to leaflet() initially, but can be overridden
+  group: the name of the group this raster image should belong to (see the same parameter under \link[=addTiles]{addTiles()})
+  layerId: the layer id
+  map: a map widget object
+  maxBytes: the maximum number of bytes to allow for the projected image (before base64 encoding); defaults to 4MB.
+  method: the method used for computing values of the new, projected raster image. "bilinear" (the default) is appropriate for continuous data, "ngb" - nearest neighbor - is appropriate for categorical data. Ignored if project = FALSE. See \link[raster:projectRaster]{raster::projectRaster()} for details.
+  opacity: the base opacity of the raster, expressed from 0 to 1
+  options: a list of additional options, intended to be provided by a call to \link[=gridOptions]{gridOptions()}
+  project: if TRUE, automatically project x to the map projection expected by Leaflet (EPSG:3857); if FALSE, it's the caller's responsibility to ensure that x is already projected, and that extent(x) is expressed in WGS84 latitude/longitude coordinates
+  x: a \link[terra:SpatRaster-class]{terra::SpatRaster()} or a RasterLayer object--see \link[raster:raster]{raster::raster()}
+examples:
+- code: library(raster)
+- code: r <- raster(xmn = -2.8, xmx = -2.79, ymn = 54.04, ymx = 54.05, nrows = 30, ncols = 30)
+- code: values(r) <- matrix(1:900, nrow(r), ncol(r), byrow = TRUE)
+---
+kind: function
+name: addRasterLegend
+exported: true
+signature: addRasterLegend(map, x, layer = 1, ...)
+arguments:
+  '...': additional arguments to pass through to \link[=addLegend]{addLegend()}
+  layer: the layer of the raster to target
+  map: a map widget object
+  x: a [terra:SpatRaster-class]SpatRaster object with a color table
+examples:
+- code: |-
+    if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+    library(terra)
+    r <- rast("/vsicurl/https://geodata.ucdavis.edu/test/pr_nlcd.tif")
+    leaflet() \%>\%
+    addTiles() \%>\%
+    addRasterImage(r, opacity = 0.75) \%>\%
+    addRasterLegend(r, opacity = 0.75)
+    plot.new() # pause in interactive mode
+    rr <- r
+    levels(rr)  <- NULL
+    leaflet() \%>\%
+    addTiles() \%>\%
+    addRasterImage(rr, opacity = 0.75) \%>\%
+    addRasterLegend(rr, opacity = 0.75)
+    \) # examplesIf}
+---
+kind: function
+name: projectRasterForLeaflet
+exported: true
+signature: projectRasterForLeaflet(x, method)
+---
+kind: function
+name: removeImage
+exported: true
+signature: removeImage(map, layerId)
+---
+kind: function
+name: clearImages
+exported: true
+signature: clearImages(map)
+---
+kind: function
+name: tileOptions
+exported: true
+signature: tileOptions(minZoom = 0,maxZoom = 18,maxNativeZoom = NULL,tileSize = 256,subdomains = "abc",errorTileUrl = "",tms = FALSE,noWrap = FALSE,zoomOffset = 0,zoomReverse = FALSE,opacity = 1.0,zIndex = 1,unloadInvisibleTiles = NULL,updateWhenIdle = NULL,detectRetina = FALSE,...)
+---
+kind: function
+name: gridOptions
+exported: true
+signature: gridOptions(tileSize = 256,updateWhenIdle = NULL,zIndex = 1,minZoom = 0,maxZoom = NULL,...)
+---
+kind: function
+name: removeTiles
+exported: true
+signature: removeTiles(map, layerId)
+---
+kind: function
+name: clearTiles
+exported: true
+signature: clearTiles(map)
+---
+kind: function
+name: addWMSTiles
+exported: true
+signature: addWMSTiles(map,baseUrl,layerId = NULL,group = NULL,options = WMSTileOptions(),attribution = NULL,layers = "",data = getMapData(map))
+---
+kind: function
+name: WMSTileOptions
+exported: true
+signature: WMSTileOptions(styles = "",format = "image/jpeg",transparent = FALSE,version = "1.1.1",crs = NULL,...)
+---
+kind: function
+name: addPopups
+exported: true
+signature: addPopups(map,lng = NULL,lat = NULL,popup,layerId = NULL,group = NULL,options = popupOptions(),data = getMapData(map))
+---
+kind: function
+name: popupOptions
+exported: true
+signature: popupOptions(maxWidth = 300,minWidth = 50,maxHeight = NULL,autoPan = TRUE,keepInView = FALSE,closeButton = TRUE,zoomAnimation = NULL,closeOnClick = NULL,className = "",...)
+---
+kind: function
+name: removePopup
+exported: true
+signature: removePopup(map, layerId)
+---
+kind: function
+name: clearPopups
+exported: true
+signature: clearPopups(map)
+---
+kind: function
+name: safeLabel
+exported: true
+signature: safeLabel(label, data)
+arguments:
+  data: A data frame over which the formula is evaluated.
+  label: A vector or list of plain characters or HTML (marked by \link[htmltools:HTML]{htmltools::HTML()}), or a formula that resolves to such a value.
+---
+kind: function
+name: labelOptions
+exported: true
+signature: labelOptions(interactive = FALSE,clickable = NULL,noHide = NULL,permanent = FALSE,className = "",direction = "auto",offset = c(0, 0),opacity = 1,textsize = "10px",textOnly = FALSE,style = NULL,zoomAnimation = NULL,sticky = TRUE,...)
+---
+kind: function
+name: addMarkers
+exported: true
+signature: addMarkers(map,lng = NULL,lat = NULL,layerId = NULL,group = NULL,icon = NULL,popup = NULL,popupOptions = NULL,label = NULL,labelOptions = NULL,options = markerOptions(),clusterOptions = NULL,clusterId = NULL,data = getMapData(map))
+---
+kind: function
+name: addLabelOnlyMarkers
+exported: true
+signature: addLabelOnlyMarkers(map,lng = NULL,lat = NULL,layerId = NULL,group = NULL,icon = NULL,label = NULL,labelOptions = NULL,options = markerOptions(),clusterOptions = NULL,clusterId = NULL,data = getMapData(map))
+---
+kind: function
+name: iconList
+exported: true
+signature: iconList(...)
+arguments:
+  '...': icons created from \link[=makeIcon]{makeIcon()}
+examples:
+- code: |-
+    iconSet <- iconList(
+    red = makeIcon("leaf-red.png", iconWidth = 32, iconHeight = 32),
+    green = makeIcon("leaf-green.png", iconWidth = 32, iconHeight = 32)
+    )
+- code: iconSet[c("red", "green", "red")]
+---
+kind: function
+name: makeIcon
+exported: true
+signature: makeIcon(iconUrl = NULL,iconRetinaUrl = NULL,iconWidth = NULL,iconHeight = NULL,iconAnchorX = NULL,iconAnchorY = NULL,shadowUrl = NULL,shadowRetinaUrl = NULL,shadowWidth = NULL,shadowHeight = NULL,shadowAnchorX = NULL,shadowAnchorY = NULL,popupAnchorX = NULL,popupAnchorY = NULL,className = NULL)
+arguments:
+  className: a custom class name to assign to both icon and shadow images
+  iconAnchorX, iconAnchorY: the coordinates of the "tip" of the icon (relative to its top left corner, i.e., the top left corner means iconAnchorX = 0 and iconAnchorY = 0), and the icon will be aligned so that this point is at the marker's geographical location
+  iconRetinaUrl: the URL or file path to a retina sized version of the icon image
+  iconUrl: the URL or file path to the icon image
+  iconWidth, iconHeight: size of the icon image in pixels
+  popupAnchorX, popupAnchorY: the coordinates of the point from which popups will "open", relative to the icon anchor
+  shadowAnchorX, shadowAnchorY: the coordinates of the "tip" of the shadow
+  shadowRetinaUrl: the URL or file path to the retina sized version of the icon shadow image
+  shadowUrl: the URL or file path to the icon shadow image
+  shadowWidth, shadowHeight: size of the shadow image in pixels
+---
+kind: function
+name: icons
+exported: true
+signature: icons(iconUrl = NULL,iconRetinaUrl = NULL,iconWidth = NULL,iconHeight = NULL,iconAnchorX = NULL,iconAnchorY = NULL,shadowUrl = NULL,shadowRetinaUrl = NULL,shadowWidth = NULL,shadowHeight = NULL,shadowAnchorX = NULL,shadowAnchorY = NULL,popupAnchorX = NULL,popupAnchorY = NULL,className = NULL)
+arguments:
+  className: a custom class name to assign to both icon and shadow images
+  iconAnchorX, iconAnchorY: the coordinates of the "tip" of the icon (relative to its top left corner, i.e., the top left corner means iconAnchorX = 0 and iconAnchorY = 0), and the icon will be aligned so that this point is at the marker's geographical location
+  iconRetinaUrl: the URL or file path to a retina sized version of the icon image
+  iconUrl: the URL or file path to the icon image
+  iconWidth, iconHeight: size of the icon image in pixels
+  popupAnchorX, popupAnchorY: the coordinates of the point from which popups will "open", relative to the icon anchor
+  shadowAnchorX, shadowAnchorY: the coordinates of the "tip" of the shadow
+  shadowRetinaUrl: the URL or file path to the retina sized version of the icon shadow image
+  shadowUrl: the URL or file path to the icon shadow image
+  shadowWidth, shadowHeight: size of the shadow image in pixels
+returns: A list of icon data that can be passed to the icon argument of \link[=addMarkers]{addMarkers()}.
+examples:
+- code: library(leaflet)
+- code: |-
+    iconData <- data.frame(
+    lat = c(rnorm(10, 0), rnorm(10, 1), rnorm(10, 2)),
+    lng = c(rnorm(10, 0), rnorm(10, 3), rnorm(10, 6)),
+    group = rep(sort(c("green", "red", "orange")), each = 10),
+    stringsAsFactors = FALSE
+    )
+- code: |-
+    leaflet() \%>\% addMarkers(
+    data = iconData,
+    icon = ~ icons(
+    iconUrl = sprintf("https://leafletjs.com/examples/custom-icons/leaf-\%s.png", group),
+    shadowUrl = "https://leafletjs.com/examples/custom-icons/leaf-shadow.png",
+    iconWidth = 38, iconHeight = 95, shadowWidth = 50, shadowHeight = 64,
+    iconAnchorX = 22, iconAnchorY = 94, shadowAnchorX = 4, shadowAnchorY = 62,
+    popupAnchorX = -3, popupAnchorY = -76
+    )
+    )
+---
+kind: function
+name: markerOptions
+exported: true
+signature: markerOptions(interactive = TRUE,clickable = NULL,draggable = FALSE,keyboard = TRUE,title = "",alt = "",zIndexOffset = 0,opacity = 1.0,riseOnHover = FALSE,riseOffset = 250,...)
+---
+kind: function
+name: markerClusterOptions
+exported: true
+signature: markerClusterOptions(showCoverageOnHover = TRUE,zoomToBoundsOnClick = TRUE,spiderfyOnMaxZoom = TRUE,removeOutsideVisibleBounds = TRUE,spiderLegPolylineOptions = list(weight = 1.5, color = "#222", opacity = 0.5),freezeAtZoom = FALSE,...)
+---
+kind: function
+name: addCircleMarkers
+exported: true
+signature: addCircleMarkers(map,lng = NULL,lat = NULL,radius = 10,layerId = NULL,group = NULL,stroke = TRUE,color = "#03F",weight = 5,opacity = 0.5,fill = TRUE,fillColor = color,fillOpacity = 0.2,dashArray = NULL,popup = NULL,popupOptions = NULL,label = NULL,labelOptions = NULL,options = pathOptions(),clusterOptions = NULL,clusterId = NULL,data = getMapData(map))
+---
+kind: function
+name: removeMarker
+exported: true
+signature: removeMarker(map, layerId)
+---
+kind: function
+name: clearMarkers
+exported: true
+signature: clearMarkers(map)
+---
+kind: function
+name: removeMarkerCluster
+exported: true
+signature: removeMarkerCluster(map, layerId)
+---
+kind: function
+name: clearMarkerClusters
+exported: true
+signature: clearMarkerClusters(map)
+---
+kind: function
+name: removeMarkerFromCluster
+exported: true
+signature: removeMarkerFromCluster(map, layerId, clusterId)
+---
+kind: function
+name: pathOptions
+exported: true
+signature: pathOptions(lineCap = NULL,lineJoin = NULL,clickable = NULL,interactive = TRUE,pointerEvents = NULL,className = "",...)
+---
+kind: function
+name: highlightOptions
+exported: true
+signature: highlightOptions(stroke = NULL,color = NULL,weight = NULL,opacity = NULL,fill = NULL,fillColor = NULL,fillOpacity = NULL,dashArray = NULL,bringToFront = NULL,sendToBack = NULL)
+---
+kind: function
+name: addCircles
+exported: true
+signature: addCircles(map,lng = NULL,lat = NULL,radius = 10,layerId = NULL,group = NULL,stroke = TRUE,color = "#03F",weight = 5,opacity = 0.5,fill = TRUE,fillColor = color,fillOpacity = 0.2,dashArray = NULL,popup = NULL,popupOptions = NULL,label = NULL,labelOptions = NULL,options = pathOptions(),highlightOptions = NULL,data = getMapData(map))
+---
+kind: function
+name: addPolylines
+exported: true
+signature: addPolylines(map,lng = NULL,lat = NULL,layerId = NULL,group = NULL,stroke = TRUE,color = "#03F",weight = 5,opacity = 0.5,fill = FALSE,fillColor = color,fillOpacity = 0.2,dashArray = NULL,smoothFactor = 1.0,noClip = FALSE,popup = NULL,popupOptions = NULL,label = NULL,labelOptions = NULL,options = pathOptions(),highlightOptions = NULL,data = getMapData(map))
+---
+kind: function
+name: addRectangles
+exported: true
+signature: addRectangles(map,lng1,lat1,lng2,lat2,layerId = NULL,group = NULL,stroke = TRUE,color = "#03F",weight = 5,opacity = 0.5,fill = TRUE,fillColor = color,fillOpacity = 0.2,dashArray = NULL,smoothFactor = 1.0,noClip = FALSE,popup = NULL,popupOptions = NULL,label = NULL,labelOptions = NULL,options = pathOptions(),highlightOptions = NULL,data = getMapData(map))
+---
+kind: function
+name: addPolygons
+exported: true
+signature: addPolygons(map,lng = NULL,lat = NULL,layerId = NULL,group = NULL,stroke = TRUE,color = "#03F",weight = 5,opacity = 0.5,fill = TRUE,fillColor = color,fillOpacity = 0.2,dashArray = NULL,smoothFactor = 1.0,noClip = FALSE,popup = NULL,popupOptions = NULL,label = NULL,labelOptions = NULL,options = pathOptions(),highlightOptions = NULL,data = getMapData(map))
+---
+kind: function
+name: removeShape
+exported: true
+signature: removeShape(map, layerId)
+---
+kind: function
+name: clearShapes
+exported: true
+signature: clearShapes(map)
+---
+kind: function
+name: addGeoJSON
+exported: true
+signature: addGeoJSON(map,geojson,layerId = NULL,group = NULL,stroke = TRUE,color = "#03F",weight = 5,opacity = 0.5,fill = TRUE,fillColor = color,fillOpacity = 0.2,dashArray = NULL,smoothFactor = 1.0,noClip = FALSE,options = pathOptions(),data = getMapData(map))
+---
+kind: function
+name: removeGeoJSON
+exported: true
+signature: removeGeoJSON(map, layerId)
+---
+kind: function
+name: clearGeoJSON
+exported: true
+signature: clearGeoJSON(map)
+---
+kind: function
+name: addLayersControl
+exported: true
+signature: addLayersControl(map,baseGroups = character(0),overlayGroups = character(0),position = c("topright", "bottomright", "bottomleft", "topleft"),options = layersControlOptions(),data = getMapData(map))
+arguments:
+  '...': other options for layersControlOptions()
+  autoZIndex: if TRUE, the control will automatically maintain the z-order of its various groups as overlays are switched on and off.
+  baseGroups: character vector where each element is the name of a group. The user will be able to choose one base group (only) at a time. This is most commonly used for mostly-opaque tile layers.
+  collapsed: if TRUE (the default), the layers control will be rendered as an icon that expands when hovered over. Set to FALSE to have the layers control always appear in its expanded state.
+  data: the data object from which the argument values are derived; by default, it is the data object provided to leaflet() initially, but can be overridden
+  map: the map to add the layers control to
+  options: a list of additional options, intended to be provided by a call to layersControlOptions()
+  overlayGroups: character vector where each element is the name of a group. The user can turn each overlay group on or off independently.
+  position: 'position of control: "topleft", "topright", "bottomleft", or "bottomright".'
+examples:
+- code: |-
+    leaflet() \%>\%
+    addTiles(group = "OpenStreetMap") \%>\%
+    addProviderTiles("CartoDB.Voyager", group = "Carto Voyager") \%>\%
+    addMarkers(runif(20, -75, -74), runif(20, 41, 42), group = "Markers") \%>\%
+    addLayersControl(
+    baseGroups = c("OpenStreetMap", "Carto Voyager"),
+    overlayGroups = c("Markers")
+    )
+---
+kind: function
+name: layersControlOptions
+exported: true
+signature: layersControlOptions(collapsed = TRUE, autoZIndex = TRUE, ...)
+---
+kind: function
+name: removeLayersControl
+exported: true
+signature: removeLayersControl(map)
+---
+kind: function
+name: addControl
+exported: true
+signature: addControl(map, html, position = c("topleft", "topright", "bottomleft", "bottomright"),layerId = NULL, className = "info legend", data = getMapData(map))
+---
+kind: function
+name: removeControl
+exported: true
+signature: removeControl(map, layerId)
+---
+kind: function
+name: clearControls
+exported: true
+signature: clearControls(map)
+---
+kind: function
+name: leafletOutput
+exported: true
+signature: leafletOutput(outputId, width = "100%", height = 400)
+---
+kind: function
+name: renderLeaflet
+exported: true
+signature: renderLeaflet(expr, env = parent.frame(), quoted = FALSE)
+---
+kind: function
+name: addSimpleGraticule
+exported: true
+signature: addSimpleGraticule(map,interval = 20,showOriginLabel = TRUE,redraw = "move",hidden = FALSE,zoomIntervals = list(),layerId = NULL,group = NULL)
+arguments:
+  group: the name of the group this layer belongs to.
+  hidden: hide on start
+  interval: The spacing in map units between horizontal and vertical lines.
+  layerId: the layer id
+  map: a map widget object
+  redraw: on which map event to redraw the graticule. On move is default but "moveend" can be smoother.
+  showOriginLabel: true Whether or not to show '(0,0)' at the origin.
+  zoomIntervals: use different intervals in different zoom levels. If not specified, all zoom levels use value in interval option.
+examples:
+- code: |-
+    leaflet() \%>\%
+    addTiles() \%>\%
+    addSimpleGraticule()
+---
+kind: function
+name: easyButtonState
+exported: true
+signature: easyButtonState(stateName,icon,title,onClick)
+---
+kind: function
+name: easyButton
+exported: true
+signature: easyButton(icon = NULL,title = NULL,onClick = NULL,position = "topleft",id = NULL,states = NULL)
+arguments:
+  '...': a list of buttons created with \link[=easyButton]{easyButton()}
+  button: the button object created with \link[=easyButton]{easyButton()}
+  icon: the button icon
+  id: id for the button
+  map: a map widget object
+  onClick: the action to take
+  position: topleft|topright|bottomleft|bottomright
+  stateName: a unique name for the state
+  states: the states
+  title: text to show on hover
+examples:
+- code: |-
+    leaf <- leaflet() \%>\%
+    addTiles() \%>\%
+    addEasyButton(easyButton(
+    icon = htmltools::span(class = "star", htmltools::HTML("&starf;")),
+    onClick = JS("function(btn, map){ map.setZoom(1);}")))
+- code: leaf
+- code: |-
+    leaf <- leaflet() \%>\%
+    addTiles() \%>\%
+    addEasyButtonBar(
+    easyButton(
+    icon = htmltools::span(class = "star", htmltools::HTML("&starf;")),
+    onClick = JS("function(btn, map){ alert(\"Button 1\");}")),
+    easyButton(
+    icon = htmltools::span(class = "star", htmltools::HTML("&target;")),
+    onClick = JS("function(btn, map){ alert(\"Button 2\");}")))
+---
+kind: function
+name: addEasyButton
+exported: true
+signature: addEasyButton(map,button)
+---
+kind: function
+name: addEasyButtonBar
+exported: true
+signature: addEasyButtonBar(map,...,position = "topleft",id = NULL)
+---
+kind: function
+name: dispatch
+exported: true
+signature: dispatch(map,funcName,leaflet = stop(paste(funcName, "requires a map proxy object")),leaflet_proxy = stop(paste(funcName, "does not support map proxy objects")))
+arguments:
+  '...': unnamed arguments to be passed to the JavaScript method
+  data: a data object that will be used when evaluating formulas in ...
+  funcName: the name of the function that the user called that caused this dispatch call; for error message purposes
+  leaflet: an action to be performed if the map is from \link[=leaflet]{leaflet()}
+  leaflet_proxy: an action to be performed if the map is from \link[=leafletProxy]{leafletProxy()}.
+  map: a map object, as returned from \link[=leaflet]{leaflet()} or \link[=leafletProxy]{leafletProxy()}
+  method: the name of the JavaScript method to invoke
+returns: dispatch() returns the value of leaflet or leaflet_proxy(), or an error. invokeMethod() returns the map object that was passed in, possibly modified.
+---
+kind: function
+name: filterNULL
+exported: true
+signature: filterNULL(x)
+arguments:
+  x: A list.
+returns: A list with NULL elements filtered out.
+---
+kind: function
+name: invokeMethod
+exported: true
+signature: invokeMethod(map, data, method, ...)
+---
+kind: function
+name: leafletProxy
+exported: true
+signature: leafletProxy(mapId, session = shiny::getDefaultReactiveDomain(),data = NULL, deferUntilFlush = TRUE)
+arguments:
+  data: a data object; see Details under the \link[=leaflet]{leaflet()} help topic
+  deferUntilFlush: indicates whether actions performed against this instance should be carried out right away, or whether they should be held until after the next time all of the outputs are updated; defaults to TRUE
+  mapId: single-element character vector indicating the output ID of the map to modify (if invoked from a Shiny module, the namespace will be added automatically)
+  session: the Shiny session object to which the map belongs; usually the default value will suffice
+examples:
+- code: library(shiny)
+- code: |-
+    ui <- fluidPage(
+    leafletOutput("map1")
+    )
+- code: |-
+    map <- leaflet() \%>\% addCircleMarkers(
+    lng = runif(10),
+    lat = runif(10),
+    layerId = paste0("marker", 1:10))
+---
+kind: function
+name: validateCoords
+exported: true
+signature: validateCoords(lng, lat, funcName, warn = TRUE,mode = c("point", "polygon"))
+arguments:
+  funcName: Name of calling function
+  lat: vector with latitude values
+  lng: vector with longitude values
+  mode: if "point" then warn about any NA lng/lat values; if "polygon" then NA values are expected to be used as polygon delimiters
+  warn: A boolean. Whether to generate a warning message if there are rows with missing/invalid data
+---
+kind: function
+name: addTopoJSON
+exported: true
+signature: addTopoJSON(map, topojson, layerId = NULL, group = NULL,stroke = TRUE,color = "#03F",weight = 5,opacity = 0.5,fill = TRUE,fillColor = color,fillOpacity = 0.2,dashArray = NULL,smoothFactor = 1.0,noClip = FALSE,options = pathOptions())
+---
+kind: function
+name: removeTopoJSON
+exported: true
+signature: removeTopoJSON(map, layerId)
+---
+kind: function
+name: clearTopoJSON
+exported: true
+signature: clearTopoJSON(map)
+---
+kind: function
+name: easyButton
+exported: true
+signature: easyButton()
+arguments:
+  '...': a list of buttons created with \link[=easyButton]{easyButton()}
+  button: the button object created with \link[=easyButton]{easyButton()}
+  icon: the button icon
+  id: id for the button
+  map: a map widget object
+  onClick: the action to take
+  position: topleft|topright|bottomleft|bottomright
+  stateName: a unique name for the state
+  states: the states
+  title: text to show on hover
+examples:
+- code: |-
+    leaf <- leaflet() \%>\%
+    addTiles() \%>\%
+    addEasyButton(easyButton(
+    icon = htmltools::span(class = "star", htmltools::HTML("&starf;")),
+    onClick = JS("function(btn, map){ map.setZoom(1);}")))
+- code: leaf
+- code: |-
+    leaf <- leaflet() \%>\%
+    addTiles() \%>\%
+    addEasyButtonBar(
+    easyButton(
+    icon = htmltools::span(class = "star", htmltools::HTML("&starf;")),
+    onClick = JS("function(btn, map){ alert(\"Button 1\");}")),
+    easyButton(
+    icon = htmltools::span(class = "star", htmltools::HTML("&target;")),
+    onClick = JS("function(btn, map){ alert(\"Button 2\");}")))
+---
+kind: function
+name: providers
+exported: true
+signature: providers()
+examples:
+- code: providers
+---
+kind: function
+name: setView
+exported: true
+signature: setView(map, lng, lat, zoom, options = list())
+---
+kind: function
+name: flyTo
+exported: true
+signature: flyTo(map, lng, lat, zoom, options = list())
+---
+kind: function
+name: fitBounds
+exported: true
+signature: fitBounds(map, lng1, lat1, lng2, lat2, options = list())
+---
+kind: function
+name: flyToBounds
+exported: true
+signature: flyToBounds(map, lng1, lat1, lng2, lat2, options = list())
+---
+kind: function
+name: setMaxBounds
+exported: true
+signature: setMaxBounds(map, lng1, lat1, lng2, lat2)
+---
+kind: function
+name: clearBounds
+exported: true
+signature: clearBounds(map)
+---
+kind: function
+name: addProviderTiles
+exported: true
+signature: addProviderTiles(map,provider,layerId = NULL,group = NULL,options = providerTileOptions(),check = TRUE)
+arguments:
+  '...': named parameters to add to the options
+  check: Check that the specified provider matches the available currently loaded leaflet providers? Defaults to TRUE, but can be toggled to FALSE for advanced users.
+  errorTileUrl, noWrap, opacity, zIndex, updateWhenIdle, detectRetina: the tile layer options; see https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tilelayer
+  group: the name of the group the newly created layers should belong to (for \link[=clearGroup]{clearGroup()} and \link[=addLayersControl]{addLayersControl()} purposes). Human-friendly group names are permitted--they need not be short, identifier-style names.
+  layerId: the layer id to assign
+  map: the map to add the tile layer to
+  options: tile options
+  provider: the name of the provider (see https://leaflet-extras.github.io/leaflet-providers/preview/and https://github.com/leaflet-extras/leaflet-providers)
+returns: modified map object
+examples:
+- code: |-
+    leaflet() \%>\%
+    addProviderTiles("Esri.WorldTopoMap") \%>\%
+    addProviderTiles("CartoDB.DarkMatter")
+---
+kind: function
+name: providerTileOptions
+exported: true
+signature: providerTileOptions(errorTileUrl = "", noWrap = FALSE,opacity = NULL, zIndex = NULL,updateWhenIdle = NULL, detectRetina = FALSE, ...)
+---
+kind: function
+name: leafletSizingPolicy
+exported: true
+signature: leafletSizingPolicy(defaultWidth = "100%",defaultHeight = 400,padding = 0,browser.fill = TRUE,...# not adding extra arguments as htmlwidgets::sizingPolicy can change their own args)
+arguments:
+  '...': Arguments passed on to \link[htmlwidgets:sizingPolicy]{htmlwidgets::sizingPolicy} The default width used to display the widget within the RStudio Viewer. The default height used to display the widget within the RStudio Viewer. Padding around the widget when displayed in the RStudio Viewer (defaults to 15 pixels). When displayed in the RStudio Viewer, automatically size the widget to the viewer dimensions (note that viewer.padding is still applied). Default to TRUE. Never display the widget within the RStudio Viewer (useful for widgets that require a large amount of space for rendering). Defaults to FALSE. Request that the RStudio Viewer be forced to a specific height when displaying this widget. The default width used to display the widget within a standalone web browser. The default height used to display the widget within a standalone web browser. Padding around the widget when displayed in a standalone browser (defaults to 40 pixels). When displaying in a browser, always use an external browser (via \link[=browseURL]{browseURL()}). Defaults to `FALSE``, which will result in the use of an internal browser within RStudio v1.1 and higher. The default width used to display the widget within documents generated by knitr (e.g. R Markdown). The default height used to display the widget within documents generated by knitr (e.g. R Markdown). Apply the default knitr fig.width and fig.height to the widget when it's rendered within R Markdown documents. Defaults to TRUE. Whether or not the widget's container should be treated as a fill item, meaning that its height is allowed to grow/shrink to fit a fill container with an opinionated height (see \link[htmltools:bindFillRole]{htmltools::bindFillRole()} for more). Examples of fill containers include bslib::card() and bslib::card_body_fill().
+  browser.fill: defaults to TRUE
+  defaultHeight: defaults to 400px tall
+  defaultWidth: defaults to "100\%" of the available width
+  padding: defaults to 0px
+returns: An htmlwidgets::sizingPolicy object
+---
+kind: function
+name: leaflet
+exported: true
+signature: leaflet(data = NULL, width = NULL, height = NULL,padding = 0, options = leafletOptions(),elementId = NULL, sizingPolicy = leafletSizingPolicy(padding = padding))
+arguments:
+  '...': other options used for leaflet.js map creation.
+  bounds: Bounds of the CRS, in projected coordinates; if defined, Proj4Leaflet will use this in the getSize method, otherwise defaulting to Leaflet's default CRS size
+  code: CRS identifier
+  crs: Coordinate Reference System to use. Don't change this if you're not sure what it means.
+  crsClass: One of L.CRS.EPSG3857, L.CRS.EPSG4326, L.CRS.EPSG3395, L.CRS.Simple, L.Proj.CRS
+  data: a data object. Currently supported objects are matrix, data frame, spatial data from the sf package, SpatVector from the terra package sp object are normalized to sf objects with \link[sf:st_as_sf]{sf::st_as_sf()}. Conversion may fail for sp::Polygons, sp::Lines, sp::Polygon etc. You are encouraged to use the appropriate function to create them. sf::st_polygon() for example.
+  elementId: Use an explicit element ID for the widget (rather than an automatically generated one).
+  height: the height of the map
+  maxZoom: Maximum zoom level of the map. This overrides any maxZoom set on map layers.
+  minZoom: Minimum zoom level of the map. Overrides any minZoom set on map layers.
+  options: the map options
+  origin: Origin in projected coordinates, if set overrides transformation option.
+  padding: the padding of the map
+  preferCanvas: Whether leaflet.js Paths should be rendered on a Canvas renderer.
+  proj4def: Proj4 string
+  projectedBounds: DEPRECATED! Use the bounds argument.
+  resolutions: factors (projection units per pixel, for example meters/pixel) for zoom levels; specify either scales or resolutions, not both
+  scales: Scale factors (pixels per projection unit, for example pixels/meter) for zoom levels; specify either scales or resolutions, not both
+  sizingPolicy: htmlwidgets sizing policy object. Defaults to \link[=leafletSizingPolicy]{leafletSizingPolicy()}
+  tileSize: DEPRECATED! Specify the tilesize in the \link[=tileOptions]{tileOptions()} argument.
+  transformation: to use when transforming projected coordinates into pixel coordinates
+  width: the width of the map
+  worldCopyJump: With this option enabled, the map tracks when you pan to another "copy" of the world and seamlessly jumps to the original one so that all overlays like markers and vector layers are still visible.
+returns: A HTML widget object, on which we can add graphics layers using \%>\% (see examples).
+examples:
+- code: library(leaflet)
+- code: m <- leaflet() \%>\% addTiles()
+- code: 'm  # a map with the default OSM tile layer'
+---
+kind: function
+name: getMapData
+exported: true
+signature: getMapData(map)
+arguments:
+  map: the map
+returns: The map's data
+---
+kind: function
+name: mapOptions
+exported: true
+signature: mapOptions(map, zoomToLimits = c("always", "first", "never"))
+arguments:
+  map: A map widget object created from \link[=leaflet]{leaflet()}
+  zoomToLimits: Controls whether the map is zooms to the limits of the elements on the map. This is useful for interactive applications where the map data is updated. If "always" (the default), the map always re-zooms when new data is received; if "first", it zooms to the elements on the first rendering, but does not re-zoom for subsequent data; if "never", it never re-zooms, not even for the first rendering.
+examples:
+- code: |-
+    leaflet() \%>\%
+    addTiles() \%>\%
+    addPopups(174.7690922, -36.8523071, "R was born here!") \%>\%
+    mapOptions(zoomToLimits = "first")
+---
+kind: function
+name: leafletOptions
+exported: true
+signature: leafletOptions(minZoom = NULL,maxZoom = NULL,crs = leafletCRS(),worldCopyJump = NULL,preferCanvas = NULL,...)
+---
+kind: function
+name: leafletCRS
+exported: true
+signature: leafletCRS(crsClass = "L.CRS.EPSG3857",code = NULL,proj4def = NULL,projectedBounds = NULL,origin = NULL,transformation = NULL,scales = NULL,resolutions = NULL,bounds = NULL,tileSize = NULL)
+---
+kind: function
+name: colorNumeric
+exported: true
+signature: colorNumeric(palette, domain, na.color = "#808080", alpha = FALSE, reverse = FALSE)
+arguments:
+  alpha: Whether alpha channels should be respected or ignored. If TRUE then colors without explicit alpha information will be treated as fully opaque.
+  bins: Either a numeric vector of two or more unique cut points or a single number (greater than or equal to 2) giving the number of intervals into which the domain values are to be cut.
+  domain: The possible values that can be mapped. For colorNumeric() and colorBin(), this can be a simple numeric range (e.g., c(0, 100)); colorQuantile() needs representative numeric data; and colorFactor() needs categorical data. If NULL, then whenever the resulting color function is called, the x value will represent the domain. This implies that if the function is invoked multiple times, the encoding between values and colors may not be consistent; if consistency is needed, you must provide a non-NULL domain.
+  levels: An alternate way of specifying levels; if specified, domain is ignored
+  n: Number of equal-size quantiles desired. For more precise control, use probs instead.
+  na.color: The color to return for NA values. Note that na.color = NA is valid.
+  ordered: If TRUE and domain needs to be coerced to a factor, treat it as already in the correct order
+  palette: The colors or color function that values will be mapped to
+  pretty: Whether to use the function \link[=pretty]{pretty()} to generate the bins when the argument bins is a single number. When pretty = TRUE, the actual number of bins may not be the number of bins you specified. When pretty = FALSE, \link[=seq]{seq()} is used to generate the bins and the breaks may not be "pretty".
+  probs: See \link[stats:quantile]{stats::quantile()}. If provided, n is ignored.
+  reverse: Whether the colors (or color function) in palette should be used in reverse order. For example, if the default order of a palette goes from blue to green, then reverse = TRUE will result in the colors going from green to blue.
+  right: parameter supplied to cut. See Details
+returns: 'A function that takes a single parameter x; when called with a vector of numbers (except for colorFactor(), which expects factors/characters), #RRGGBB color strings are returned (unless alpha = TRUE in which case #RRGGBBAA may also be possible).'
+examples:
+- code: pal <- colorBin("Greens", domain = 0:100)
+- code: pal(runif(10, 60, 100))
+- code: |-
+    if (interactive()) {
+    # Exponential distribution, mapped continuously
+---
+kind: function
+name: colorBin
+exported: true
+signature: colorBin(palette, domain, bins = 7, pretty = TRUE,na.color = "#808080", alpha = FALSE, reverse = FALSE, right = FALSE)
+---
+kind: function
+name: colorQuantile
+exported: true
+signature: colorQuantile(palette, domain, n = 4,probs = seq(0, 1, length.out = n + 1), na.color = "#808080", alpha = FALSE,reverse = FALSE, right = FALSE)
+---
+kind: function
+name: colorFactor
+exported: true
+signature: colorFactor(palette, domain, levels = NULL, ordered = FALSE,na.color = "#808080", alpha = FALSE, reverse = FALSE)
+---
+kind: function
+name: previewColors
+exported: true
+signature: previewColors(pal, values)
+arguments:
+  pal: A color mapping function, like those returned from \link[=colorNumeric]{colorNumeric()}, et al
+  values: A set of values to preview colors for
+returns: An HTML-based list of the colors and values
+---
+kind: function
+name: addGraticule
+exported: true
+signature: 'addGraticule(map,interval = 20,sphere = FALSE,style = list(color = "#333", weight = 1),layerId = NULL,group = NULL,options = pathOptions(pointerEvents = "none", clickable = FALSE) # Default unclickable)'
+arguments:
+  group: the name of the group this layer belongs to.
+  interval: The spacing in map units between horizontal and vertical lines.
+  layerId: the layer id
+  map: a map widget object
+  options: the path options for the graticule layer
+  sphere: boolean. Default FALSE
+  style: path options for the generated lines. See https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#path-option
+examples:
+- code: |-
+    leaf <- leaflet() \%>\%
+    addTiles() \%>\%
+    addGraticule()
+- code: leaf
+---
+kind: function
+name: addMeasure
+exported: true
+signature: addMeasure(map,position = "topright",primaryLengthUnit = "feet",secondaryLengthUnit = NULL,primaryAreaUnit = "acres",secondaryAreaUnit = NULL,activeColor = "#ABE67E",completedColor ="#C8F2BE",popupOptions = list( className =  "leaflet-measure-resultpopup", autoPanPadding =  c(10, 10) ),captureZIndex = 10000,localization = "en",decPoint = ".",thousandsSep = ",")
+arguments:
+  activeColor: base color to use for map features rendered while actively performing a measurement. Value should be a color represented as a hexadecimal string.
+  captureZIndex: Z-index of the marker used to capture measure clicks. Set this value higher than the z-index of all other map layers to disable click events on other layers while a measurement is active.
+  completedColor: base color to use for features generated from a completed measurement. Value should be a color represented as a hexadecimal string.
+  decPoint: Decimal point used when displaying measurements. If not specified, values are defined by the localization.
+  localization: Locale to translate displayed text. Available locales include en (default), cn, de, es, fr, it, nl, pt, pt_BR, pt_PT, ru, and tr
+  map: a map widget object
+  popupOptions: list of options applied to the popup of the resulting measure feature. Properties may be any standard Leaflet popup options.
+  position: standard Leaflet control position options.
+  primaryAreaUnit, secondaryAreaUnit: units used to display area results. secondaryAreaUnit is optional. Valid values are "acres", "hectares", "sqmeters", and "sqmiles".
+  primaryLengthUnit, secondaryLengthUnit: units used to display length results. secondaryLengthUnit is optional. Valid values are "feet", "meters", "miles", and "kilometers".
+  thousandsSep: Thousands separator used when displaying measurements. If not specified, values are defined by the localization.
+returns: modified map
+examples:
+- code: |-
+    leaf <- leaflet() \%>\%
+    addTiles() \%>\%
+    # central park
+- code: |-
+    fitBounds( -73.9, 40.75, -73.95, 40.8 ) \%>\%
+    addMeasure()
+- code: leaf
+---
+kind: function
+name: removeMeasure
+exported: true
+signature: removeMeasure(map)
+---
+kind: function
+name: addTerminator
+exported: true
+signature: 'addTerminator(map,resolution = 2,time = NULL,layerId = NULL,group = NULL,options = pathOptions(pointerEvents = "none", clickable = FALSE) # Default unclickable)'
+arguments:
+  group: the name of the group this layer belongs to.
+  layerId: the layer id
+  map: a map widget object
+  options: the path options for the daynight layer
+  resolution: the step size at which the terminator points are computed. The step size is 1 degree/resolution, i.e., higher resolution values have smaller step sizes and more points in the polygon. The default value is 2.
+  time: Time
+examples:
+- code: |-
+    leaf <- leaflet() \%>\%
+    addTiles() \%>\%
+    addTerminator()
+- code: leaf
+---
+kind: function
+name: derivePoints
+exported: true
+signature: derivePoints(data, lng = NULL, lat = NULL,missingLng = missing(lng),missingLat = missing(lat),funcName = "f")
+arguments:
+  data: map data
+  funcName: Name of calling function (for logging)
+  lng, lat: longitude and latitude
+  missingLat: whether lat is missing
+  missingLng: whether lng is missing
+returns: derivePoints() returns a lng/lat data frame. derivePolygons() returns a list with bbox attributes.
+---
+kind: function
+name: derivePolygons
+exported: true
+signature: derivePolygons(data, lng = NULL, lat = NULL,missingLng = missing(lng),missingLat = missing(lat),funcName = "f")
+---
+kind: function
+name: awesomeIconList
+exported: true
+signature: awesomeIconList(...)
+arguments:
+  '...': icons created from \link[=makeAwesomeIcon]{makeAwesomeIcon()}
+examples:
+- code: |-
+    iconSet <- awesomeIconList(
+    home = makeAwesomeIcon(icon = "Home", library = "fa"),
+    flag = makeAwesomeIcon(icon = "Flag", library = "fa")
+    )
+- code: iconSet[c("home", "flag")]
+---
+kind: function
+name: makeAwesomeIcon
+exported: true
+signature: makeAwesomeIcon(icon = "home",library = "glyphicon",markerColor = "blue",iconColor = "white",spin = FALSE,extraClasses = NULL,squareMarker = FALSE,iconRotate = 0,fontFamily = "monospace",text = NULL)
+arguments:
+  extraClasses: Additional css classes to include on the icon.
+  fontFamily: Used when text option is specified.
+  icon: Name of the icon
+  iconColor: The color to use for the icon itself. Use any CSS-valid color (hex, rgba, etc.) or a named web color.
+  iconRotate: Rotate the icon by a given angle.
+  library: Which icon library. Default "glyphicon", other possible values are "fa" (fontawesome) or "ion" (ionicons).
+  markerColor: Possible values are "red", "darkred", "lightred", "orange", "beige", "green", "darkgreen", "lightgreen", "blue", "darkblue", "lightblue", "purple", "darkpurple", "pink", "cadetblue", "white", "gray", "lightgray", "black"
+  spin: If TRUE, make the icon spin (only works when library = "fa")
+  squareMarker: Whether to use a square marker.
+  text: Use this text string instead of an icon. Argument of \link[=addAwesomeMarkers]{addAwesomeMarkers()}.
+---
+kind: function
+name: awesomeIcons
+exported: true
+signature: awesomeIcons(icon = "home",library = "glyphicon",markerColor = "blue",iconColor = "white",spin = FALSE,extraClasses = NULL,squareMarker = FALSE,iconRotate = 0,fontFamily = "monospace",text = NULL)
+arguments:
+  extraClasses: Additional css classes to include on the icon.
+  fontFamily: Used when text option is specified.
+  icon: Name of the icon
+  iconColor: The color to use for the icon itself. Use any CSS-valid color (hex, rgba, etc.) or a named web color.
+  iconRotate: Rotate the icon by a given angle.
+  library: Which icon library. Default "glyphicon", other possible values are "fa" (fontawesome) or "ion" (ionicons).
+  markerColor: Possible values are "red", "darkred", "lightred", "orange", "beige", "green", "darkgreen", "lightgreen", "blue", "darkblue", "lightblue", "purple", "darkpurple", "pink", "cadetblue", "white", "gray", "lightgray", "black"
+  spin: If TRUE, make the icon spin (only works when library = "fa")
+  squareMarker: Whether to use a square marker.
+  text: Use this text string instead of an icon. Argument of \link[=addAwesomeMarkers]{addAwesomeMarkers()}.
+returns: A list of awesome-icon data that can be passed to the icon
+---
+kind: function
+name: addAwesomeMarkers
+exported: true
+signature: addAwesomeMarkers(map, lng = NULL, lat = NULL, layerId = NULL, group = NULL,icon = NULL,popup = NULL,popupOptions = NULL,label = NULL,labelOptions = NULL,options = markerOptions(),clusterOptions = NULL,clusterId = NULL,data = getMapData(map))
+arguments:
+  clusterId: the id for the marker cluster layer
+  clusterOptions: if not NULL, markers will be clustered using Leaflet.markercluster; you can use \link[=markerClusterOptions]{markerClusterOptions()} to specify marker cluster options
+  data: the data object from which the argument values are derived; by default, it is the data object provided to leaflet() initially, but can be overridden
+  group: the name of the group the newly created layers should belong to (for \link[=clearGroup]{clearGroup()} and \link[=addLayersControl]{addLayersControl()} purposes). Human-friendly group names are permitted--they need not be short, identifier-style names. Any number of layers and even different types of layers (e.g., markers and polygons) can share the same group name.
+  icon: the icon(s) for markers;
+  label: a character vector of the HTML content for the labels
+  labelOptions: A Vector of \link[=labelOptions]{labelOptions()} to provide label options for each label. Default NULL
+  lat: a vector of latitudes or a formula (similar to the lng argument; the names lat and latitude are used when guessing the latitude column from data)
+  layerId: the layer id
+  lng: a numeric vector of longitudes, or a one-sided formula of the form ~x where x is a variable in data; by default (if not explicitly provided), it will be automatically inferred from data by looking for a column named lng, long, or longitude (case-insensitively)
+  map: the map to add awesome Markers to.
+  options: a list of extra options for tile layers, popups, paths (circles, rectangles, polygons, ...), or other map elements
+  popup: a character vector of the HTML content for the popups (you are recommended to escape the text using \link[htmltools:htmlEscape]{htmltools::htmlEscape()} for security reasons)
+  popupOptions: A Vector of \link[=popupOptions]{popupOptions()} to provide popups
+---
+kind: function
+name: addLegend
+exported: true
+signature: addLegend(map, position = c("topright", "bottomright", "bottomleft", "topleft"),pal, values, na.label = "NA", bins = 7, colors, opacity = 0.5, labels = NULL,labFormat = labelFormat(), title = NULL, className = "info legend",layerId = NULL, group = NULL, data = getMapData(map))
+arguments:
+  between: a separator between x[i] and x[i + 1] in legend labels (by default, it is a dash)
+  big.mark: the thousand separator
+  bins: an approximate number of tick-marks on the color gradient for the colorNumeric palette if it is of length one; you can also provide a numeric vector as the pre-defined breaks (equally spaced)
+  className: extra CSS classes to append to the control, space separated
+  colors: a vector of (HTML) colors to be used in the legend if pal is not provided
+  data: the data object from which the argument values are derived; by default, it is the data object provided to leaflet() initially, but can be overridden
+  digits: the number of digits of numeric values in labels
+  group: group name of a leaflet layer group. Supplying this value will tie the legend to the leaflet layer group with this name and will auto add/remove the legend as the group is added/removed, for example via layerControl(). You will need to set the group when you add a layer (e.g., \link[=addPolygons]{addPolygons()}) and supply the same name here.
+  labFormat: a function to format the labels derived from pal and values (see Details below to know what labelFormat() returns by default; you can either use the helper function labelFormat(), or write your own function)
+  labels: a vector of text labels in the legend corresponding to colors
+  layerId: the ID of the legend; subsequent calls to addLegend() or addControl() with the same layerId will replace this legend. The ID can also be used with removeControl().
+  map: a map widget object created from \link[=leaflet]{leaflet()}
+  na.label: the legend label for NAs in values
+  opacity: the opacity of colors
+  pal: the color palette function, generated from \link[=colorNumeric]{colorNumeric()}, colorBin(), colorQuantile(), or colorFactor()
+  position: the position of the legend
+  prefix: a prefix of legend labels
+  suffix: a suffix of legend labels
+  title: the legend title
+  transform: a function to transform the label value
+  values: the values used to generate colors from the palette function
+examples:
+- code: library(leaflet)
+- code: |-
+    leaflet() \%>\% addTiles() \%>\% addLegend(
+    position = "bottomright",
+    colors = rgb(t(col2rgb(palette())) / 255),
+    labels = palette(), opacity = 1,
+    title = "An Obvious Legend"
+    )
+- code: |-
+    df <- local({
+    n <- 300; x <- rnorm(n); y <- rnorm(n)
+    z <- sqrt(x ^ 2 + y ^ 2); z[sample(n, 10)] <- NA
+    data.frame(x, y, z)
+    })
+---
+kind: function
+name: labelFormat
+exported: true
+signature: labelFormat(prefix = "", suffix = "", between = " &ndash; ", digits = 3, big.mark = ",",transform = identity)
+---
+kind: function
+name: addScaleBar
+exported: true
+signature: addScaleBar(map,position = c("topright", "bottomright", "bottomleft", "topleft"),options = scaleBarOptions())
+arguments:
+  imperial: if TRUE (the default), show a scale bar in imperial units (ft/mi)
+  map: the map to add the scale bar to
+  maxWidth: maximum width of the control in pixels (default 100)
+  metric: if TRUE (the default), show a scale bar in metric units (m/km)
+  options: a list of additional options, intended to be provided by a call to scaleBarOptions()
+  position: 'position of control: "topleft", "topright", "bottomleft", or "bottomright".'
+  updateWhenIdle: if FALSE (the default), the scale bar is always up-to-date (updated on move). If TRUE, the control is updated on moveend.
+examples:
+- code: |-
+    leaflet() \%>\%
+    addTiles() \%>\%
+    addScaleBar()
+---
+kind: function
+name: scaleBarOptions
+exported: true
+signature: scaleBarOptions(maxWidth = 100, metric = TRUE, imperial = TRUE,updateWhenIdle = TRUE)
+---
+kind: function
+name: removeScaleBar
+exported: true
+signature: removeScaleBar(map)
+---
+kind: function
+name: addMapPane
+exported: true
+signature: addMapPane(map, name, zIndex)
+arguments:
+  map: A leaflet or mapview object.
+  name: The name of the new pane (refer to this in leafletOptions().
+  zIndex: The zIndex of the pane. Panes with higher index are rendered above panes with lower indices.
+examples:
+- code: rand_lng <- function(n = 10) rnorm(n, -93.65, .01)
+- code: rand_lat <- function(n = 10) rnorm(n, 42.0285, .01)
+- code: |-
+    random_data <- data.frame(
+    lng = rand_lng(50),
+    lat = rand_lat(50),
+    radius = runif(50, 50, 150),
+    circleId = paste0("circle #", 1:50),
+    lineId = paste0("circle #", 1:50)
+    )
+---
+kind: function
+name: createLeafletMap
+exported: true
+signature: createLeafletMap(session, outputId)
+---
+kind: function
+name: leafletMap
+exported: true
+signature: leafletMap(outputId, width, height,initialTileLayer = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",initialTileLayerAttribution = NULL,options = NULL)

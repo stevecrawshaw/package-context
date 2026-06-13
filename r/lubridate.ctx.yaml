@@ -1,0 +1,1137 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'lubridate'. Use this context to write correct code using lubridate functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: lubridate
+version: 1.9.5
+language: R
+description: Make Dealing with Dates a Little Easier
+---
+kind: function
+name: reclass_date
+exported: true
+signature: reclass_date(new, orig) UseMethod("reclass_date", orig)
+---
+kind: function
+name: reclass_timespan
+exported: true
+signature: reclass_timespan(new, orig) standardGeneric("reclass_timespan")
+---
+kind: function
+name: as.interval
+exported: true
+signature: as.interval(x, start, ...) standardGeneric("as.interval")
+arguments:
+  '...': additional arguments to pass to as.interval
+  start: a POSIXt or Date object that describes when the interval begins
+  x: a duration, difftime, period, or numeric object that describes the length of the interval
+returns: an interval object
+examples:
+- code: |-
+    diff <- make_difftime(days = 31) # difftime
+    as.interval(diff, ymd("2009-01-01"))
+- code: as.interval(diff, ymd("2009-02-01"))
+- code: |-
+    dur <- duration(days = 31) # duration
+    as.interval(dur, ymd("2009-01-01"))
+---
+kind: function
+name: is.Date
+exported: true
+signature: is.Date(x) is(x, "Date")
+---
+kind: function
+name: Date
+exported: true
+signature: Date(length = 0L)
+---
+kind: function
+name: date
+exported: true
+signature: date(x)
+arguments:
+  value: an object for which the date() function is defined
+  x: a date-time object
+returns: the date of x as a Date
+examples:
+- code: x <- ymd_hms("2012-03-26 23:12:13", tz = "America/New_York")
+- code: date(x)
+- code: |-
+    as.Date(x) # by default as.Date assumes you want to know the date in UTC
+    as.Date(x, tz = "America/New_York")
+---
+kind: function
+name: '"date<-"'
+exported: true
+signature: '"date<-"(x, value)'
+---
+kind: function
+name: round_date
+exported: true
+signature: round_date(x, unit = "second", week_start = getOption("lubridate.week.start", 7))
+arguments:
+  change_on_boundary: if this is NULL (the default), instants on the boundary remain unchanged, but Date objects are rounded up to the next boundary. If this is TRUE, instants on the boundary are rounded up to the next boundary. If this is FALSE, nothing on the boundary is rounded up at all. This was the default for lubridate prior to v1.6.0. See section Rounding Up Date Objects below for more details.
+  unit: a string, Period object or a date-time object. When a singleton string, it specifies a time unit or a multiple of a unit to be rounded to. Valid base units are second, minute, hour, day, week, month, bimonth, quarter, season, halfyear and year. Arbitrary unique English abbreviations as in the \link[=period]{period()} constructor are allowed. Rounding to multiples of units (except weeks) is supported. When unit is a Period object, it is first converted to a string representation which might not be in the same units as the constructor. For example weeks(1) is converted to "7d 0H 0M 0S". Thus, always check the string representation of the period before passing to this function. When unit is a date-time object rounding is done to the nearest of the elements in unit. If range of unit vector does not cover the range of x ceiling_date() and floor_date() round to the max(x) and min(x) for elements that fall outside of range(unit).
+  week_start: week start day (Default is 7, Sunday. Set lubridate.week.start to override). Full or abbreviated names of the days of the week can be in English or as provided by the current locale.
+  x: a vector of date-time objects
+returns: When unit is a string, return a Date object if x is a Date and unit is larger or equal than "day", otherwise a POSIXct object. When unit is a date-time object, return a date-time object of the same class and same time zone as unit.
+examples:
+- code: options(digits.secs = 6)
+- code: x <- ymd_hms("2009-08-03 12:01:59.23")
+- code: round_date(x, ".5s")
+---
+kind: function
+name: floor_date
+exported: true
+signature: floor_date(x, unit = "seconds",week_start = getOption("lubridate.week.start", 7))
+---
+kind: function
+name: ceiling_date
+exported: true
+signature: ceiling_date(x, unit = "seconds", change_on_boundary = NULL,week_start = getOption("lubridate.week.start", 7))
+---
+kind: function
+name: leap_year
+exported: true
+signature: leap_year(date)
+arguments:
+  date: a date-time object or a year
+returns: TRUE if x is a leap year, FALSE otherwise
+examples:
+- code: x <- as.Date("2009-08-02")
+- code: |-
+    leap_year(x) # FALSE
+    leap_year(2009) # FALSE
+    leap_year(2008) # TRUE
+    leap_year(1900) # FALSE
+    leap_year(2000) # TRUE
+---
+kind: function
+name: week
+exported: true
+signature: week(x)
+arguments:
+  value: a numeric object
+  x: a date-time object. Must be a POSIXct, POSIXlt, Date, chron, yearmon, yearqtr, zoo, zooreg, timeDate, xts, its, ti, jul, timeSeries, or fts object.
+returns: the weeks element of x as an integer number
+examples:
+- code: x <- ymd("2012-03-26")
+- code: week(x)
+- code: |-
+    week(x) <- 1
+    week(x) <- 54
+    week(x) > 3
+---
+kind: function
+name: '"week<-"'
+exported: true
+signature: '"week<-"(x, value)'
+---
+kind: function
+name: isoweek
+exported: true
+signature: isoweek(x)
+---
+kind: function
+name: epiweek
+exported: true
+signature: epiweek(x)
+---
+kind: function
+name: day
+exported: true
+signature: day(x)
+arguments:
+  abbr: logical. Only available for wday. FALSE will display the day of the week as an ordered factor of character strings, such as "Sunday." TRUE will display an abbreviated version of the label, such as "Sun". abbr is disregarded if label = FALSE.
+  label: logical. Only available for wday. TRUE will display the day of the week as an ordered factor of character strings, such as "Sunday." FALSE will display the day of the week as a number.
+  locale: locale to use for day names. Default to current locale.
+  value: (for wday<-) a numeric or a string giving the name of the day in the current locale or in English. Can be abbreviated. When a string, the value of week_start is ignored.
+  week_start: 'day on which week starts following ISO conventions: 1 means Monday and 7 means Sunday (default). When label = FALSE and week_start = 7, the number returned for Sunday is 1, for Monday is 2, etc. When label = TRUE, the returned value is a factor with the first level being the week start (e.g. Sunday if week_start = 7). You can set lubridate.week.start option to control this parameter globally.'
+  x: a POSIXct, POSIXlt, Date, chron, yearmon, yearqtr, zoo, zooreg, timeDate, xts, its, ti, jul, timeSeries, or fts object.
+returns: wday() returns the day of the week as a decimal number or an ordered factor if label is TRUE.
+examples:
+- code: x <- as.Date("2009-09-02")
+- code: |-
+    wday(x) # 4
+    wday(x, label = TRUE) # Wed
+- code: |-
+    wday(x, week_start = 1) # 3
+    wday(x, week_start = 7) # 4
+---
+kind: function
+name: wday
+exported: true
+signature: wday(x, label = FALSE, abbr = TRUE,week_start = getOption("lubridate.week.start", 7),locale = Sys.getlocale("LC_TIME"))
+---
+kind: function
+name: qday
+exported: true
+signature: qday(x)
+---
+kind: function
+name: yday
+exported: true
+signature: yday(x)
+---
+kind: function
+name: '"wday<-"'
+exported: true
+signature: '"wday<-"(x, week_start = getOption("lubridate.week.start", 7), value)'
+---
+kind: function
+name: '"yday<-"'
+exported: true
+signature: '"yday<-"(x, value)'
+---
+kind: function
+name: stamp
+exported: true
+signature: stamp(x, orders = lubridate_formats,locale = Sys.getlocale("LC_TIME"),quiet = FALSE, exact = FALSE)
+arguments:
+  exact: logical. If TRUE, the orders parameter is interpreted as an exact \link[base:strptime]{base::strptime()} format and no format guessing is performed.
+  locale: locale in which x is encoded. On Linux-like systems use locale -a in the terminal to list available locales.
+  orders: orders are sequences of formatting characters which might be used for disambiguation. For example "ymd hms", "aym" etc. See \link[=guess_formats]{guess_formats()} for a list of available formats.
+  quiet: whether to output informative messages.
+  x: a character vector of templates.
+returns: a function to be applied on a vector of dates
+examples:
+- code: D <- ymd("2010-04-05") - days(1:5)
+- code: stamp("March 1, 1999")(D)
+- code: sf <- stamp("Created on Sunday, Jan 1, 1999 3:34 pm")
+---
+kind: function
+name: stamp_date
+exported: true
+signature: stamp_date(x, locale = Sys.getlocale("LC_TIME"), quiet = FALSE)
+---
+kind: function
+name: stamp_time
+exported: true
+signature: stamp_time(x, locale = Sys.getlocale("LC_TIME"), quiet = FALSE)
+---
+kind: function
+name: pretty_dates
+exported: true
+signature: pretty_dates(x, n, ...)
+arguments:
+  '...': additional arguments to pass to function
+  n: integer value of the desired number of breaks
+  x: a vector of POSIXct, POSIXlt, Date, or chron date-time objects
+returns: a vector of date-times that can be used as axis tick marks or bin breaks
+examples:
+- code: x <- seq.Date(as.Date("2009-08-02"), by = "year", length.out = 2)
+- code: pretty_dates(x, 12)
+---
+kind: function
+name: ymd
+exported: true
+signature: ymd(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"), truncated = 0)
+arguments:
+  '...': a character or numeric vector of suspected dates
+  locale: locale to be used, see locales. On Linux systems you can use system("locale -a") to list all the installed locales.
+  quiet: logical. If TRUE, function evaluates without displaying customary messages.
+  truncated: integer. Number of formats that can be truncated.
+  tz: Time zone indicator. If NULL (default), a Date object is returned. Otherwise a POSIXct with time zone attribute set to tz.
+returns: a vector of class POSIXct if tz argument is non-NULL or Date if tz is NULL (default)
+examples:
+- code: x <- c("09-01-01", "09-01-02", "09-01-03")
+- code: ymd(x)
+- code: x <- c("2009-01-01", "2009-01-02", "2009-01-03")
+---
+kind: function
+name: ydm
+exported: true
+signature: ydm(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: mdy
+exported: true
+signature: mdy(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: myd
+exported: true
+signature: myd(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: dmy
+exported: true
+signature: dmy(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: dym
+exported: true
+signature: dym(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: yq
+exported: true
+signature: yq(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"))
+---
+kind: function
+name: ym
+exported: true
+signature: ym(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"))
+---
+kind: function
+name: my
+exported: true
+signature: my(..., quiet = FALSE, tz = NULL, locale = Sys.getlocale("LC_TIME"))
+---
+kind: function
+name: ymd_hms
+exported: true
+signature: ymd_hms(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+purpose: Parse date-times with year, month, and day, hour, minute, and second components.
+arguments:
+  '...': a character vector of dates in year, month, day, hour, minute, second format
+  locale: locale to be used, see locales. On Linux systems you can use system("locale -a") to list all the installed locales.
+  quiet: logical. If TRUE, function evaluates without displaying customary messages.
+  truncated: integer, indicating how many formats can be missing. See details.
+  tz: a character string that specifies which time zone to parse the date with. The string must be a time zone that is recognized by the user's OS.
+returns: a vector of POSIXct date-time objects
+examples:
+- code: x <- c("2010-04-14-04-35-59", "2010-04-01-12-00-00")
+- code: ymd_hms(x)
+- code: x <- c("2011-12-31 12:59:59", "2010-01-01 12:00:00")
+---
+kind: function
+name: ymd_hm
+exported: true
+signature: ymd_hm(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: ymd_h
+exported: true
+signature: ymd_h(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: dmy_hms
+exported: true
+signature: dmy_hms(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: dmy_hm
+exported: true
+signature: dmy_hm(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: dmy_h
+exported: true
+signature: dmy_h(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: mdy_hms
+exported: true
+signature: mdy_hms(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: mdy_hm
+exported: true
+signature: mdy_hm(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: mdy_h
+exported: true
+signature: mdy_h(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: ydm_hms
+exported: true
+signature: ydm_hms(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: ydm_hm
+exported: true
+signature: ydm_hm(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: ydm_h
+exported: true
+signature: ydm_h(..., quiet = FALSE, tz = "UTC", locale = Sys.getlocale("LC_TIME"), truncated = 0)
+---
+kind: function
+name: ms
+exported: true
+signature: ms(..., quiet = FALSE, roll = FALSE)
+---
+kind: function
+name: hm
+exported: true
+signature: hm(..., quiet = FALSE, roll = FALSE)
+---
+kind: function
+name: hms
+exported: true
+signature: hms(..., quiet = FALSE, roll = FALSE)
+arguments:
+  '...': a character vector of hour minute second triples
+  quiet: logical. If TRUE, function evaluates without displaying customary messages.
+  roll: logical. If TRUE, smaller units are rolled over to higher units if they exceed the conventional limit. For example, hms("01:59:120", roll = TRUE) produces period "2H 1M 0S".
+returns: a vector of period objects
+examples:
+- code: ms(c("09:10", "09:02", "1:10"))
+- code: ms("7 6")
+- code: ms("6,5")
+---
+kind: function
+name: parse_date_time
+exported: true
+signature: parse_date_time(x, orders, tz = "UTC", truncated = 0, quiet = FALSE,locale = Sys.getlocale("LC_TIME"), select_formats = .select_formats,exact = FALSE, train = TRUE, drop = FALSE)
+arguments:
+  cutoff_2000: integer. For y format, two-digit numbers smaller or equal to cutoff_2000 are parsed as though starting with 20, otherwise parsed as though starting with 19. Available only for functions relying on lubridates internal parser.
+  drop: logical, default FALSE. Whether to drop formats that didn't match on the training set. If FALSE, unmatched on the training set formats are tried as a last resort at the end of the parsing queue. Applies only when train = TRUE. Setting this parameter to TRUE might slightly speed up parsing in situations involving many formats. Prior to v1.7.0 this parameter was implicitly TRUE, which resulted in occasional surprising behavior when rare patterns where not present in the training set.
+  exact: logical. If TRUE, the orders parameter is interpreted as an exact \link[base:strptime]{base::strptime()} format and no training or guessing are performed (i.e. train, drop parameters are ignored).
+  format: a vector of formats. If multiple formats supplied they are applied in turn till success. The formats should include all the separators and each format letter must be prefixed with %, just as in the format argument of \link[base:strptime]{base::strptime()}.
+  locale: locale to be used, see locales. On Linux systems you can use system("locale -a") to list all the installed locales.
+  lt: logical. If TRUE, returned object is of class POSIXlt, and POSIXct otherwise. For compatibility with \link[base:strptime]{base::strptime()} the default is TRUE for fast_strptime() and FALSE for parse_date_time2().
+  orders: a character vector of date-time formats. Each order string is a series of formatting characters as listed in \link[base:strptime]{base::strptime()} but might not include the "\%" prefix. For example, "ymd" will match all the possible dates in year, month, day order. Formatting orders might include arbitrary separators. These are discarded. See details for the implemented formats. If multiple order strings are supplied, they are applied in turn for parse_date_time2() and fast_strptime(). For parse_date_time() the order of applied formats is determined by select_formats parameter.
+  quiet: logical. If TRUE, progress messages are not printed, and No formats found error is suppressed and the function simply returns a vector of NAs. This mirrors the behavior of base R functions \link[base:strptime]{base::strptime()} and \link[base:as.POSIXlt]{base::as.POSIXct()}.
+  select_formats: A function to select actual formats for parsing from a set of formats which matched a training subset of x. It receives a named integer vector and returns a character vector of selected formats. Names of the input vector are formats (not orders) that matched the training set. Numeric values are the number of dates (in the training set) that matched the corresponding format. You should use this argument if the default selection method fails to select the formats in the right order. By default the formats with most formatting tokens (\%) are selected and \%Y counts as 2.5 tokens (so that it has a priority over \%y\%m). See examples.
+  train: logical, default TRUE. Whether to train formats on a subset of the input vector. As a result the supplied orders are sorted according to performance on this training set, which commonly results in increased performance. Please note that even when train = FALSE (and exact = FALSE) guessing of the actual formats is still performed on the training set (a pseudo-random subset of the original input vector). This might result in All formats failed to parse error. See notes below.
+  truncated: 'integer, number of formats that can be missing. The most common type of irregularity in date-time data is the truncation due to rounding or unavailability of the time stamp. If the truncated parameter is non-zero parse_date_time() also checks for truncated formats. For example, if the format order is "ymdHMS" and truncated = 3, parse_date_time() will correctly parse incomplete date-times like 2012-06-01 12:23, 2012-06-01 12 and 2012-06-01. NOTE: The ymd() family of functions is based on \link[base:strptime]{base::strptime()} which currently fails to parse \%Y-\%m formats.'
+  tz: a character string that specifies the time zone with which to parse the dates
+  x: a character or numeric vector of dates
+returns: a vector of POSIXct date-time objects
+examples:
+- code: x <- c("09-01-01", "09-01-02", "09-01-03")
+- code: parse_date_time(x, "ymd")
+- code: parse_date_time(x, "y m d")
+---
+kind: function
+name: parse_date_time2
+exported: true
+signature: parse_date_time2(x, orders, tz = "UTC", exact = FALSE, lt = FALSE, cutoff_2000 = 68L)
+---
+kind: function
+name: fast_strptime
+exported: true
+signature: fast_strptime(x, format, tz = "UTC", lt = TRUE, cutoff_2000 = 68L)
+---
+kind: function
+name: period
+exported: true
+signature: period(num = NULL, units = "second", ...)
+arguments:
+  '...': a list of time units to be included in the period and their amounts. Seconds, minutes, hours, days, weeks, months, and years are supported. Normally only one of num or ... are present. If both are present, the periods are concatenated.
+  abbreviate: Ignored. For consistency with S3 generic in base namespace.
+  num: a numeric or character vector. A character vector can specify periods in a convenient shorthand format or ISO 8601 specification. All unambiguous name units and abbreviations are supported, "m" stands for months, "M" for minutes unless ISO 8601 "P" modifier is present (see examples). Fractional units are supported but the fractional part is always converted to seconds.
+  units: a character vector that lists the type of units to be used. The units in units are matched to the values in num according to their order. When num is character, this argument is ignored.
+  x: Any R object for is.periods and a numeric value of the number of units for elementary constructors. With the exception of seconds(), x must be an integer.
+returns: a period object
+examples:
+- code: period(c(90, 5), c("second", "minute"))
+- code: period(-1, "days")
+- code: period(c(3, 1, 2, 13, 1), c("second", "minute", "hour", "day", "week"))
+---
+kind: function
+name: is.period
+exported: true
+signature: is.period(x) is(x, "Period")
+---
+kind: function
+name: seconds
+exported: true
+signature: seconds(x = 1) period(second = x)
+---
+kind: function
+name: minutes
+exported: true
+signature: minutes(x = 1) period(minute = x)
+---
+kind: function
+name: hours
+exported: true
+signature: hours(x = 1) period(hour = x)
+---
+kind: function
+name: days
+exported: true
+signature: days(x = 1) period(day = x)
+---
+kind: function
+name: weeks
+exported: true
+signature: weeks(x = 1) period(week = x)
+---
+kind: function
+name: years
+exported: true
+signature: years(x = 1) period(year = x)
+---
+kind: function
+name: milliseconds
+exported: true
+signature: milliseconds(x = 1) seconds(x / 1000)
+---
+kind: function
+name: microseconds
+exported: true
+signature: microseconds(x = 1) seconds(x / 1000000)
+---
+kind: function
+name: nanoseconds
+exported: true
+signature: nanoseconds(x = 1) seconds(x / 1e9)
+---
+kind: function
+name: picoseconds
+exported: true
+signature: picoseconds(x = 1) seconds(x / 1e12)
+---
+kind: function
+name: period_to_seconds
+exported: true
+signature: period_to_seconds(x)
+arguments:
+  x: A numeric object. The number of seconds to coerce into a period.
+returns: A number (period) that roughly equates to the period (seconds) given.
+---
+kind: function
+name: seconds_to_period
+exported: true
+signature: seconds_to_period(x)
+---
+kind: function
+name: quarter
+exported: true
+signature: quarter(x, type = "quarter", fiscal_start = 1, with_year = identical(type, "year.quarter"))
+arguments:
+  fiscal_start: numeric indicating the starting month of a fiscal year.
+  type: the format to be returned for the quarter. Can be one one of "quarter" - return numeric quarter (default), "year.quarter" return the ending year and quarter as a number of the form year.quarter, "date_first" or "date_last" - return the date at the quarter's start or end, "year_start/end" - return a full description of the quarter as a string which includes the start and end of the year (ex. "2020/21 Q1").
+  with_year: logical indicating whether or not to include the quarter or semester's year (deprecated; use the type parameter instead).
+  x: a date-time object of class POSIXct, POSIXlt, Date, chron, yearmon, yearqtr, zoo, zooreg, timeDate, xts, its, ti, jul, timeSeries, fts or anything else that can be converted with as.POSIXlt
+returns: numeric or a vector of class POSIXct if type argument is date_first or date_last. When type is year.quarter the year returned is the end year of the financial year.
+examples:
+- code: x <- ymd(c("2012-03-26", "2012-05-04", "2012-09-23", "2012-12-31"))
+- code: quarter(x)
+- code: quarter(x, type = "year.quarter")
+---
+kind: function
+name: semester
+exported: true
+signature: semester(x, with_year = FALSE)
+---
+kind: function
+name: am
+exported: true
+signature: am(x) hour(x)
+arguments:
+  x: a date-time object
+returns: TRUE or FALSE depending on whether x occurs in the am or pm
+examples:
+- code: x <- ymd("2012-03-26")
+- code: am(x)
+- code: pm(x)
+---
+kind: function
+name: pm
+exported: true
+signature: pm(x) !am(x)
+---
+kind: function
+name: second
+exported: true
+signature: second(x)
+arguments:
+  value: numeric value to be assigned
+  x: a date-time object
+returns: the seconds element of x as a decimal number
+examples:
+- code: x <- ymd("2012-03-26")
+- code: second(x)
+- code: |-
+    second(x) <- 1
+    second(x) <- 61
+    second(x) > 2
+---
+kind: function
+name: dst
+exported: true
+signature: dst(x)
+arguments:
+  x: a date-time object
+returns: A logical. TRUE if DST is in force, FALSE if not, NA if unknown.
+examples:
+- code: x <- ymd("2012-03-26")
+- code: dst(x)
+---
+kind: function
+name: is.timespan
+exported: true
+signature: is.timespan(x) is(x, "Timespan")
+arguments:
+  x: an R object
+returns: TRUE if x is a period, interval, duration, or difftime object, FALSE otherwise.
+examples:
+- code: |-
+    is.timespan(as.Date("2009-08-03")) # FALSE
+    is.timespan(duration(second = 1)) # TRUE
+---
+kind: function
+name: guess_formats
+exported: true
+signature: guess_formats(x, orders, locale = Sys.getlocale("LC_TIME"),preproc_wday = TRUE, print_matches = FALSE)
+arguments:
+  locale: locale to use. Defaults to the current locale.
+  orders: format orders to look for. See examples.
+  preproc_wday: whether to preprocess weekday names. Internal optimization used by ymd_hms() family of functions. If TRUE, weekdays are substituted with %a or %A accordingly, so that there is no need to supply this format explicitly.
+  print_matches: for development purposes mainly. If TRUE, prints a matrix of matched templates.
+  x: input vector of date-times.
+returns: a vector of matched formats
+examples:
+- code: |-
+    x <- c('February 20th 1973',
+    "february  14, 2004",
+    "Sunday, May 1, 2000",
+    "Sunday, May 1, 2000",
+    "february  14, 04",
+    'Feb 20th 73',
+    "January 5 1999 at 7pm",
+    "jan 3 2010",
+    "Jan 1, 1999",
+    "jan 3   10",
+    "01 3 2010",
+    "1 3 10",
+    '1 13 89',
+    "5/27/1979",
+    "12/31/99",
+    "DOB:12/11/00",
+    "-----------",
+    'Thu, 1 July 2004 22:30:00',
+    'Thu, 1st of July 2004 at 22:30:00',
+    'Thu, 1July 2004 at 22:30:00',
+    'Thu, 1July2004 22:30:00',
+    'Thu, 1July04 22:30:00',
+    "21 Aug 2011, 11:15:34 pm",
+    "-----------",
+    "1979-05-27 05:00:59",
+    "1979-05-27",
+    "-----------",
+    "3 jan 2000",
+    "17 april 85",
+    "27/5/1979",
+    '20 01 89',
+    '00/13/10',
+    "-------",
+    "14 12 00",
+    "03:23:22 pm")
+- code: guess_formats(x, "BdY")
+- code: guess_formats(x, "Bdy")
+---
+kind: function
+name: month
+exported: true
+signature: month(x, label = FALSE, abbr = TRUE, locale = Sys.getlocale("LC_TIME"))
+arguments:
+  abbr: logical. FALSE will display the month as a character string label, such as "January". TRUE will display an abbreviated version of the label, such as "Jan". abbr is disregarded if label = FALSE.
+  label: logical. TRUE will display the month as a character string such as "January." FALSE will display the month as a number.
+  locale: for month, locale to use for month names. Default to current locale.
+  value: a numeric object
+  x: a date-time object
+returns: 'If label = FALSE: month as number (1-12, 1 = January, 12 = December), otherwise as an ordered factor.'
+examples:
+- code: x <- ymd("2012-03-26")
+- code: month(x)
+- code: |-
+    month(x) <- 1
+    month(x) <- 13
+    month(x) > 3
+---
+kind: function
+name: days_in_month
+exported: true
+signature: days_in_month(x)
+arguments:
+  x: a date-time object
+returns: An integer of the number of days in the month component of the date-time object.
+---
+kind: function
+name: interval
+exported: true
+signature: interval(start = NULL, end = NULL, tzone = tz(start))
+arguments:
+  by: A period or duration object to shift by (for int_shift)
+  int: an interval object
+  int1: an Interval object (for int_overlaps(), int_aligns())
+  int2: an Interval object (for int_overlaps(), int_aligns())
+  start, end: POSIXt, Date or a character vectors. When start is a character vector and end is NULL, ISO 8601 specification is assumed but with much more permissive lubridate style parsing both for dates and periods (see examples).
+  times: A vector of POSIXct, POSIXlt or Date class date-times (for int_diff())
+  tzone: a recognized timezone to display the interval in
+  value: interval's start/end to be assigned to int
+  x: an R object
+returns: interval() -- 4classInterval object. int_start() and int_end() return a POSIXct date object when used as an accessor. Nothing when used as a setter. int_length() -- numeric length of the interval in seconds. A negative number connotes a negative interval. int_flip() -- flipped interval object int_shift() -- an Interval object int_overlaps() -- logical, TRUE if int1 and int2 overlap by at least one second. FALSE otherwise int_aligns() -- logical, TRUE if int1 and int2 begin or end on the same moment. FALSE otherwise int_diff() -- interval object that contains the n-1 intervals between the n date-time in times
+examples:
+- code: interval(ymd(20090201), ymd(20090101))
+- code: date1 <- ymd_hms("2009-03-08 01:59:59")
+- code: date2 <- ymd_hms("2000-02-29 12:00:00")
+---
+kind: function
+name: '"%--%"'
+exported: true
+signature: '"%--%"(start, end) interval(start, end)'
+---
+kind: function
+name: is.interval
+exported: true
+signature: is.interval(x) is(x, c("Interval"))
+---
+kind: function
+name: int_start
+exported: true
+signature: int_start(int)
+---
+kind: function
+name: '"int_start<-"'
+exported: true
+signature: '"int_start<-"(int, value)'
+---
+kind: function
+name: int_end
+exported: true
+signature: int_end(int)
+---
+kind: function
+name: '"int_end<-"'
+exported: true
+signature: '"int_end<-"(int, value)'
+---
+kind: function
+name: int_length
+exported: true
+signature: int_length(int)
+---
+kind: function
+name: int_flip
+exported: true
+signature: int_flip(int)
+---
+kind: function
+name: int_shift
+exported: true
+signature: int_shift(int, by)
+---
+kind: function
+name: int_overlaps
+exported: true
+signature: int_overlaps(int1, int2)
+---
+kind: function
+name: int_standardize
+exported: true
+signature: int_standardize(int)
+---
+kind: function
+name: int_aligns
+exported: true
+signature: int_aligns(int1, int2)
+---
+kind: function
+name: int_diff
+exported: true
+signature: int_diff(times)
+---
+kind: function
+name: is.POSIXt
+exported: true
+signature: is.POSIXt(x) inherits(x, "POSIXt")
+---
+kind: function
+name: is.POSIXlt
+exported: true
+signature: is.POSIXlt(x) inherits(x, "POSIXlt")
+---
+kind: function
+name: is.POSIXct
+exported: true
+signature: is.POSIXct(x) inherits(x, "POSIXct")
+---
+kind: function
+name: POSIXct
+exported: true
+signature: POSIXct(length = 0L, tz = "UTC")
+---
+kind: function
+name: year
+exported: true
+signature: year(x)
+arguments:
+  value: a numeric object
+  x: a date-time object
+returns: the years element of x as a decimal number
+examples:
+- code: x <- ymd("2012-03-26")
+- code: year(x)
+- code: |-
+    year(x) <- 2001
+    year(x) > 1995
+---
+kind: function
+name: isoyear
+exported: true
+signature: isoyear(x)
+---
+kind: function
+name: epiyear
+exported: true
+signature: epiyear(x)
+---
+kind: function
+name: tz
+exported: true
+signature: tz(x)
+arguments:
+  value: New value of time zone.
+  x: A date-time vector, usually of class POSIXct or POSIXlt.
+returns: A character vector of length 1. An empty string ("") represents your current time zone. For backward compatibility, the time zone of a date, NA, or character vector is "UTC".
+examples:
+- code: x <- y <- ymd_hms("2012-03-26 10:10:00", tz = "UTC")
+- code: tz(x)
+- code: |-
+    tz(y) <- "Pacific/Auckland"
+    y
+---
+kind: function
+name: '"tz<-"'
+exported: true
+signature: '"tz<-"(x, value)'
+---
+kind: function
+name: decimal_date
+exported: true
+signature: decimal_date(date)
+arguments:
+  date: a POSIXt or Date object
+returns: a numeric object where the date is expressed as a fraction of its year
+examples:
+- code: date <- ymd("2009-02-10")
+- code: 'decimal_date(date) # 2009.11'
+---
+kind: function
+name: date_decimal
+exported: true
+signature: date_decimal(decimal, tz = "UTC")
+arguments:
+  decimal: a numeric object
+  tz: the time zone required
+returns: a POSIXct object, whose year corresponds to the integer part of decimal. The months, days, hours, minutes and seconds elements are picked so the date-time will accurately represent the fraction of the year expressed by decimal.
+examples:
+- code: date <- ymd("2009-02-10")
+- code: |-
+    decimal <- decimal_date(date) # 2009.11
+    date_decimal(decimal) # "2009-02-10 UTC"
+---
+kind: function
+name: minute
+exported: true
+signature: minute(x)
+arguments:
+  value: numeric value to be assigned
+  x: a date-time object
+returns: the minutes element of x as a decimal number
+examples:
+- code: x <- ymd("2012-03-26")
+- code: minute(x)
+- code: |-
+    minute(x) <- 1
+    minute(x) <- 61
+    minute(x) > 2
+---
+kind: function
+name: '"%m+%"'
+exported: true
+signature: '"%m+%"(e1, e2) standardGeneric("%m+%")'
+---
+kind: function
+name: '"%m-%"'
+exported: true
+signature: '"%m-%"(e1, e2) standardGeneric("%m-%")'
+---
+kind: function
+name: add_with_rollback
+exported: true
+signature: add_with_rollback(e1, e2, roll_to_first = FALSE, preserve_hms = TRUE)
+---
+kind: function
+name: rollbackward
+exported: true
+signature: rollbackward(dates, roll_to_first = FALSE, preserve_hms = TRUE)
+arguments:
+  dates: A POSIXct, POSIXlt or Date class object.
+  preserve_hms: Retains the same hour, minute, and second information? If FALSE, the new date will be at 00:00:00.
+  roll_to_first: Rollback to the first day of the month instead of the last day of the month
+returns: A date-time object of class POSIXlt, POSIXct or Date, whose day has been adjusted to the last day of the previous month, or to the first day of the month.
+examples:
+- code: date <- ymd("2010-03-03")
+- code: rollbackward(date)
+- code: dates <- date + months(0:2)
+---
+kind: function
+name: rollforward
+exported: true
+signature: rollforward(dates, roll_to_first = FALSE, preserve_hms = TRUE)
+---
+kind: function
+name: fit_to_timeline
+exported: true
+signature: fit_to_timeline(lt, class = "POSIXct", simple = FALSE)
+arguments:
+  class: a character string that describes what type of object to return, POSIXlt or POSIXct. Defaults to POSIXct. This is an optimization to avoid needless conversions.
+  lt: a POSIXlt date-time object.
+  simple: if TRUE, lubridate makes no attempt to detect meaningless time-dates or to correct time zones. No NAs are produced and the most meaningful valid dates are returned instead. See examples.
+returns: a POSIXct or POSIXlt object that contains no illusory date-times
+examples:
+- code: |-
+    tricky <- structure(list(
+    sec = c(5, 0, 0, -1),
+    min = c(0L, 5L, 5L, 0L),
+    hour = c(2L, 0L, 2L, 2L),
+    mday = c(4L, 4L, 14L, 4L),
+    mon = c(10L, 10L, 2L, 10L),
+    year = c(112L, 112L, 110L, 112L),
+    wday = c(0L, 0L, 0L, 0L),
+    yday = c(308L, 308L, 72L, 308L),
+    isdst = c(1L, 0L, 0L, 1L)
+    ),
+    .Names = c(
+    "sec", "min", "hour", "mday", "mon",
+    "year", "wday", "yday", "isdst"
+    ),
+    class = c("POSIXlt", "POSIXt"),
+    tzone = c("America/Chicago", "CST", "CDT")
+    )
+- code: tricky
+- code: fit_to_timeline(tricky)
+---
+kind: function
+name: duration
+exported: true
+signature: duration(num = NULL, units = "seconds", ...)
+arguments:
+  '...': a list of time units to be included in the duration and their amounts. Seconds, minutes, hours, days, weeks, months and years are supported. Durations of months and years assume that year consists of 365.25 days.
+  num: the number or a character vector of time units. In string representation all unambiguous name units and abbreviations and ISO 8601 formats are supported; 'm' stands for month and 'M' for minutes unless ISO 8601 "P" modifier is present (see examples). Fractional units are supported.
+  units: a character string that specifies the type of units that num refers to. When num is character, this argument is ignored.
+  x: numeric value of the number of units to be contained in the duration.
+returns: a duration object
+examples:
+- code: duration(90, "seconds")
+- code: duration(1.5, "minutes")
+- code: duration(-1, "days")
+---
+kind: function
+name: dseconds
+exported: true
+signature: dseconds(x = 1) new("Duration", x)
+---
+kind: function
+name: dminutes
+exported: true
+signature: dminutes(x = 1) new("Duration", x * 60)
+---
+kind: function
+name: dhours
+exported: true
+signature: dhours(x = 1) new("Duration", x * 3600)
+---
+kind: function
+name: ddays
+exported: true
+signature: ddays(x = 1) new("Duration", x * 86400)
+---
+kind: function
+name: dweeks
+exported: true
+signature: dweeks(x = 1) new("Duration", x * average_durations[["week"]])
+---
+kind: function
+name: dmonths
+exported: true
+signature: dmonths(x = 1) new("Duration", x * average_durations[["month"]])
+---
+kind: function
+name: dyears
+exported: true
+signature: dyears(x = 1) new("Duration", x * average_durations[["year"]])
+---
+kind: function
+name: dmilliseconds
+exported: true
+signature: dmilliseconds(x = 1) new("Duration", x / 1000)
+---
+kind: function
+name: dmicroseconds
+exported: true
+signature: dmicroseconds(x = 1) new("Duration", x / 1000 / 1000)
+---
+kind: function
+name: dnanoseconds
+exported: true
+signature: dnanoseconds(x = 1) new("Duration", x / 1000 / 1000 / 1000)
+---
+kind: function
+name: dpicoseconds
+exported: true
+signature: dpicoseconds(x = 1) new("Duration", x / 1000 / 1000 / 1000 / 1000)
+---
+kind: function
+name: is.duration
+exported: true
+signature: is.duration(x) is(x, "Duration")
+---
+kind: function
+name: is.instant
+exported: true
+signature: is.instant(x) inherits(x, c("POSIXt", "POSIXct", "POSIXlt", "Date"))
+arguments:
+  x: an R object
+returns: TRUE if x is a POSIXct, POSIXlt, or Date object, FALSE otherwise.
+examples:
+- code: |-
+    is.instant(as.Date("2009-08-03")) # TRUE
+    is.timepoint(5) # FALSE
+---
+kind: function
+name: now
+exported: true
+signature: now(tzone = "")
+arguments:
+  tzone: a character vector specifying which time zone you would like the current time in. tzone defaults to your computer's system timezone. You can retrieve the current time in the Universal Coordinated Time (UTC) with now("UTC").
+returns: now - the current datetime as a POSIXct object
+examples:
+- code: now()
+- code: now("GMT")
+- code: now("")
+---
+kind: function
+name: today
+exported: true
+signature: today(tzone = "")
+---
+kind: function
+name: make_datetime
+exported: true
+signature: make_datetime(year = 1970L, month = 1L, day = 1L, hour = 0L, min = 0L, sec = 0, tz = "UTC")
+arguments:
+  day: numeric day
+  hour: numeric hour
+  min: numeric minute
+  month: numeric month
+  sec: numeric second
+  tz: time zone. Defaults to UTC.
+  year: numeric year
+examples:
+- code: make_datetime(year = 1999, month = 12, day = 22, sec = 10)
+- code: make_datetime(year = 1999, month = 12, day = 22, sec = c(10, 11))
+---
+kind: function
+name: make_date
+exported: true
+signature: make_date(year = 1970L, month = 1L, day = 1L)
+---
+kind: function
+name: with_tz
+exported: true
+signature: with_tz(time, tzone = "", ...)
+arguments:
+  '...': Parameters passed to other methods.
+  time: a POSIXct, POSIXlt, Date, chron date-time object or a data.frame object. When a data.frame all POSIXt elements of a data.frame are processed with with_tz() and new data.frame is returned.
+  tzone: a character string containing the time zone to convert to. R must recognize the name contained in the string as a time zone on your system.
+returns: a POSIXct object in the updated time zone
+examples:
+- code: x <- ymd_hms("2009-08-07 00:00:01", tz = "America/New_York")
+- code: with_tz(x, "GMT")
+---
+kind: function
+name: force_tz
+exported: true
+signature: force_tz(time, tzone = "", ...)
+arguments:
+  '...': Parameters passed to other methods.
+  roll: deprecated, same as roll_dst parameter.
+  roll_dst: 'is a string vector of length one or two. When two values are supplied they specify how to roll date-times when they fall into "skipped" and "repeated" DST transitions respectively. A single value is replicated to the length of two. Possible values are: html<div class="sourceCode">* `pre` - Use the time before the transition boundary. * `boundary` - Use the time exactly at the boundary transition. * `post` - Use the time after the boundary transition. * `xfirst` - crossed-first: First time which occurred when crossing the boundary. For addition with positive units pre interval is crossed first and post interval last. With negative units post interval is crossed first, pre - last. For subtraction the logic is reversed. * `xlast` - crossed-last. * `NA` - Produce NAs when the resulting time falls inside the problematic interval. html</div> For example `roll_dst = c("NA", "pre") indicates that for skipped intervals return NA and for repeated times return the earlier time. When multiple units are supplied the meaning of "negative period" is determined by the largest unit. For example time_add(t, days = -1, hours = 2, roll_dst = "xfirst") would operate as if with negative period, thus crossing the boundary from the "post" to "pre" side and "xfirst" and hence resolving to "post" time. As this might result in confusing behavior. See examples. "xfirst" and "xlast" make sense for addition and subtraction only. An error is raised if an attempt is made to use them with other functions.'
+  time: a POSIXct, POSIXlt, Date, chron date-time object, or a data.frame object. When a data.frame all POSIXt elements of a data.frame are processed with force_tz() and new data.frame is returned.
+  tzone: a character string containing the time zone to convert to. R must recognize the name contained in the string as a time zone on your system.
+  tzone_out: timezone of the returned date-time vector (for force_tzs).
+  tzones: character vector of timezones to be "enforced" on time time stamps. If time and tzones lengths differ, the smaller one is recycled in accordance with usual R conventions.
+returns: a POSIXct object in the updated time zone
+examples:
+- code: x <- ymd_hms("2009-08-07 00:00:01", tz = "America/New_York")
+- code: force_tz(x, "UTC")
+- code: force_tz(x, "Europe/Amsterdam")
+---
+kind: function
+name: force_tzs
+exported: true
+signature: force_tzs(time, tzones, tzone_out = "UTC", roll_dst = c("NA", "post"), roll = NULL)
+---
+kind: function
+name: local_time
+exported: true
+signature: local_time(dt, tz = NULL, units = "secs")
+arguments:
+  dt: a date-time object.
+  tz: a character vector of timezones for which to compute the local time.
+  units: passed directly to \link[=as.difftime]{as.difftime()}.
+examples:
+- code: x <- ymd_hms(c("2009-08-07 01:02:03", "2009-08-07 10:20:30"))
+- code: local_time(x, units = "secs")
+- code: local_time(x, units = "hours")
+---
+kind: function
+name: cyclic_encoding
+exported: true
+signature: cyclic_encoding(x, periods, encoders = c("sin", "cos"),week_start = getOption("lubridate.week.start", 7))
+arguments:
+  encoders: names of functions to produce the encoding. Defaults to "sin" and "cos". Names of any predefined functions accepting a numeric input are allowed.
+  periods: a character vector of periods. Follows same specification as period and floor_date functions.
+  week_start: week start day (Default is 7, Sunday. Set lubridate.week.start to override). Full or abbreviated names of the days of the week can be in English or as provided by the current locale.
+  x: a date-time object
+returns: a numeric matrix with number of columns equal length(periods) * length(types).
+examples:
+- code: times <- ymd_hms("2019-01-01 00:00:00") + hours(0:23)
+- code: cyclic_encoding(times, c("day", "week", "month"))
+- code: plot(cyclic_encoding(times, "1d"))
+---
+kind: function
+name: make_difftime
+exported: true
+signature: make_difftime(num = NULL, units = "auto", ...)
+arguments:
+  '...': a list of time units to be included in the difftime and their amounts. Seconds, minutes, hours, days, and weeks are supported. Normally only one of num or ... are present. If both are present, the difftime objects are concatenated.
+  num: Optional number of seconds
+  units: a character vector that lists the type of units to use for the display of the return value (see examples). If units is "auto" (the default) the display units are computed automatically. This might create undesirable effects when converting difftime objects to numeric values in data processing.
+returns: a difftime object
+examples:
+- code: make_difftime(1)
+- code: make_difftime(60)
+- code: make_difftime(3600)
+---
+kind: function
+name: is.difftime
+exported: true
+signature: is.difftime(x) is(x, "difftime")
+arguments:
+  x: an R object
+returns: TRUE if x is a difftime object, FALSE otherwise.
+examples:
+- code: |-
+    is.difftime(as.Date("2009-08-03")) # FALSE
+    is.difftime(make_difftime(days = 12.4)) # TRUE
+---
+kind: function
+name: hour
+exported: true
+signature: hour(x)
+arguments:
+  value: numeric value to be assigned to the hour component
+  x: a date-time object
+returns: the hours element of x as a decimal number
+examples:
+- code: x <- ymd("2012-03-26")
+- code: hour(x)
+- code: |-
+    hour(x) <- 1
+    hour(x) <- 25
+    hour(x) > 2

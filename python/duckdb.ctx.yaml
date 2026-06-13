@@ -1,0 +1,5171 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the Python package 'duckdb-python'. Use this context to write correct code using duckdb-python functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: duckdb-python
+version: '0.10'
+language: Python
+description: DuckDB Python versioning utilities. This will only work on Python >= 3.3 and on non-mobile platforms.
+---
+kind: function
+name: parse_version
+exported: true
+signature: 'parse_version(version: str)'
+purpose: Parse a version string into its components.
+arguments:
+  version: str
+return_type: tuple[int, int, int, int, int]
+---
+kind: function
+name: format_version
+exported: true
+signature: 'format_version(major: int, minor: int, patch: int, post: int = 0, rc: int = 0)'
+purpose: Format version components into a version string.
+arguments:
+  major: int
+  minor: int
+  patch: int
+  post: int
+  rc: int
+return_type: str
+---
+kind: function
+name: git_tag_to_pep440
+exported: true
+signature: 'git_tag_to_pep440(git_tag: str)'
+purpose: Convert git tag format to PEP440 format.
+arguments:
+  git_tag: str
+return_type: str
+---
+kind: function
+name: pep440_to_git_tag
+exported: true
+signature: 'pep440_to_git_tag(version: str)'
+purpose: Convert PEP440 version to git tag format.
+arguments:
+  version: str
+return_type: str
+---
+kind: function
+name: get_current_version
+exported: true
+signature: get_current_version()
+purpose: Get the current version from git tags.
+return_type: str | None
+---
+kind: function
+name: create_git_tag
+exported: true
+signature: 'create_git_tag(version: str, message: str | None = None, repo_path: pathlib.Path | None = None)'
+purpose: Create a git tag for the given version.
+arguments:
+  message: str | None
+  repo_path: pathlib.Path | None
+  version: str
+return_type: None
+---
+kind: function
+name: strip_post_from_version
+exported: true
+signature: 'strip_post_from_version(version: str)'
+purpose: Removing post-release suffixes from the given version.
+arguments:
+  version: str
+return_type: str
+---
+kind: function
+name: get_git_describe
+exported: true
+signature: 'get_git_describe(repo_path: pathlib.Path | None = None, since_major: bool = False, since_minor: bool = False)'
+purpose: Get git describe output for version determination.
+arguments:
+  repo_path: pathlib.Path | None
+  since_major: bool
+  since_minor: bool
+return_type: str | None
+---
+kind: function
+name: create_argument_parser
+exported: true
+signature: create_argument_parser()
+purpose: Create and configure the argument parser.
+return_type: argparse.ArgumentParser
+---
+kind: function
+name: setup_logging
+exported: true
+signature: 'setup_logging(level: int = logging.INFO)'
+purpose: Configure logging with appropriate level and format.
+arguments:
+  level: int
+return_type: None
+---
+kind: function
+name: validate_username
+exported: true
+signature: 'validate_username(value: str)'
+purpose: Validate and sanitize username input.
+arguments:
+  value: str
+return_type: str
+---
+kind: function
+name: session_with_retries
+exported: true
+signature: session_with_retries()
+purpose: Create a requests session with retry strategy for ephemeral errors.
+return_type: Generator[Session, None, None]
+---
+kind: function
+name: load_credentials
+exported: true
+signature: load_credentials()
+purpose: Load credentials from environment variables.
+return_type: tuple[str | None, str | None]
+---
+kind: function
+name: main
+exported: true
+signature: main()
+purpose: Main entry point for the script.
+return_type: int
+---
+kind: function
+name: max_nightlies_type
+exported: true
+signature: 'max_nightlies_type(value: int)'
+purpose: Validate that --max-nightlies is set to a positive integer.
+arguments:
+  value: int
+return_type: int
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, target: str)'
+arguments:
+  target: str
+return_type: None
+---
+kind: function
+name: handle_starttag
+exported: true
+signature: 'handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]])'
+arguments:
+  attrs: list[tuple[str, str | None]]
+  tag: str
+return_type: None
+---
+kind: function
+name: handle_endtag
+exported: true
+signature: 'handle_endtag(self, tag: str)'
+arguments:
+  tag: str
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, index_url: str, mode: CleanMode, max_dev_releases: int = _DEFAULT_MAX_NIGHTLIES, username: str | None = None, password: str | None = None, otp: str | None = None)'
+arguments:
+  index_url: str
+  max_dev_releases: int
+  mode: CleanMode
+  otp: str | None
+  password: str | None
+  username: str | None
+return_type: None
+---
+kind: function
+name: run
+exported: true
+signature: run(self)
+purpose: Execute the cleanup process.
+return_type: int
+---
+kind: function
+name: version_scheme
+exported: true
+signature: 'version_scheme(version: _VersionObject)'
+purpose: setuptools_scm version scheme that matches DuckDB's original behavior.
+arguments:
+  version: _VersionObject
+return_type: str
+---
+kind: function
+name: forced_version_from_env
+exported: true
+signature: forced_version_from_env()
+purpose: Handle getting versions from environment variables.
+return_type: str
+---
+kind: function
+name: build_sdist
+exported: true
+signature: 'build_sdist(sdist_directory: str, config_settings: dict[str, list[str] | str] | None = None)'
+purpose: Build a source distribution using the DuckDB submodule.
+arguments:
+  config_settings: dict[str, list[str] | str] | None
+  sdist_directory: str
+return_type: str
+---
+kind: function
+name: build_wheel
+exported: true
+signature: 'build_wheel(wheel_directory: str, config_settings: dict[str, list[str] | str] | None = None, metadata_directory: str | None = None)'
+purpose: Build a wheel from either git submodule or extracted sdist sources.
+arguments:
+  config_settings: dict[str, list[str] | str] | None
+  metadata_directory: str | None
+  wheel_directory: str
+return_type: str
+---
+kind: function
+name: add_file
+exported: true
+signature: 'add_file(self, obj: io.IOBase | BytesIOWrapper | object, path: str)'
+purpose: Add a file to the filesystem.
+arguments:
+  obj: io.IOBase | BytesIOWrapper | object
+  path: str
+return_type: None
+---
+kind: function
+name: version
+exported: true
+signature: version()
+purpose: Human-friendly formatted version string of both the distribution package and the bundled DuckDB engine.
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, types: list[sqltypes.DuckDBPyType])'
+purpose: Initialize a DB API type object.
+arguments:
+  types: list[sqltypes.DuckDBPyType]
+return_type: None
+---
+kind: function
+name: duckdb_source
+exported: true
+signature: 'duckdb_source(relation: duckdb.DuckDBPyRelation, schema: pl.schema.Schema)'
+purpose: A polars IO plugin for DuckDB.
+arguments:
+  relation: duckdb.DuckDBPyRelation
+  schema: pl.schema.Schema
+return_type: pl.LazyFrame
+---
+kind: function
+name: source_generator
+exported: true
+signature: 'source_generator(with_columns: list[str] | None, predicate: pl.Expr | None, n_rows: int | None, batch_size: int | None)'
+arguments:
+  batch_size: int | None
+  n_rows: int | None
+  predicate: pl.Expr | None
+  with_columns: list[str] | None
+return_type: Iterator[pl.DataFrame]
+---
+kind: function
+name: vectorized
+exported: true
+signature: 'vectorized(func: typing.Callable[..., typing.Any])'
+purpose: Decorate a function with annotated function parameters.
+arguments:
+  func: typing.Callable[..., typing.Any]
+return_type: typing.Callable[..., typing.Any]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, buffer: StringIO | TextIOBase, encoding: str = ''utf-8'')'
+arguments:
+  buffer: StringIO | TextIOBase
+  encoding: str
+return_type: None
+---
+kind: function
+name: read
+exported: true
+signature: 'read(self, n: int | None = -1)'
+arguments:
+  n: int | None
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, master: str)'
+arguments:
+  master: str
+return_type: None
+---
+kind: function
+name: connection
+exported: true
+signature: connection(self)
+return_type: DuckDBPyConnection
+---
+kind: function
+name: stop
+exported: true
+signature: stop(self)
+return_type: None
+---
+kind: function
+name: getOrCreate
+exported: true
+signature: 'getOrCreate(cls, conf: SparkConf | None = None)'
+arguments:
+  conf: SparkConf | None
+return_type: '''SparkContext'''
+---
+kind: function
+name: setSystemProperty
+exported: true
+signature: 'setSystemProperty(cls, key: str, value: str)'
+arguments:
+  key: str
+  value: str
+return_type: None
+---
+kind: function
+name: applicationId
+exported: true
+signature: applicationId(self)
+return_type: str
+---
+kind: function
+name: defaultMinPartitions
+exported: true
+signature: defaultMinPartitions(self)
+return_type: int
+---
+kind: function
+name: defaultParallelism
+exported: true
+signature: defaultParallelism(self)
+return_type: int
+---
+kind: function
+name: startTime
+exported: true
+signature: startTime(self)
+return_type: str
+---
+kind: function
+name: uiWebUrl
+exported: true
+signature: uiWebUrl(self)
+return_type: str
+---
+kind: function
+name: version
+exported: true
+signature: version(self)
+return_type: str
+---
+kind: function
+name: addArchive
+exported: true
+signature: 'addArchive(self, path: str)'
+arguments:
+  path: str
+return_type: None
+---
+kind: function
+name: addFile
+exported: true
+signature: 'addFile(self, path: str, recursive: bool = False)'
+arguments:
+  path: str
+  recursive: bool
+return_type: None
+---
+kind: function
+name: addPyFile
+exported: true
+signature: 'addPyFile(self, path: str)'
+arguments:
+  path: str
+return_type: None
+---
+kind: function
+name: cancelAllJobs
+exported: true
+signature: cancelAllJobs(self)
+return_type: None
+---
+kind: function
+name: cancelJobGroup
+exported: true
+signature: 'cancelJobGroup(self, groupId: str)'
+arguments:
+  groupId: str
+return_type: None
+---
+kind: function
+name: dump_profiles
+exported: true
+signature: 'dump_profiles(self, path: str)'
+arguments:
+  path: str
+return_type: None
+---
+kind: function
+name: getCheckpointDir
+exported: true
+signature: getCheckpointDir(self)
+return_type: str | None
+---
+kind: function
+name: getConf
+exported: true
+signature: getConf(self)
+return_type: SparkConf
+---
+kind: function
+name: getLocalProperty
+exported: true
+signature: 'getLocalProperty(self, key: str)'
+arguments:
+  key: str
+return_type: str | None
+---
+kind: function
+name: setCheckpointDir
+exported: true
+signature: 'setCheckpointDir(self, dirName: str)'
+arguments:
+  dirName: str
+return_type: None
+---
+kind: function
+name: setJobDescription
+exported: true
+signature: 'setJobDescription(self, value: str)'
+arguments:
+  value: str
+return_type: None
+---
+kind: function
+name: setJobGroup
+exported: true
+signature: 'setJobGroup(self, groupId: str, description: str, interruptOnCancel: bool = False)'
+arguments:
+  description: str
+  groupId: str
+  interruptOnCancel: bool
+return_type: None
+---
+kind: function
+name: setLocalProperty
+exported: true
+signature: 'setLocalProperty(self, key: str, value: str)'
+arguments:
+  key: str
+  value: str
+return_type: None
+---
+kind: function
+name: setLogLevel
+exported: true
+signature: 'setLogLevel(self, logLevel: str)'
+arguments:
+  logLevel: str
+return_type: None
+---
+kind: function
+name: show_profiles
+exported: true
+signature: show_profiles(self)
+return_type: None
+---
+kind: function
+name: sparkUser
+exported: true
+signature: sparkUser(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: contains
+exported: true
+signature: 'contains(self, key: str)'
+arguments:
+  key: str
+return_type: bool
+---
+kind: function
+name: get
+exported: true
+signature: 'get(self, key: str, defaultValue: str | None = None)'
+arguments:
+  defaultValue: str | None
+  key: str
+return_type: str | None
+---
+kind: function
+name: getAll
+exported: true
+signature: getAll(self)
+return_type: list[tuple[str, str]]
+---
+kind: function
+name: set
+exported: true
+signature: 'set(self, key: str, value: str)'
+arguments:
+  key: str
+  value: str
+return_type: '''SparkConf'''
+---
+kind: function
+name: setAll
+exported: true
+signature: 'setAll(self, pairs: list[tuple[str, str]])'
+arguments:
+  pairs: list[tuple[str, str]]
+return_type: '''SparkConf'''
+---
+kind: function
+name: setAppName
+exported: true
+signature: 'setAppName(self, value: str)'
+arguments:
+  value: str
+return_type: '''SparkConf'''
+---
+kind: function
+name: setExecutorEnv
+exported: true
+signature: 'setExecutorEnv(self, key: str | None = None, value: str | None = None, pairs: list[tuple[str, str]] | None = None)'
+arguments:
+  key: str | None
+  pairs: list[tuple[str, str]] | None
+  value: str | None
+return_type: '''SparkConf'''
+---
+kind: function
+name: setIfMissing
+exported: true
+signature: 'setIfMissing(self, key: str, value: str)'
+arguments:
+  key: str
+  value: str
+return_type: '''SparkConf'''
+---
+kind: function
+name: setMaster
+exported: true
+signature: 'setMaster(self, value: str)'
+arguments:
+  value: str
+return_type: '''SparkConf'''
+---
+kind: function
+name: setSparkHome
+exported: true
+signature: 'setSparkHome(self, value: str)'
+arguments:
+  value: str
+return_type: '''SparkConf'''
+---
+kind: function
+name: toDebugString
+exported: true
+signature: toDebugString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, message: str | None = None)'
+arguments:
+  message: str | None
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, context: SparkContext)'
+arguments:
+  context: SparkContext
+return_type: None
+---
+kind: function
+name: createDataFrame
+exported: true
+signature: 'createDataFrame(self, data: Union[''PandasDataFrame'', Iterable[Any]], schema: StructType | list[str] | None = None, samplingRatio: float | None = None, verifySchema: bool = True)'
+arguments:
+  data: Union['PandasDataFrame', Iterable[Any]]
+  samplingRatio: float | None
+  schema: StructType | list[str] | None
+  verifySchema: bool
+return_type: DataFrame
+---
+kind: function
+name: newSession
+exported: true
+signature: newSession(self)
+return_type: '''SparkSession'''
+---
+kind: function
+name: range
+exported: true
+signature: 'range(self, start: int, end: int | None = None, step: int = 1, numPartitions: int | None = None)'
+arguments:
+  end: int | None
+  numPartitions: int | None
+  start: int
+  step: int
+return_type: '''DataFrame'''
+---
+kind: function
+name: sql
+exported: true
+signature: 'sql(self, sqlQuery: str, **kwargs)'
+arguments:
+  sqlQuery: str
+return_type: DataFrame
+---
+kind: function
+name: stop
+exported: true
+signature: stop(self)
+return_type: None
+---
+kind: function
+name: table
+exported: true
+signature: 'table(self, tableName: str)'
+arguments:
+  tableName: str
+return_type: DataFrame
+---
+kind: function
+name: getActiveSession
+exported: true
+signature: getActiveSession(self)
+return_type: '''SparkSession'''
+---
+kind: function
+name: catalog
+exported: true
+signature: catalog(self)
+return_type: '''Catalog'''
+---
+kind: function
+name: conf
+exported: true
+signature: conf(self)
+return_type: RuntimeConfig
+---
+kind: function
+name: read
+exported: true
+signature: read(self)
+return_type: DataFrameReader
+---
+kind: function
+name: readStream
+exported: true
+signature: readStream(self)
+return_type: DataStreamReader
+---
+kind: function
+name: sparkContext
+exported: true
+signature: sparkContext(self)
+return_type: SparkContext
+---
+kind: function
+name: streams
+exported: true
+signature: streams(self)
+return_type: NoReturn
+---
+kind: function
+name: udf
+exported: true
+signature: udf(self)
+return_type: UDFRegistration
+---
+kind: function
+name: version
+exported: true
+signature: version(self)
+return_type: str
+---
+kind: function
+name: verify_tuple_integrity
+exported: true
+signature: 'verify_tuple_integrity(tuples: list[tuple])'
+arguments:
+  tuples: list[tuple]
+return_type: None
+---
+kind: function
+name: construct_query
+exported: true
+signature: 'construct_query(tuples: Iterable)'
+arguments:
+  tuples: Iterable
+return_type: str
+---
+kind: function
+name: construct_parameters
+exported: true
+signature: 'construct_parameters(tuples: Iterable)'
+arguments:
+  tuples: Iterable
+return_type: list[list]
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: master
+exported: true
+signature: 'master(self, name: str)'
+arguments:
+  name: str
+return_type: '''SparkSession.Builder'''
+---
+kind: function
+name: appName
+exported: true
+signature: 'appName(self, name: str)'
+arguments:
+  name: str
+return_type: '''SparkSession.Builder'''
+---
+kind: function
+name: remote
+exported: true
+signature: 'remote(self, url: str)'
+arguments:
+  url: str
+return_type: '''SparkSession.Builder'''
+---
+kind: function
+name: getOrCreate
+exported: true
+signature: getOrCreate(self)
+return_type: '''SparkSession'''
+---
+kind: function
+name: config
+exported: true
+signature: 'config(self, key: str | None = None, value: Any | None = None, conf: SparkConf | None = None)'
+arguments:
+  conf: SparkConf | None
+  key: str | None
+  value: Any | None
+return_type: '''SparkSession.Builder'''
+---
+kind: function
+name: enableHiveSupport
+exported: true
+signature: enableHiveSupport(self)
+return_type: '''SparkSession.Builder'''
+---
+kind: function
+name: construct_values_list
+exported: true
+signature: 'construct_values_list(row: Sized, start_param_idx: int)'
+arguments:
+  row: Sized
+  start_param_idx: int
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, session: SparkSession)'
+arguments:
+  session: SparkSession
+return_type: None
+---
+kind: function
+name: listDatabases
+exported: true
+signature: listDatabases(self)
+return_type: list[Database]
+---
+kind: function
+name: listTables
+exported: true
+signature: listTables(self)
+return_type: list[Table]
+---
+kind: function
+name: listColumns
+exported: true
+signature: 'listColumns(self, tableName: str, dbName: str | None = None)'
+arguments:
+  dbName: str | None
+  tableName: str
+return_type: list[Column]
+---
+kind: function
+name: listFunctions
+exported: true
+signature: 'listFunctions(self, dbName: str | None = None)'
+arguments:
+  dbName: str | None
+return_type: list[Function]
+---
+kind: function
+name: setCurrentDatabase
+exported: true
+signature: 'setCurrentDatabase(self, dbName: str)'
+arguments:
+  dbName: str
+return_type: None
+---
+kind: function
+name: transform_to_database
+exported: true
+signature: 'transform_to_database(x: list[str])'
+arguments:
+  x: list[str]
+return_type: Database
+---
+kind: function
+name: transform_to_table
+exported: true
+signature: 'transform_to_table(x: list[str])'
+arguments:
+  x: list[str]
+return_type: Table
+---
+kind: function
+name: transform_to_column
+exported: true
+signature: 'transform_to_column(x: list[str | bool])'
+arguments:
+  x: list[str | bool]
+return_type: Column
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, dataframe: ''DataFrame'')'
+arguments:
+  dataframe: '''DataFrame'''
+return_type: None
+---
+kind: function
+name: saveAsTable
+exported: true
+signature: 'saveAsTable(self, table_name: str)'
+arguments:
+  table_name: str
+return_type: None
+---
+kind: function
+name: parquet
+exported: true
+signature: 'parquet(self, path: str, mode: str | None = None, partitionBy: str | list[str] | None = None, compression: str | None = None)'
+arguments:
+  compression: str | None
+  mode: str | None
+  partitionBy: str | list[str] | None
+  path: str
+return_type: None
+---
+kind: function
+name: csv
+exported: true
+signature: 'csv(self, path: str, mode: str | None = None, compression: str | None = None, sep: str | None = None, quote: str | None = None, escape: str | None = None, header: bool | str | None = None, nullValue: str | None = None, escapeQuotes: bool | str | None = None, quoteAll: bool | str | None = None, dateFormat: str | None = None, timestampFormat: str | None = None, ignoreLeadingWhiteSpace: bool | str | None = None, ignoreTrailingWhiteSpace: bool | str | None = None, charToEscapeQuoteEscaping: str | None = None, encoding: str | None = None, emptyValue: str | None = None, lineSep: str | None = None)'
+arguments:
+  charToEscapeQuoteEscaping: str | None
+  compression: str | None
+  dateFormat: str | None
+  emptyValue: str | None
+  encoding: str | None
+  escape: str | None
+  escapeQuotes: bool | str | None
+  header: bool | str | None
+  ignoreLeadingWhiteSpace: bool | str | None
+  ignoreTrailingWhiteSpace: bool | str | None
+  lineSep: str | None
+  mode: str | None
+  nullValue: str | None
+  path: str
+  quote: str | None
+  quoteAll: bool | str | None
+  sep: str | None
+  timestampFormat: str | None
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, session: ''SparkSession'')'
+arguments:
+  session: '''SparkSession'''
+return_type: None
+---
+kind: function
+name: load
+exported: true
+signature: 'load(self, path: str | list[str] | None = None, format: str | None = None, schema: StructType | str | None = None, **options)'
+arguments:
+  format: str | None
+  path: str | list[str] | None
+  schema: StructType | str | None
+return_type: '''DataFrame'''
+---
+kind: function
+name: csv
+exported: true
+signature: 'csv(self, path: str | list[str], schema: StructType | str | None = None, sep: str | None = None, encoding: str | None = None, quote: str | None = None, escape: str | None = None, comment: str | None = None, header: bool | str | None = None, inferSchema: bool | str | None = None, ignoreLeadingWhiteSpace: bool | str | None = None, ignoreTrailingWhiteSpace: bool | str | None = None, nullValue: str | None = None, nanValue: str | None = None, positiveInf: str | None = None, negativeInf: str | None = None, dateFormat: str | None = None, timestampFormat: str | None = None, maxColumns: int | str | None = None, maxCharsPerColumn: int | str | None = None, maxMalformedLogPerPartition: int | str | None = None, mode: str | None = None, columnNameOfCorruptRecord: str | None = None, multiLine: bool | str | None = None, charToEscapeQuoteEscaping: str | None = None, samplingRatio: float | str | None = None, enforceSchema: bool | str | None = None, emptyValue: str | None = None, locale: str | None = None, lineSep: str | None = None, pathGlobFilter: bool | str | None = None, recursiveFileLookup: bool | str | None = None, modifiedBefore: bool | str | None = None, modifiedAfter: bool | str | None = None, unescapedQuoteHandling: str | None = None)'
+arguments:
+  charToEscapeQuoteEscaping: str | None
+  columnNameOfCorruptRecord: str | None
+  comment: str | None
+  dateFormat: str | None
+  emptyValue: str | None
+  encoding: str | None
+  enforceSchema: bool | str | None
+  escape: str | None
+  header: bool | str | None
+  ignoreLeadingWhiteSpace: bool | str | None
+  ignoreTrailingWhiteSpace: bool | str | None
+  inferSchema: bool | str | None
+  lineSep: str | None
+  locale: str | None
+  maxCharsPerColumn: int | str | None
+  maxColumns: int | str | None
+  maxMalformedLogPerPartition: int | str | None
+  mode: str | None
+  modifiedAfter: bool | str | None
+  modifiedBefore: bool | str | None
+  multiLine: bool | str | None
+  nanValue: str | None
+  negativeInf: str | None
+  nullValue: str | None
+  path: str | list[str]
+  pathGlobFilter: bool | str | None
+  positiveInf: str | None
+  quote: str | None
+  recursiveFileLookup: bool | str | None
+  samplingRatio: float | str | None
+  schema: StructType | str | None
+  sep: str | None
+  timestampFormat: str | None
+  unescapedQuoteHandling: str | None
+return_type: '''DataFrame'''
+---
+kind: function
+name: parquet
+exported: true
+signature: parquet(self, *paths, **options)
+return_type: '''DataFrame'''
+---
+kind: function
+name: json
+exported: true
+signature: 'json(self, path: str | list[str], schema: StructType | str | None = None, primitivesAsString: bool | str | None = None, prefersDecimal: bool | str | None = None, allowComments: bool | str | None = None, allowUnquotedFieldNames: bool | str | None = None, allowSingleQuotes: bool | str | None = None, allowNumericLeadingZero: bool | str | None = None, allowBackslashEscapingAnyCharacter: bool | str | None = None, mode: str | None = None, columnNameOfCorruptRecord: str | None = None, dateFormat: str | None = None, timestampFormat: str | None = None, multiLine: bool | str | None = None, allowUnquotedControlChars: bool | str | None = None, lineSep: str | None = None, samplingRatio: float | str | None = None, dropFieldIfAllNull: bool | str | None = None, encoding: str | None = None, locale: str | None = None, pathGlobFilter: bool | str | None = None, recursiveFileLookup: bool | str | None = None, modifiedBefore: bool | str | None = None, modifiedAfter: bool | str | None = None, allowNonNumericNumbers: bool | str | None = None)'
+purpose: Loads JSON files and returns the results as a :class:`DataFrame`.
+arguments:
+  allowBackslashEscapingAnyCharacter: bool | str | None
+  allowComments: bool | str | None
+  allowNonNumericNumbers: bool | str | None
+  allowNumericLeadingZero: bool | str | None
+  allowSingleQuotes: bool | str | None
+  allowUnquotedControlChars: bool | str | None
+  allowUnquotedFieldNames: bool | str | None
+  columnNameOfCorruptRecord: str | None
+  dateFormat: str | None
+  dropFieldIfAllNull: bool | str | None
+  encoding: str | None
+  lineSep: str | None
+  locale: str | None
+  mode: str | None
+  modifiedAfter: bool | str | None
+  modifiedBefore: bool | str | None
+  multiLine: bool | str | None
+  path: str | list[str]
+  pathGlobFilter: bool | str | None
+  prefersDecimal: bool | str | None
+  primitivesAsString: bool | str | None
+  recursiveFileLookup: bool | str | None
+  samplingRatio: float | str | None
+  schema: StructType | str | None
+  timestampFormat: str | None
+return_type: '''DataFrame'''
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, sparkSession: ''SparkSession'')'
+arguments:
+  sparkSession: '''SparkSession'''
+return_type: None
+---
+kind: function
+name: register
+exported: true
+signature: 'register(self, name: str, f: ''Callable[..., Any] | UserDefinedFunctionLike'', returnType: Optional[''DataTypeOrString''] = None)'
+arguments:
+  f: '''Callable[..., Any] | UserDefinedFunctionLike'''
+  name: str
+  returnType: Optional['DataTypeOrString']
+return_type: '''UserDefinedFunctionLike'''
+---
+kind: function
+name: registerJavaFunction
+exported: true
+signature: 'registerJavaFunction(self, name: str, javaClassName: str, returnType: Optional[''DataTypeOrString''] = None)'
+arguments:
+  javaClassName: str
+  name: str
+  returnType: Optional['DataTypeOrString']
+return_type: None
+---
+kind: function
+name: registerJavaUDAF
+exported: true
+signature: 'registerJavaUDAF(self, name: str, javaClassName: str)'
+arguments:
+  javaClassName: str
+  name: str
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, connection: DuckDBPyConnection)'
+arguments:
+  connection: DuckDBPyConnection
+return_type: None
+---
+kind: function
+name: set
+exported: true
+signature: 'set(self, key: str, value: str)'
+arguments:
+  key: str
+  value: str
+return_type: None
+---
+kind: function
+name: isModifiable
+exported: true
+signature: 'isModifiable(self, key: str)'
+arguments:
+  key: str
+return_type: bool
+---
+kind: function
+name: unset
+exported: true
+signature: 'unset(self, key: str)'
+arguments:
+  key: str
+return_type: None
+---
+kind: function
+name: get
+exported: true
+signature: 'get(self, key: str, default: str | None | _NoValueType = _NoValue)'
+arguments:
+  default: str | None | _NoValueType
+  key: str
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, relation: duckdb.DuckDBPyRelation, session: ''SparkSession'')'
+arguments:
+  relation: duckdb.DuckDBPyRelation
+  session: '''SparkSession'''
+return_type: None
+---
+kind: function
+name: show
+exported: true
+signature: show(self, **kwargs)
+return_type: None
+---
+kind: function
+name: toPandas
+exported: true
+signature: toPandas(self)
+return_type: '''PandasDataFrame'''
+---
+kind: function
+name: toArrow
+exported: true
+signature: toArrow(self)
+purpose: Returns the contents of this :class:`DataFrame` as PyArrow ``pyarrow.Table``.
+return_type: '''pa.Table'''
+---
+kind: function
+name: createOrReplaceTempView
+exported: true
+signature: 'createOrReplaceTempView(self, name: str)'
+purpose: Creates or replaces a local temporary view with this :class:`DataFrame`.
+arguments:
+  name: str
+return_type: None
+---
+kind: function
+name: createGlobalTempView
+exported: true
+signature: 'createGlobalTempView(self, name: str)'
+arguments:
+  name: str
+return_type: None
+---
+kind: function
+name: withColumnRenamed
+exported: true
+signature: 'withColumnRenamed(self, columnName: str, newName: str)'
+arguments:
+  columnName: str
+  newName: str
+return_type: '''DataFrame'''
+---
+kind: function
+name: withColumn
+exported: true
+signature: 'withColumn(self, columnName: str, col: Column)'
+arguments:
+  col: Column
+  columnName: str
+return_type: '''DataFrame'''
+---
+kind: function
+name: withColumns
+exported: true
+signature: withColumns(self, *colsMap)
+purpose: Returns a new :class:`DataFrame` by adding multiple columns or replacing the
+return_type: '''DataFrame'''
+---
+kind: function
+name: withColumnsRenamed
+exported: true
+signature: 'withColumnsRenamed(self, colsMap: dict[str, str])'
+purpose: Returns a new :class:`DataFrame` by renaming multiple columns.
+arguments:
+  colsMap: dict[str, str]
+return_type: '''DataFrame'''
+---
+kind: function
+name: transform
+exported: true
+signature: 'transform(self, func: Callable[..., ''DataFrame''], *args, **kwargs)'
+purpose: Returns a new :class:`DataFrame`. Concise syntax for chaining custom transformations.
+arguments:
+  func: Callable[..., 'DataFrame']
+return_type: '''DataFrame'''
+---
+kind: function
+name: sort
+exported: true
+signature: sort(self, *cols, **kwargs)
+purpose: Returns a new :class:`DataFrame` sorted by the specified column(s).
+return_type: '''DataFrame'''
+---
+kind: function
+name: head
+exported: true
+signature: 'head(self, n: int | None = None)'
+arguments:
+  n: int | None
+return_type: Row | None | list[Row]
+---
+kind: function
+name: take
+exported: true
+signature: 'take(self, num: int)'
+arguments:
+  num: int
+return_type: list[Row]
+---
+kind: function
+name: filter
+exported: true
+signature: 'filter(self, condition: ''ColumnOrName'')'
+purpose: Filters rows using the given condition.
+arguments:
+  condition: '''ColumnOrName'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: select
+exported: true
+signature: select(self, *cols)
+return_type: '''DataFrame'''
+---
+kind: function
+name: columns
+exported: true
+signature: columns(self)
+purpose: Returns all column names as a list.
+return_type: list[str]
+---
+kind: function
+name: dtypes
+exported: true
+signature: dtypes(self)
+purpose: Returns all column names and their data types as a list of tuples.
+return_type: list[tuple[str, str]]
+---
+kind: function
+name: join
+exported: true
+signature: 'join(self, other: ''DataFrame'', on: str | list[str] | Column | list[Column] | None = None, how: str | None = None)'
+purpose: Joins with another :class:`DataFrame`, using the given join expression.
+arguments:
+  how: str | None
+  on: str | list[str] | Column | list[Column] | None
+  other: '''DataFrame'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: crossJoin
+exported: true
+signature: 'crossJoin(self, other: ''DataFrame'')'
+purpose: Returns the cartesian product with another :class:`DataFrame`.
+arguments:
+  other: '''DataFrame'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: alias
+exported: true
+signature: 'alias(self, alias: str)'
+purpose: Returns a new :class:`DataFrame` with an alias set.
+arguments:
+  alias: str
+return_type: '''DataFrame'''
+---
+kind: function
+name: drop
+exported: true
+signature: drop(self, *cols)
+return_type: '''DataFrame'''
+---
+kind: function
+name: limit
+exported: true
+signature: 'limit(self, num: int)'
+purpose: Limits the result count to the number specified.
+arguments:
+  num: int
+return_type: '''DataFrame'''
+---
+kind: function
+name: schema
+exported: true
+signature: schema(self)
+purpose: Returns the schema of this :class:`DataFrame` as a :class:`duckdb.experimental.spark.sql.types.StructType`.
+return_type: StructType
+---
+kind: function
+name: groupBy
+exported: true
+signature: groupBy(self, *cols)
+return_type: '''GroupedData'''
+---
+kind: function
+name: groupBy
+exported: true
+signature: 'groupBy(self, __cols: list[Column] | list[str])'
+arguments:
+  __cols: list[Column] | list[str]
+return_type: '''GroupedData'''
+---
+kind: function
+name: groupBy
+exported: true
+signature: groupBy(self, *cols)
+purpose: Groups the :class:`DataFrame` using the specified columns,
+return_type: '''GroupedData'''
+---
+kind: function
+name: write
+exported: true
+signature: write(self)
+return_type: DataFrameWriter
+---
+kind: function
+name: printSchema
+exported: true
+signature: 'printSchema(self, level: int | None = None)'
+purpose: Prints out the schema in the tree format.
+arguments:
+  level: int | None
+return_type: None
+---
+kind: function
+name: union
+exported: true
+signature: 'union(self, other: ''DataFrame'')'
+purpose: Return a new :class:`DataFrame` containing union of rows in this and another
+arguments:
+  other: '''DataFrame'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: unionByName
+exported: true
+signature: 'unionByName(self, other: ''DataFrame'', allowMissingColumns: bool = False)'
+purpose: Returns a new :class:`DataFrame` containing union of rows in this and another :class:`DataFrame`.
+arguments:
+  allowMissingColumns: bool
+  other: '''DataFrame'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: intersect
+exported: true
+signature: 'intersect(self, other: ''DataFrame'')'
+purpose: Return a new :class:`DataFrame` containing rows only in
+arguments:
+  other: '''DataFrame'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: intersectAll
+exported: true
+signature: 'intersectAll(self, other: ''DataFrame'')'
+purpose: Return a new :class:`DataFrame` containing rows in both this :class:`DataFrame`
+arguments:
+  other: '''DataFrame'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: exceptAll
+exported: true
+signature: 'exceptAll(self, other: ''DataFrame'')'
+purpose: Return a new :class:`DataFrame` containing rows in this :class:`DataFrame` but
+arguments:
+  other: '''DataFrame'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: dropDuplicates
+exported: true
+signature: 'dropDuplicates(self, subset: list[str] | None = None)'
+purpose: Return a new :class:`DataFrame` with duplicate rows removed,
+arguments:
+  subset: list[str] | None
+return_type: '''DataFrame'''
+---
+kind: function
+name: distinct
+exported: true
+signature: distinct(self)
+purpose: Returns a new :class:`DataFrame` containing the distinct rows in this :class:`DataFrame`.
+return_type: '''DataFrame'''
+---
+kind: function
+name: count
+exported: true
+signature: count(self)
+purpose: Returns the number of rows in this :class:`DataFrame`.
+return_type: int
+---
+kind: function
+name: toDF
+exported: true
+signature: toDF(self, *cols)
+return_type: '''DataFrame'''
+---
+kind: function
+name: collect
+exported: true
+signature: collect(self)
+return_type: list[Row]
+---
+kind: function
+name: cache
+exported: true
+signature: cache(self)
+purpose: Persists the :class:`DataFrame` with the default storage level (`MEMORY_AND_DISK_DESER`).
+return_type: '''DataFrame'''
+---
+kind: function
+name: construct_row
+exported: true
+signature: 'construct_row(values: list, names: list[str])'
+arguments:
+  names: list[str]
+  values: list
+return_type: Row
+---
+kind: function
+name: map_to_recognized_jointype
+exported: true
+signature: 'map_to_recognized_jointype(how: str)'
+arguments:
+  how: str
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, dataframe: ''DataFrame'')'
+arguments:
+  dataframe: '''DataFrame'''
+return_type: None
+---
+kind: function
+name: toTable
+exported: true
+signature: 'toTable(self, table_name: str)'
+arguments:
+  table_name: str
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, session: ''SparkSession'')'
+arguments:
+  session: '''SparkSession'''
+return_type: None
+---
+kind: function
+name: load
+exported: true
+signature: 'load(self, path: str | None = None, format: str | None = None, schema: StructType | str | None = None, **options)'
+arguments:
+  format: str | None
+  path: str | None
+  schema: StructType | str | None
+return_type: '''DataFrame'''
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, expr: Expression)'
+arguments:
+  expr: Expression
+return_type: None
+---
+kind: function
+name: alias
+exported: true
+signature: 'alias(self, alias: str)'
+arguments:
+  alias: str
+return_type: '''Column'''
+---
+kind: function
+name: when
+exported: true
+signature: 'when(self, condition: ''Column'', value: Union[''Column'', str])'
+arguments:
+  condition: '''Column'''
+  value: Union['Column', str]
+return_type: '''Column'''
+---
+kind: function
+name: otherwise
+exported: true
+signature: 'otherwise(self, value: Union[''Column'', str])'
+arguments:
+  value: Union['Column', str]
+return_type: '''Column'''
+---
+kind: function
+name: cast
+exported: true
+signature: 'cast(self, dataType: DataType | str)'
+arguments:
+  dataType: DataType | str
+return_type: '''Column'''
+---
+kind: function
+name: isin
+exported: true
+signature: isin(self, *cols)
+return_type: '''Column'''
+---
+kind: function
+name: asc_nulls_first
+exported: true
+signature: asc_nulls_first(self)
+return_type: '''Column'''
+---
+kind: function
+name: asc_nulls_last
+exported: true
+signature: asc_nulls_last(self)
+return_type: '''Column'''
+---
+kind: function
+name: desc_nulls_first
+exported: true
+signature: desc_nulls_first(self)
+return_type: '''Column'''
+---
+kind: function
+name: desc_nulls_last
+exported: true
+signature: desc_nulls_last(self)
+return_type: '''Column'''
+---
+kind: function
+name: isNull
+exported: true
+signature: isNull(self)
+return_type: '''Column'''
+---
+kind: function
+name: isNotNull
+exported: true
+signature: isNotNull(self)
+return_type: '''Column'''
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, duckdb_type: DuckDBPyType)'
+arguments:
+  duckdb_type: DuckDBPyType
+return_type: None
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(cls)
+return_type: str
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: jsonValue
+exported: true
+signature: jsonValue(self)
+return_type: str | dict[str, Any]
+---
+kind: function
+name: json
+exported: true
+signature: json(self)
+return_type: str
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+purpose: Does this type needs conversion between Python object and internal SQL object.
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, obj: Any)'
+purpose: Converts a Python object into an internal SQL object.
+arguments:
+  obj: Any
+return_type: Any
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, obj: Any)'
+purpose: Converts an internal SQL object into a native Python object.
+arguments:
+  obj: Any
+return_type: Any
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(cls)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, d: datetime.date)'
+arguments:
+  d: datetime.date
+return_type: int
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, v: int)'
+arguments:
+  v: int
+return_type: datetime.date
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(cls)
+return_type: str
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, dt: datetime.datetime)'
+arguments:
+  dt: datetime.datetime
+return_type: int
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, ts: int)'
+arguments:
+  ts: int
+return_type: datetime.datetime
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(cls)
+return_type: str
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, dt: datetime.datetime)'
+arguments:
+  dt: datetime.datetime
+return_type: int
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, ts: int)'
+arguments:
+  ts: int
+return_type: datetime.datetime
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(cls)
+return_type: str
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, dt: datetime.datetime)'
+arguments:
+  dt: datetime.datetime
+return_type: int
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, ts: int)'
+arguments:
+  ts: int
+return_type: datetime.datetime
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(cls)
+return_type: str
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, dt: datetime.datetime)'
+arguments:
+  dt: datetime.datetime
+return_type: int
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, ts: int)'
+arguments:
+  ts: int
+return_type: datetime.datetime
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(cls)
+return_type: str
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, dt: datetime.datetime)'
+arguments:
+  dt: datetime.datetime
+return_type: int
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, ts: int)'
+arguments:
+  ts: int
+return_type: datetime.datetime
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, precision: int = 10, scale: int = 0)'
+arguments:
+  precision: int
+  scale: int
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, startField: int | None = None, endField: int | None = None)'
+arguments:
+  endField: int | None
+  startField: int | None
+return_type: None
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, dt: datetime.timedelta)'
+arguments:
+  dt: datetime.timedelta
+return_type: int | None
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, micros: int)'
+arguments:
+  micros: int
+return_type: datetime.timedelta | None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, elementType: DataType, containsNull: bool = True)'
+arguments:
+  containsNull: bool
+  elementType: DataType
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, obj: list[T | None])'
+arguments:
+  obj: list[T | None]
+return_type: list[T | None]
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, obj: list[T | None])'
+arguments:
+  obj: list[T | None]
+return_type: list[T | None]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, keyType: DataType, valueType: DataType, valueContainsNull: bool = True)'
+arguments:
+  keyType: DataType
+  valueContainsNull: bool
+  valueType: DataType
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, obj: dict[T, U | None])'
+arguments:
+  obj: dict[T, U | None]
+return_type: dict[T, U | None]
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, obj: dict[T, U | None])'
+arguments:
+  obj: dict[T, U | None]
+return_type: dict[T, U | None]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, name: str, dataType: DataType, nullable: bool = True, metadata: dict[str, Any] | None = None)'
+arguments:
+  dataType: DataType
+  metadata: dict[str, Any] | None
+  name: str
+  nullable: bool
+return_type: None
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, obj: T)'
+arguments:
+  obj: T
+return_type: T
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, obj: T)'
+arguments:
+  obj: T
+return_type: T
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, fields: list[StructField] | None = None)'
+arguments:
+  fields: list[StructField] | None
+return_type: None
+---
+kind: function
+name: add
+exported: true
+signature: 'add(self, field: str, data_type: str | DataType, nullable: bool = True, metadata: dict[str, Any] | None = None)'
+arguments:
+  data_type: str | DataType
+  field: str
+  metadata: dict[str, Any] | None
+  nullable: bool
+return_type: '''StructType'''
+---
+kind: function
+name: add
+exported: true
+signature: 'add(self, field: StructField)'
+arguments:
+  field: StructField
+return_type: '''StructType'''
+---
+kind: function
+name: add
+exported: true
+signature: 'add(self, field: str | StructField, data_type: str | DataType | None = None, nullable: bool = True, metadata: dict[str, Any] | None = None)'
+purpose: Construct a :class:`StructType` by adding new elements to it, to define the schema.
+arguments:
+  data_type: str | DataType | None
+  field: str | StructField
+  metadata: dict[str, Any] | None
+  nullable: bool
+return_type: '''StructType'''
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: extract_types_and_names
+exported: true
+signature: extract_types_and_names(self)
+return_type: tuple[list[str], list[str]]
+---
+kind: function
+name: fieldNames
+exported: true
+signature: fieldNames(self)
+purpose: Returns all field names in a list.
+return_type: list[str]
+---
+kind: function
+name: treeString
+exported: true
+signature: 'treeString(self, level: int | None = None)'
+purpose: Returns a string representation of the schema in tree format.
+arguments:
+  level: int | None
+return_type: str
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, obj: tuple)'
+arguments:
+  obj: tuple
+return_type: tuple
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, obj: tuple)'
+arguments:
+  obj: tuple
+return_type: '''Row'''
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: typeName
+exported: true
+signature: typeName(cls)
+return_type: str
+---
+kind: function
+name: sqlType
+exported: true
+signature: sqlType(cls)
+purpose: Underlying SQL storage type for this UDT.
+return_type: DataType
+---
+kind: function
+name: module
+exported: true
+signature: module(cls)
+purpose: The Python module of the UDT.
+return_type: str
+---
+kind: function
+name: scalaUDT
+exported: true
+signature: scalaUDT(cls)
+purpose: The class name of the paired Scala UDT (could be '', if there
+return_type: str
+---
+kind: function
+name: needConversion
+exported: true
+signature: needConversion(self)
+return_type: bool
+---
+kind: function
+name: toInternal
+exported: true
+signature: 'toInternal(self, obj: Any)'
+arguments:
+  obj: Any
+return_type: Any
+---
+kind: function
+name: fromInternal
+exported: true
+signature: 'fromInternal(self, obj: Any)'
+arguments:
+  obj: Any
+return_type: Any
+---
+kind: function
+name: serialize
+exported: true
+signature: 'serialize(self, obj: Any)'
+purpose: Converts a user-type object into a SQL datum.
+arguments:
+  obj: Any
+return_type: NoReturn
+---
+kind: function
+name: deserialize
+exported: true
+signature: 'deserialize(self, datum: Any)'
+purpose: Converts a SQL datum into a user-type object.
+arguments:
+  datum: Any
+return_type: NoReturn
+---
+kind: function
+name: simpleString
+exported: true
+signature: simpleString(self)
+return_type: str
+---
+kind: function
+name: asDict
+exported: true
+signature: 'asDict(self, recursive: bool = False)'
+purpose: Return as a dict.
+arguments:
+  recursive: bool
+return_type: dict[str, Any]
+---
+kind: function
+name: conv
+exported: true
+signature: 'conv(obj: Row | list | dict | object)'
+arguments:
+  obj: Row | list | dict | object
+return_type: list | dict | object
+---
+kind: function
+name: open
+exported: true
+signature: 'open(self, partition_id: int, epoch_id: int)'
+arguments:
+  epoch_id: int
+  partition_id: int
+return_type: bool
+---
+kind: function
+name: process
+exported: true
+signature: 'process(self, row: types.Row)'
+arguments:
+  row: types.Row
+return_type: None
+---
+kind: function
+name: close
+exported: true
+signature: 'close(self, error: Exception)'
+arguments:
+  error: Exception
+return_type: None
+---
+kind: function
+name: returnType
+exported: true
+signature: returnType(self)
+return_type: types.DataType
+---
+kind: function
+name: asNondeterministic
+exported: true
+signature: asNondeterministic(self)
+return_type: '''UserDefinedFunctionLike'''
+---
+kind: function
+name: df_varargs_api
+exported: true
+signature: 'df_varargs_api(f: Callable[..., DataFrame])'
+arguments:
+  f: Callable[..., DataFrame]
+return_type: Callable[..., DataFrame]
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self, *cols, **kwargs)
+return_type: None
+---
+kind: function
+name: get_columns
+exported: true
+signature: get_columns(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, grouping: Grouping, df: DataFrame)'
+arguments:
+  df: DataFrame
+  grouping: Grouping
+return_type: None
+---
+kind: function
+name: count
+exported: true
+signature: count(self)
+purpose: Counts the number of records for each group.
+return_type: DataFrame
+---
+kind: function
+name: mean
+exported: true
+signature: mean(self, *cols)
+purpose: Computes average values for each numeric columns for each group.
+return_type: DataFrame
+---
+kind: function
+name: avg
+exported: true
+signature: avg(self, *cols)
+purpose: Computes average values for each numeric columns for each group.
+return_type: DataFrame
+---
+kind: function
+name: max
+exported: true
+signature: max(self, *cols)
+purpose: Computes the max value for each numeric columns for each group.
+return_type: DataFrame
+---
+kind: function
+name: min
+exported: true
+signature: min(self, *cols)
+purpose: Computes the min value for each numeric column for each group.
+return_type: DataFrame
+---
+kind: function
+name: sum
+exported: true
+signature: sum(self, *cols)
+purpose: Computes the sum for each numeric columns for each group.
+return_type: DataFrame
+---
+kind: function
+name: agg
+exported: true
+signature: agg(self, *exprs)
+return_type: DataFrame
+---
+kind: function
+name: agg
+exported: true
+signature: 'agg(self, __exprs: dict[str, str])'
+arguments:
+  __exprs: dict[str, str]
+return_type: DataFrame
+---
+kind: function
+name: agg
+exported: true
+signature: agg(self, *exprs)
+purpose: Compute aggregates and returns the result as a :class:`DataFrame`.
+return_type: DataFrame
+---
+kind: function
+name: convert_nested_type
+exported: true
+signature: 'convert_nested_type(dtype: DuckDBPyType)'
+arguments:
+  dtype: DuckDBPyType
+return_type: DataType
+---
+kind: function
+name: convert_type
+exported: true
+signature: 'convert_type(dtype: DuckDBPyType)'
+arguments:
+  dtype: DuckDBPyType
+return_type: DataType
+---
+kind: function
+name: duckdb_to_spark_schema
+exported: true
+signature: 'duckdb_to_spark_schema(names: list[str], types: list[DuckDBPyType])'
+arguments:
+  names: list[str]
+  types: list[DuckDBPyType]
+return_type: StructType
+---
+kind: function
+name: col
+exported: true
+signature: 'col(column: str)'
+arguments:
+  column: str
+return_type: Column
+---
+kind: function
+name: upper
+exported: true
+signature: 'upper(col: ''ColumnOrName'')'
+purpose: Converts a string expression to upper case.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: ucase
+exported: true
+signature: 'ucase(str: ''ColumnOrName'')'
+purpose: Returns `str` with all characters changed to uppercase.
+arguments:
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: when
+exported: true
+signature: 'when(condition: ''Column'', value: Column | str)'
+arguments:
+  condition: '''Column'''
+  value: Column | str
+return_type: Column
+---
+kind: function
+name: struct
+exported: true
+signature: struct(*cols)
+return_type: Column
+---
+kind: function
+name: array
+exported: true
+signature: array(*cols)
+purpose: Creates a new array column.
+return_type: Column
+---
+kind: function
+name: lit
+exported: true
+signature: 'lit(col: Any)'
+arguments:
+  col: Any
+return_type: Column
+---
+kind: function
+name: regexp_replace
+exported: true
+signature: 'regexp_replace(str: ''ColumnOrName'', pattern: str, replacement: str)'
+purpose: Replace all substrings of the specified string value that match regexp with rep.
+arguments:
+  pattern: str
+  replacement: str
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: slice
+exported: true
+signature: 'slice(x: ''ColumnOrName'', start: Union[''ColumnOrName'', int], length: Union[''ColumnOrName'', int])'
+purpose: 'Collection function: returns an array containing all the elements in `x` from index `start`'
+arguments:
+  length: Union['ColumnOrName', int]
+  start: Union['ColumnOrName', int]
+  x: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: asc_nulls_first
+exported: true
+signature: 'asc_nulls_first(col: ''ColumnOrName'')'
+purpose: Returns a sort expression based on the ascending order of the given
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: asc_nulls_last
+exported: true
+signature: 'asc_nulls_last(col: ''ColumnOrName'')'
+purpose: Returns a sort expression based on the ascending order of the given
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: desc_nulls_first
+exported: true
+signature: 'desc_nulls_first(col: ''ColumnOrName'')'
+purpose: Returns a sort expression based on the descending order of the given
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: desc_nulls_last
+exported: true
+signature: 'desc_nulls_last(col: ''ColumnOrName'')'
+purpose: Returns a sort expression based on the descending order of the given
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: left
+exported: true
+signature: 'left(str: ''ColumnOrName'', len: ''ColumnOrName'')'
+purpose: Returns the leftmost `len`(`len` can be string type) characters from the string `str`,
+arguments:
+  len: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: right
+exported: true
+signature: 'right(str: ''ColumnOrName'', len: ''ColumnOrName'')'
+purpose: Returns the rightmost `len`(`len` can be string type) characters from the string `str`,
+arguments:
+  len: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: levenshtein
+exported: true
+signature: 'levenshtein(left: ''ColumnOrName'', right: ''ColumnOrName'', threshold: int | None = None)'
+purpose: Computes the Levenshtein distance of the two given strings.
+arguments:
+  left: '''ColumnOrName'''
+  right: '''ColumnOrName'''
+  threshold: int | None
+return_type: Column
+---
+kind: function
+name: lpad
+exported: true
+signature: 'lpad(col: ''ColumnOrName'', len: int, pad: str)'
+purpose: Left-pad the string column to width `len` with `pad`.
+arguments:
+  col: '''ColumnOrName'''
+  len: int
+  pad: str
+return_type: Column
+---
+kind: function
+name: rpad
+exported: true
+signature: 'rpad(col: ''ColumnOrName'', len: int, pad: str)'
+purpose: Right-pad the string column to width `len` with `pad`.
+arguments:
+  col: '''ColumnOrName'''
+  len: int
+  pad: str
+return_type: Column
+---
+kind: function
+name: ascii
+exported: true
+signature: 'ascii(col: ''ColumnOrName'')'
+purpose: Computes the numeric value of the first character of the string column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: asin
+exported: true
+signature: 'asin(col: ''ColumnOrName'')'
+purpose: Computes inverse sine of the input column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: like
+exported: true
+signature: 'like(str: ''ColumnOrName'', pattern: ''ColumnOrName'', escapeChar: Optional[''Column''] = None)'
+purpose: Returns true if str matches `pattern` with `escape`,
+arguments:
+  escapeChar: Optional['Column']
+  pattern: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: ilike
+exported: true
+signature: 'ilike(str: ''ColumnOrName'', pattern: ''ColumnOrName'', escapeChar: Optional[''Column''] = None)'
+purpose: Returns true if str matches `pattern` with `escape` case-insensitively,
+arguments:
+  escapeChar: Optional['Column']
+  pattern: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_agg
+exported: true
+signature: 'array_agg(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns a list of objects with duplicates.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: collect_list
+exported: true
+signature: 'collect_list(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns a list of objects with duplicates.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_append
+exported: true
+signature: 'array_append(col: ''ColumnOrName'', value: Column | str)'
+purpose: 'Collection function: returns an array of the elements in col1 along'
+arguments:
+  col: '''ColumnOrName'''
+  value: Column | str
+return_type: Column
+---
+kind: function
+name: array_insert
+exported: true
+signature: 'array_insert(arr: ''ColumnOrName'', pos: Union[''ColumnOrName'', int], value: Column | str)'
+purpose: 'Collection function: adds an item into a given array at a specified array index.'
+arguments:
+  arr: '''ColumnOrName'''
+  pos: Union['ColumnOrName', int]
+  value: Column | str
+return_type: Column
+---
+kind: function
+name: array_contains
+exported: true
+signature: 'array_contains(col: ''ColumnOrName'', value: Column | str)'
+purpose: 'Collection function: returns null if the array is null, true if the array contains the'
+arguments:
+  col: '''ColumnOrName'''
+  value: Column | str
+return_type: Column
+---
+kind: function
+name: array_distinct
+exported: true
+signature: 'array_distinct(col: ''ColumnOrName'')'
+purpose: 'Collection function: removes duplicate values from the array.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_intersect
+exported: true
+signature: 'array_intersect(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: 'Collection function: returns an array of the elements in the intersection of col1 and col2,'
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_union
+exported: true
+signature: 'array_union(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: 'Collection function: returns an array of the elements in the union of col1 and col2,'
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_max
+exported: true
+signature: 'array_max(col: ''ColumnOrName'')'
+purpose: 'Collection function: returns the maximum value of the array.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_min
+exported: true
+signature: 'array_min(col: ''ColumnOrName'')'
+purpose: 'Collection function: returns the minimum value of the array.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: avg
+exported: true
+signature: 'avg(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the average of the values in a group.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: sum
+exported: true
+signature: 'sum(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the sum of all values in the expression.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: max
+exported: true
+signature: 'max(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the maximum value of the expression in a group.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: mean
+exported: true
+signature: 'mean(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the average of the values in a group.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: median
+exported: true
+signature: 'median(col: ''ColumnOrName'')'
+purpose: Returns the median of the values in a group.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: mode
+exported: true
+signature: 'mode(col: ''ColumnOrName'')'
+purpose: Returns the most frequent value in a group.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: min
+exported: true
+signature: 'min(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the minimum value of the expression in a group.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: any_value
+exported: true
+signature: 'any_value(col: ''ColumnOrName'')'
+purpose: Returns some value of `col` for a group of rows.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: count
+exported: true
+signature: 'count(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the number of items in a group.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: approx_count_distinct
+exported: true
+signature: 'approx_count_distinct(col: ''ColumnOrName'', rsd: float | None = None)'
+purpose: 'Aggregate function: returns a new :class:`~pyspark.sql.Column` for approximate distinct count'
+arguments:
+  col: '''ColumnOrName'''
+  rsd: float | None
+return_type: Column
+---
+kind: function
+name: approxCountDistinct
+exported: true
+signature: 'approxCountDistinct(col: ''ColumnOrName'', rsd: float | None = None)'
+purpose: '.. versionadded:: 1.3.0.'
+arguments:
+  col: '''ColumnOrName'''
+  rsd: float | None
+return_type: Column
+---
+kind: function
+name: transform
+exported: true
+signature: 'transform(col: ''ColumnOrName'', f: Callable[[Column], Column])'
+arguments:
+  col: '''ColumnOrName'''
+  f: Callable[[Column], Column]
+return_type: Column
+---
+kind: function
+name: transform
+exported: true
+signature: 'transform(col: ''ColumnOrName'', f: Callable[[Column, Column], Column])'
+arguments:
+  col: '''ColumnOrName'''
+  f: Callable[[Column, Column], Column]
+return_type: Column
+---
+kind: function
+name: transform
+exported: true
+signature: 'transform(col: ''ColumnOrName'', f: Callable[[Column], Column] | Callable[[Column, Column], Column])'
+purpose: Returns an array of elements after applying a transformation to each element in the input array.
+arguments:
+  col: '''ColumnOrName'''
+  f: Callable[[Column], Column] | Callable[[Column, Column], Column]
+return_type: Column
+---
+kind: function
+name: concat_ws
+exported: true
+signature: 'concat_ws(sep: str, *cols)'
+purpose: Concatenates multiple input string columns together into a single string column,
+arguments:
+  sep: str
+return_type: '''Column'''
+---
+kind: function
+name: lower
+exported: true
+signature: 'lower(col: ''ColumnOrName'')'
+purpose: Converts a string expression to lower case.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: lcase
+exported: true
+signature: 'lcase(str: ''ColumnOrName'')'
+purpose: Returns `str` with all characters changed to lowercase.
+arguments:
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: ceil
+exported: true
+signature: 'ceil(col: ''ColumnOrName'')'
+purpose: Computes the ceiling of the given value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: ceiling
+exported: true
+signature: 'ceiling(col: ''ColumnOrName'')'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: floor
+exported: true
+signature: 'floor(col: ''ColumnOrName'')'
+purpose: Computes the floor of the given value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: abs
+exported: true
+signature: 'abs(col: ''ColumnOrName'')'
+purpose: Computes the absolute value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: isnan
+exported: true
+signature: 'isnan(col: ''ColumnOrName'')'
+purpose: An expression that returns true if the column is NaN.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: isnull
+exported: true
+signature: 'isnull(col: ''ColumnOrName'')'
+purpose: An expression that returns true if the column is null.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: isnotnull
+exported: true
+signature: 'isnotnull(col: ''ColumnOrName'')'
+purpose: Returns true if `col` is not null, or false otherwise.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: equal_null
+exported: true
+signature: 'equal_null(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: Returns same result as the EQUAL(=) operator for non-null operands,
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: flatten
+exported: true
+signature: 'flatten(col: ''ColumnOrName'')'
+purpose: 'Collection function: creates a single array from an array of arrays.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_compact
+exported: true
+signature: 'array_compact(col: ''ColumnOrName'')'
+purpose: 'Collection function: removes null values from the array.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_remove
+exported: true
+signature: 'array_remove(col: ''ColumnOrName'', element: Any)'
+purpose: 'Collection function: Remove all elements that equal to element from the given array.'
+arguments:
+  col: '''ColumnOrName'''
+  element: Any
+return_type: Column
+---
+kind: function
+name: last_day
+exported: true
+signature: 'last_day(date: ''ColumnOrName'')'
+purpose: Returns the last day of the month which the given date belongs to.
+arguments:
+  date: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: sqrt
+exported: true
+signature: 'sqrt(col: ''ColumnOrName'')'
+purpose: Computes the square root of the specified float value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: cbrt
+exported: true
+signature: 'cbrt(col: ''ColumnOrName'')'
+purpose: Computes the cube-root of the given value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: char
+exported: true
+signature: 'char(col: ''ColumnOrName'')'
+purpose: Returns the ASCII character having the binary equivalent to `col`. If col is larger than 256 the
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: corr
+exported: true
+signature: 'corr(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: Returns a new :class:`~pyspark.sql.Column` for the Pearson Correlation Coefficient for
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: cot
+exported: true
+signature: 'cot(col: ''ColumnOrName'')'
+purpose: Computes cotangent of the input column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: e
+exported: true
+signature: e()
+purpose: Returns Euler's number.
+return_type: Column
+---
+kind: function
+name: negative
+exported: true
+signature: 'negative(col: ''ColumnOrName'')'
+purpose: Returns the negative value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: pi
+exported: true
+signature: pi()
+purpose: Returns Pi.
+return_type: Column
+---
+kind: function
+name: positive
+exported: true
+signature: 'positive(col: ''ColumnOrName'')'
+purpose: Returns the value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: pow
+exported: true
+signature: 'pow(col1: Union[''ColumnOrName'', float], col2: Union[''ColumnOrName'', float])'
+purpose: Returns the value of the first argument raised to the power of the second argument.
+arguments:
+  col1: Union['ColumnOrName', float]
+  col2: Union['ColumnOrName', float]
+return_type: Column
+---
+kind: function
+name: printf
+exported: true
+signature: 'printf(format: ''ColumnOrName'', *cols)'
+purpose: Formats the arguments in printf-style and returns the result as a string column.
+arguments:
+  format: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: product
+exported: true
+signature: 'product(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the product of the values in a group.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: rand
+exported: true
+signature: 'rand(seed: int | None = None)'
+purpose: Generates a random column with independent and identically distributed (i.i.d.) samples
+arguments:
+  seed: int | None
+return_type: Column
+---
+kind: function
+name: regexp
+exported: true
+signature: 'regexp(str: ''ColumnOrName'', regexp: ''ColumnOrName'')'
+purpose: Returns true if `str` matches the Java regex `regexp`, or false otherwise.
+arguments:
+  regexp: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: regexp_count
+exported: true
+signature: 'regexp_count(str: ''ColumnOrName'', regexp: ''ColumnOrName'')'
+purpose: Returns a count of the number of times that the Java regex pattern `regexp` is matched
+arguments:
+  regexp: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: regexp_extract
+exported: true
+signature: 'regexp_extract(str: ''ColumnOrName'', pattern: str, idx: int)'
+purpose: Extract a specific group matched by the Java regex `regexp`, from the specified string column.
+arguments:
+  idx: int
+  pattern: str
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: regexp_extract_all
+exported: true
+signature: 'regexp_extract_all(str: ''ColumnOrName'', regexp: ''ColumnOrName'', idx: int | Column | None = None)'
+purpose: Extract all strings in the `str` that match the Java regex `regexp`
+arguments:
+  idx: int | Column | None
+  regexp: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: regexp_like
+exported: true
+signature: 'regexp_like(str: ''ColumnOrName'', regexp: ''ColumnOrName'')'
+purpose: Returns true if `str` matches the Java regex `regexp`, or false otherwise.
+arguments:
+  regexp: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: regexp_substr
+exported: true
+signature: 'regexp_substr(str: ''ColumnOrName'', regexp: ''ColumnOrName'')'
+purpose: Returns the substring that matches the Java regex `regexp` within the string `str`.
+arguments:
+  regexp: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: repeat
+exported: true
+signature: 'repeat(col: ''ColumnOrName'', n: int)'
+purpose: Repeats a string column n times, and returns it as a new string column.
+arguments:
+  col: '''ColumnOrName'''
+  n: int
+return_type: Column
+---
+kind: function
+name: sequence
+exported: true
+signature: 'sequence(start: ''ColumnOrName'', stop: ''ColumnOrName'', step: Optional[''ColumnOrName''] = None)'
+purpose: Generate a sequence of integers from `start` to `stop`, incrementing by `step`.
+arguments:
+  start: '''ColumnOrName'''
+  step: Optional['ColumnOrName']
+  stop: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: sign
+exported: true
+signature: 'sign(col: ''ColumnOrName'')'
+purpose: Computes the signum of the given value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: signum
+exported: true
+signature: 'signum(col: ''ColumnOrName'')'
+purpose: Computes the signum of the given value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: sin
+exported: true
+signature: 'sin(col: ''ColumnOrName'')'
+purpose: Computes sine of the input column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: skewness
+exported: true
+signature: 'skewness(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the skewness of the values in a group.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: encode
+exported: true
+signature: 'encode(col: ''ColumnOrName'', charset: str)'
+purpose: Computes the first argument into a binary from a string using the provided character set
+arguments:
+  charset: str
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: find_in_set
+exported: true
+signature: 'find_in_set(str: ''ColumnOrName'', str_array: ''ColumnOrName'')'
+purpose: Returns the index (1-based) of the given string (`str`) in the comma-delimited
+arguments:
+  str: '''ColumnOrName'''
+  str_array: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: first
+exported: true
+signature: 'first(col: ''ColumnOrName'', ignorenulls: bool = False)'
+purpose: 'Aggregate function: returns the first value in a group.'
+arguments:
+  col: '''ColumnOrName'''
+  ignorenulls: bool
+return_type: Column
+---
+kind: function
+name: last
+exported: true
+signature: 'last(col: ''ColumnOrName'', ignorenulls: bool = False)'
+purpose: 'Aggregate function: returns the last value in a group.'
+arguments:
+  col: '''ColumnOrName'''
+  ignorenulls: bool
+return_type: Column
+---
+kind: function
+name: greatest
+exported: true
+signature: greatest(*cols)
+purpose: Returns the greatest value of the list of column names, skipping null values.
+return_type: Column
+---
+kind: function
+name: least
+exported: true
+signature: least(*cols)
+purpose: Returns the least value of the list of column names, skipping null values.
+return_type: Column
+---
+kind: function
+name: trim
+exported: true
+signature: 'trim(col: ''ColumnOrName'')'
+purpose: Trim the spaces from left end for the specified string value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: rtrim
+exported: true
+signature: 'rtrim(col: ''ColumnOrName'')'
+purpose: Trim the spaces from right end for the specified string value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: ltrim
+exported: true
+signature: 'ltrim(col: ''ColumnOrName'')'
+purpose: Trim the spaces from left end for the specified string value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: btrim
+exported: true
+signature: 'btrim(str: ''ColumnOrName'', trim: Optional[''ColumnOrName''] = None)'
+purpose: Remove the leading and trailing `trim` characters from `str`.
+arguments:
+  str: '''ColumnOrName'''
+  trim: Optional['ColumnOrName']
+return_type: Column
+---
+kind: function
+name: endswith
+exported: true
+signature: 'endswith(str: ''ColumnOrName'', suffix: ''ColumnOrName'')'
+purpose: Returns a boolean. The value is True if str ends with suffix.
+arguments:
+  str: '''ColumnOrName'''
+  suffix: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: startswith
+exported: true
+signature: 'startswith(str: ''ColumnOrName'', prefix: ''ColumnOrName'')'
+purpose: Returns a boolean. The value is True if str starts with prefix.
+arguments:
+  prefix: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: length
+exported: true
+signature: 'length(col: ''ColumnOrName'')'
+purpose: Computes the character length of string data or number of bytes of binary data.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: coalesce
+exported: true
+signature: coalesce(*cols)
+purpose: Returns the first column that is not null.
+return_type: Column
+---
+kind: function
+name: nvl
+exported: true
+signature: 'nvl(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: Returns `col2` if `col1` is null, or `col1` otherwise.
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: nvl2
+exported: true
+signature: 'nvl2(col1: ''ColumnOrName'', col2: ''ColumnOrName'', col3: ''ColumnOrName'')'
+purpose: Returns `col2` if `col1` is not null, or `col3` otherwise.
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+  col3: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: ifnull
+exported: true
+signature: 'ifnull(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: Returns `col2` if `col1` is null, or `col1` otherwise.
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: nullif
+exported: true
+signature: 'nullif(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: Returns null if `col1` equals to `col2`, or `col1` otherwise.
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: md5
+exported: true
+signature: 'md5(col: ''ColumnOrName'')'
+purpose: Calculates the MD5 digest and returns the value as a 32 character hex string.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: sha2
+exported: true
+signature: 'sha2(col: ''ColumnOrName'', numBits: int)'
+purpose: Returns the hex string result of SHA-2 family of hash functions (SHA-224, SHA-256, SHA-384,
+arguments:
+  col: '''ColumnOrName'''
+  numBits: int
+return_type: Column
+---
+kind: function
+name: curdate
+exported: true
+signature: curdate()
+purpose: Returns the current date at the start of query evaluation as a :class:`DateType` column.
+return_type: Column
+---
+kind: function
+name: current_date
+exported: true
+signature: current_date()
+purpose: Returns the current date at the start of query evaluation as a :class:`DateType` column.
+return_type: Column
+---
+kind: function
+name: now
+exported: true
+signature: now()
+purpose: Returns the current timestamp at the start of query evaluation.
+return_type: Column
+---
+kind: function
+name: desc
+exported: true
+signature: 'desc(col: ''ColumnOrName'')'
+purpose: Returns a sort expression based on the descending order of the given column name.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: asc
+exported: true
+signature: 'asc(col: ''ColumnOrName'')'
+purpose: Returns a sort expression based on the ascending order of the given column name.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: date_trunc
+exported: true
+signature: 'date_trunc(format: str, timestamp: ''ColumnOrName'')'
+purpose: Returns timestamp truncated to the unit specified by the format.
+arguments:
+  format: str
+  timestamp: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: date_part
+exported: true
+signature: 'date_part(field: ''ColumnOrName'', source: ''ColumnOrName'')'
+purpose: Extracts a part of the date/timestamp or interval source.
+arguments:
+  field: '''ColumnOrName'''
+  source: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: extract
+exported: true
+signature: 'extract(field: ''ColumnOrName'', source: ''ColumnOrName'')'
+purpose: Extracts a part of the date/timestamp or interval source.
+arguments:
+  field: '''ColumnOrName'''
+  source: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: datepart
+exported: true
+signature: 'datepart(field: ''ColumnOrName'', source: ''ColumnOrName'')'
+purpose: Extracts a part of the date/timestamp or interval source.
+arguments:
+  field: '''ColumnOrName'''
+  source: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: date_diff
+exported: true
+signature: 'date_diff(end: ''ColumnOrName'', start: ''ColumnOrName'')'
+purpose: Returns the number of days from `start` to `end`.
+arguments:
+  end: '''ColumnOrName'''
+  start: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: year
+exported: true
+signature: 'year(col: ''ColumnOrName'')'
+purpose: Extract the year of a given date/timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: quarter
+exported: true
+signature: 'quarter(col: ''ColumnOrName'')'
+purpose: Extract the quarter of a given date/timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: month
+exported: true
+signature: 'month(col: ''ColumnOrName'')'
+purpose: Extract the month of a given date/timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: dayofweek
+exported: true
+signature: 'dayofweek(col: ''ColumnOrName'')'
+purpose: Extract the day of the week of a given date/timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: day
+exported: true
+signature: 'day(col: ''ColumnOrName'')'
+purpose: Extract the day of the month of a given date/timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: dayofmonth
+exported: true
+signature: 'dayofmonth(col: ''ColumnOrName'')'
+purpose: Extract the day of the month of a given date/timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: dayofyear
+exported: true
+signature: 'dayofyear(col: ''ColumnOrName'')'
+purpose: Extract the day of the year of a given date/timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: hour
+exported: true
+signature: 'hour(col: ''ColumnOrName'')'
+purpose: Extract the hours of a given timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: minute
+exported: true
+signature: 'minute(col: ''ColumnOrName'')'
+purpose: Extract the minutes of a given timestamp as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: second
+exported: true
+signature: 'second(col: ''ColumnOrName'')'
+purpose: Extract the seconds of a given date as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: weekofyear
+exported: true
+signature: 'weekofyear(col: ''ColumnOrName'')'
+purpose: Extract the week number of a given date as integer.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: cos
+exported: true
+signature: 'cos(col: ''ColumnOrName'')'
+purpose: Computes cosine of the input column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: acos
+exported: true
+signature: 'acos(col: ''ColumnOrName'')'
+purpose: Computes inverse cosine of the input column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: call_function
+exported: true
+signature: 'call_function(funcName: str, *cols)'
+purpose: Call a SQL function.
+arguments:
+  funcName: str
+return_type: Column
+---
+kind: function
+name: covar_pop
+exported: true
+signature: 'covar_pop(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: Returns a new :class:`~pyspark.sql.Column` for the population covariance of ``col1`` and
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: covar_samp
+exported: true
+signature: 'covar_samp(col1: ''ColumnOrName'', col2: ''ColumnOrName'')'
+purpose: Returns a new :class:`~pyspark.sql.Column` for the sample covariance of ``col1`` and
+arguments:
+  col1: '''ColumnOrName'''
+  col2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: exp
+exported: true
+signature: 'exp(col: ''ColumnOrName'')'
+purpose: Computes the exponential of the given value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: factorial
+exported: true
+signature: 'factorial(col: ''ColumnOrName'')'
+purpose: Computes the factorial of the given value.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: log2
+exported: true
+signature: 'log2(col: ''ColumnOrName'')'
+purpose: Returns the base-2 logarithm of the argument.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: ln
+exported: true
+signature: 'ln(col: ''ColumnOrName'')'
+purpose: Returns the natural logarithm of the argument.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: degrees
+exported: true
+signature: 'degrees(col: ''ColumnOrName'')'
+purpose: Converts an angle measured in radians to an approximately equivalent angle
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: radians
+exported: true
+signature: 'radians(col: ''ColumnOrName'')'
+purpose: Converts an angle measured in degrees to an approximately equivalent angle
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: atan
+exported: true
+signature: 'atan(col: ''ColumnOrName'')'
+purpose: Compute inverse tangent of the input column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: atan2
+exported: true
+signature: 'atan2(col1: Union[''ColumnOrName'', float], col2: Union[''ColumnOrName'', float])'
+purpose: '.. versionadded:: 1.4.0.'
+arguments:
+  col1: Union['ColumnOrName', float]
+  col2: Union['ColumnOrName', float]
+return_type: Column
+---
+kind: function
+name: tan
+exported: true
+signature: 'tan(col: ''ColumnOrName'')'
+purpose: Computes tangent of the input column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: round
+exported: true
+signature: 'round(col: ''ColumnOrName'', scale: int = 0)'
+purpose: Round the given value to `scale` decimal places using HALF_UP rounding mode if `scale` >= 0
+arguments:
+  col: '''ColumnOrName'''
+  scale: int
+return_type: Column
+---
+kind: function
+name: bround
+exported: true
+signature: 'bround(col: ''ColumnOrName'', scale: int = 0)'
+purpose: Round the given value to `scale` decimal places using HALF_EVEN rounding mode if `scale` >= 0
+arguments:
+  col: '''ColumnOrName'''
+  scale: int
+return_type: Column
+---
+kind: function
+name: get
+exported: true
+signature: 'get(col: ''ColumnOrName'', index: Union[''ColumnOrName'', int])'
+purpose: 'Collection function: Returns element of array at given (0-based) index.'
+arguments:
+  col: '''ColumnOrName'''
+  index: Union['ColumnOrName', int]
+return_type: Column
+---
+kind: function
+name: initcap
+exported: true
+signature: 'initcap(col: ''ColumnOrName'')'
+purpose: Translate the first letter of each word to upper case in the sentence.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: octet_length
+exported: true
+signature: 'octet_length(col: ''ColumnOrName'')'
+purpose: Calculates the byte length for the specified string column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: hex
+exported: true
+signature: 'hex(col: ''ColumnOrName'')'
+purpose: Computes hex value of the given column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: unhex
+exported: true
+signature: 'unhex(col: ''ColumnOrName'')'
+purpose: Inverse of hex.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: base64
+exported: true
+signature: 'base64(col: ''ColumnOrName'')'
+purpose: Computes the BASE64 encoding of a binary column and returns it as a string column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: unbase64
+exported: true
+signature: 'unbase64(col: ''ColumnOrName'')'
+purpose: Decodes a BASE64 encoded string column and returns it as a binary column.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: add_months
+exported: true
+signature: 'add_months(start: ''ColumnOrName'', months: Union[''ColumnOrName'', int])'
+purpose: Returns the date that is `months` months after `start`. If `months` is a negative value
+arguments:
+  months: Union['ColumnOrName', int]
+  start: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_join
+exported: true
+signature: 'array_join(col: ''ColumnOrName'', delimiter: str, null_replacement: str | None = None)'
+purpose: Concatenates the elements of `column` using the `delimiter`. Null values are replaced with
+arguments:
+  col: '''ColumnOrName'''
+  delimiter: str
+  null_replacement: str | None
+return_type: Column
+---
+kind: function
+name: array_position
+exported: true
+signature: 'array_position(col: ''ColumnOrName'', value: Any)'
+purpose: 'Collection function: Locates the position of the first occurrence of the given value'
+arguments:
+  col: '''ColumnOrName'''
+  value: Any
+return_type: Column
+---
+kind: function
+name: array_prepend
+exported: true
+signature: 'array_prepend(col: ''ColumnOrName'', value: Any)'
+purpose: 'Collection function: Returns an array containing element as'
+arguments:
+  col: '''ColumnOrName'''
+  value: Any
+return_type: Column
+---
+kind: function
+name: array_repeat
+exported: true
+signature: 'array_repeat(col: ''ColumnOrName'', count: Union[''ColumnOrName'', int])'
+purpose: 'Collection function: creates an array containing a column repeated count times.'
+arguments:
+  col: '''ColumnOrName'''
+  count: Union['ColumnOrName', int]
+return_type: Column
+---
+kind: function
+name: array_size
+exported: true
+signature: 'array_size(col: ''ColumnOrName'')'
+purpose: Returns the total number of elements in the array. The function returns null for null input.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: array_sort
+exported: true
+signature: 'array_sort(col: ''ColumnOrName'', comparator: Callable[[Column, Column], Column] | None = None)'
+purpose: 'Collection function: sorts the input array in ascending order. The elements of the input array'
+arguments:
+  col: '''ColumnOrName'''
+  comparator: Callable[[Column, Column], Column] | None
+return_type: Column
+---
+kind: function
+name: sort_array
+exported: true
+signature: 'sort_array(col: ''ColumnOrName'', asc: bool = True)'
+purpose: 'Collection function: sorts the input array in ascending or descending order according'
+arguments:
+  asc: bool
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: split
+exported: true
+signature: 'split(str: ''ColumnOrName'', pattern: str, limit: int = -1)'
+purpose: Splits str around matches of the given pattern.
+arguments:
+  limit: int
+  pattern: str
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: split_part
+exported: true
+signature: 'split_part(src: ''ColumnOrName'', delimiter: ''ColumnOrName'', partNum: ''ColumnOrName'')'
+purpose: Splits `str` by delimiter and return requested part of the split (1-based).
+arguments:
+  delimiter: '''ColumnOrName'''
+  partNum: '''ColumnOrName'''
+  src: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: stddev_samp
+exported: true
+signature: 'stddev_samp(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the unbiased sample standard deviation of'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: stddev
+exported: true
+signature: 'stddev(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: alias for stddev_samp.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: std
+exported: true
+signature: 'std(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: alias for stddev_samp.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: stddev_pop
+exported: true
+signature: 'stddev_pop(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns population standard deviation of'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: var_pop
+exported: true
+signature: 'var_pop(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the population variance of the values in a group.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: var_samp
+exported: true
+signature: 'var_samp(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: returns the unbiased sample variance of'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: variance
+exported: true
+signature: 'variance(col: ''ColumnOrName'')'
+purpose: 'Aggregate function: alias for var_samp.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: weekday
+exported: true
+signature: 'weekday(col: ''ColumnOrName'')'
+purpose: Returns the day of the week for date/timestamp (0 = Monday, 1 = Tuesday, ..., 6 = Sunday).
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: zeroifnull
+exported: true
+signature: 'zeroifnull(col: ''ColumnOrName'')'
+purpose: Returns zero if `col` is null, or `col` otherwise.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: to_date
+exported: true
+signature: 'to_date(col: ''ColumnOrName'', format: str | None = None)'
+purpose: Converts a :class:`~pyspark.sql.Column` into :class:`pyspark.sql.types.DateType`
+arguments:
+  col: '''ColumnOrName'''
+  format: str | None
+return_type: Column
+---
+kind: function
+name: to_timestamp
+exported: true
+signature: 'to_timestamp(col: ''ColumnOrName'', format: str | None = None)'
+purpose: Converts a :class:`~pyspark.sql.Column` into :class:`pyspark.sql.types.TimestampType`
+arguments:
+  col: '''ColumnOrName'''
+  format: str | None
+return_type: Column
+---
+kind: function
+name: to_timestamp_ltz
+exported: true
+signature: 'to_timestamp_ltz(timestamp: ''ColumnOrName'', format: Optional[''ColumnOrName''] = None)'
+purpose: Parses the `timestamp` with the `format` to a timestamp without time zone.
+arguments:
+  format: Optional['ColumnOrName']
+  timestamp: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: to_timestamp_ntz
+exported: true
+signature: 'to_timestamp_ntz(timestamp: ''ColumnOrName'', format: Optional[''ColumnOrName''] = None)'
+purpose: Parses the `timestamp` with the `format` to a timestamp without time zone.
+arguments:
+  format: Optional['ColumnOrName']
+  timestamp: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: try_to_timestamp
+exported: true
+signature: 'try_to_timestamp(col: ''ColumnOrName'', format: Optional[''ColumnOrName''] = None)'
+purpose: Parses the `col` with the `format` to a timestamp. The function always
+arguments:
+  col: '''ColumnOrName'''
+  format: Optional['ColumnOrName']
+return_type: Column
+---
+kind: function
+name: substr
+exported: true
+signature: 'substr(str: ''ColumnOrName'', pos: ''ColumnOrName'', len: Optional[''ColumnOrName''] = None)'
+purpose: Returns the substring of `str` that starts at `pos` and is of length `len`,
+arguments:
+  len: Optional['ColumnOrName']
+  pos: '''ColumnOrName'''
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: unix_date
+exported: true
+signature: 'unix_date(col: ''ColumnOrName'')'
+purpose: Returns the number of days since 1970-01-01.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: unix_micros
+exported: true
+signature: 'unix_micros(col: ''ColumnOrName'')'
+purpose: Returns the number of microseconds since 1970-01-01 00:00:00 UTC.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: unix_millis
+exported: true
+signature: 'unix_millis(col: ''ColumnOrName'')'
+purpose: Returns the number of milliseconds since 1970-01-01 00:00:00 UTC.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: unix_seconds
+exported: true
+signature: 'unix_seconds(col: ''ColumnOrName'')'
+purpose: Returns the number of seconds since 1970-01-01 00:00:00 UTC.
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: arrays_overlap
+exported: true
+signature: 'arrays_overlap(a1: ''ColumnOrName'', a2: ''ColumnOrName'')'
+purpose: 'Collection function: returns true if the arrays contain any common non-null element; if not,'
+arguments:
+  a1: '''ColumnOrName'''
+  a2: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: arrays_zip
+exported: true
+signature: arrays_zip(*cols)
+purpose: 'Collection function: Returns a merged array of structs in which the N-th struct contains all'
+return_type: Column
+---
+kind: function
+name: substring
+exported: true
+signature: 'substring(str: ''ColumnOrName'', pos: int, len: int)'
+purpose: Substring starts at `pos` and is of length `len` when str is String type or
+arguments:
+  len: int
+  pos: int
+  str: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: contains
+exported: true
+signature: 'contains(left: ''ColumnOrName'', right: ''ColumnOrName'')'
+purpose: Returns a boolean. The value is True if right is found inside left.
+arguments:
+  left: '''ColumnOrName'''
+  right: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: reverse
+exported: true
+signature: 'reverse(col: ''ColumnOrName'')'
+purpose: 'Collection function: returns a reversed string or an array with reverse order of elements.'
+arguments:
+  col: '''ColumnOrName'''
+return_type: Column
+---
+kind: function
+name: concat
+exported: true
+signature: concat(*cols)
+purpose: Concatenates multiple input columns together into a single column.
+return_type: Column
+---
+kind: function
+name: instr
+exported: true
+signature: 'instr(str: ''ColumnOrName'', substr: str)'
+purpose: Locate the position of the first occurrence of substr column in the given string.
+arguments:
+  str: '''ColumnOrName'''
+  substr: str
+return_type: Column
+---
+kind: function
+name: expr
+exported: true
+signature: 'expr(str: str)'
+purpose: Parses the expression string into the column that it represents.
+arguments:
+  str: str
+return_type: Column
+---
+kind: function
+name: broadcast
+exported: true
+signature: 'broadcast(df: ''DataFrame'')'
+purpose: The broadcast function in Spark is used to optimize joins by broadcasting a smaller
+arguments:
+  df: '''DataFrame'''
+return_type: '''DataFrame'''
+---
+kind: function
+name: lit_or_column
+exported: true
+signature: 'lit_or_column(x: Union[''ColumnOrName'', float])'
+arguments:
+  x: Union['ColumnOrName', float]
+return_type: Column
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: get_error_message
+exported: true
+signature: 'get_error_message(self, error_class: str, message_parameters: dict[str, str])'
+purpose: Returns the completed error message by applying message parameters to the message template.
+arguments:
+  error_class: str
+  message_parameters: dict[str, str]
+return_type: str
+---
+kind: function
+name: get_message_template
+exported: true
+signature: 'get_message_template(self, error_class: str)'
+purpose: Returns the message template for corresponding error class from error_classes.py.
+arguments:
+  error_class: str
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, message: str | None = None, error_class: str | None = None, message_parameters: dict[str, str] | None = None)'
+arguments:
+  error_class: str | None
+  message: str | None
+  message_parameters: dict[str, str] | None
+return_type: None
+---
+kind: function
+name: getErrorClass
+exported: true
+signature: getErrorClass(self)
+purpose: Returns an error class as a string.
+return_type: str | None
+---
+kind: function
+name: getMessageParameters
+exported: true
+signature: getMessageParameters(self)
+purpose: Returns a message parameters as a dictionary.
+return_type: dict[str, str] | None
+---
+kind: function
+name: getSqlState
+exported: true
+signature: getSqlState(self)
+purpose: Returns an SQLSTATE as a string.
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any, type: DuckDBPyType)'
+arguments:
+  object: Any
+  type: DuckDBPyType
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any, width: int, scale: int)'
+arguments:
+  object: Any
+  scale: int
+  width: int
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any)'
+arguments:
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any, child_type: DuckDBPyType)'
+arguments:
+  child_type: DuckDBPyType
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any, children: dict[str, DuckDBPyType])'
+arguments:
+  children: dict[str, DuckDBPyType]
+  object: Any
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any, key_type: DuckDBPyType, value_type: DuckDBPyType)'
+arguments:
+  key_type: DuckDBPyType
+  object: Any
+  value_type: DuckDBPyType
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, object: Any, members: dict[str, DuckDBPyType])'
+arguments:
+  members: dict[str, DuckDBPyType]
+  object: Any
+return_type: None
+---
+kind: function
+name: open_utf8
+exported: true
+signature: 'open_utf8(fpath: str, flags: str)'
+arguments:
+  flags: str
+  fpath: str
+return_type: object
+---
+kind: function
+name: main
+exported: true
+signature: main()
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, phase: str, time: float, depth: int)'
+arguments:
+  depth: int
+  phase: str
+  time: float
+return_type: None
+---
+kind: function
+name: calculate_percentage
+exported: true
+signature: 'calculate_percentage(self, total_time: float)'
+arguments:
+  total_time: float
+return_type: None
+---
+kind: function
+name: combine_timing
+exported: true
+signature: 'combine_timing(self, r: ''NodeTiming'')'
+arguments:
+  r: '''NodeTiming'''
+return_type: '''NodeTiming'''
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: add_node_timing
+exported: true
+signature: 'add_node_timing(self, node_timing: NodeTiming)'
+arguments:
+  node_timing: NodeTiming
+return_type: None
+---
+kind: function
+name: get_phase_timings
+exported: true
+signature: 'get_phase_timings(self, phase: str)'
+arguments:
+  phase: str
+return_type: list[NodeTiming]
+---
+kind: function
+name: get_summary_phase_timings
+exported: true
+signature: 'get_summary_phase_timings(self, phase: str)'
+arguments:
+  phase: str
+return_type: NodeTiming
+---
+kind: function
+name: get_phases
+exported: true
+signature: get_phases(self)
+return_type: list[NodeTiming]
+---
+kind: function
+name: get_sum_of_all_timings
+exported: true
+signature: get_sum_of_all_timings(self)
+return_type: float
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, conn: DuckDBPyConnection | None = None, from_file: str | None = None)'
+arguments:
+  conn: DuckDBPyConnection | None
+  from_file: str | None
+return_type: None
+---
+kind: function
+name: to_json
+exported: true
+signature: to_json(self)
+return_type: str
+---
+kind: function
+name: to_pydict
+exported: true
+signature: to_pydict(self)
+return_type: dict
+---
+kind: function
+name: to_html
+exported: true
+signature: 'to_html(self, output_file: str = ''profile.html'')'
+arguments:
+  output_file: str
+return_type: str
+---
+kind: function
+name: connect
+exported: true
+signature: 'connect(path: str | None = None)'
+purpose: Create a low level ADBC connection to DuckDB.
+arguments:
+  path: str | None
+return_type: adbc_driver_manager.AdbcDatabase
+---
+kind: function
+name: driver_path
+exported: true
+signature: driver_path()
+purpose: Get the path to the DuckDB ADBC driver.
+return_type: str
+---
+kind: function
+name: connect
+exported: true
+signature: 'connect(path: str | None = None, **kwargs)'
+purpose: Connect to DuckDB via ADBC.
+arguments:
+  path: str | None
+return_type: '''Connection'''
+---
+kind: function
+name: update_json
+exported: true
+signature: 'update_json(existing: dict, new: dict)'
+arguments:
+  existing: dict
+  new: dict
+return_type: dict
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, full_path: str)'
+arguments:
+  full_path: str
+return_type: None
+---
+kind: function
+name: has_item
+exported: true
+signature: 'has_item(self, item_name: str)'
+arguments:
+  item_name: str
+return_type: bool
+---
+kind: function
+name: get_item
+exported: true
+signature: 'get_item(self, item_name: str)'
+arguments:
+  item_name: str
+return_type: '''ImportCacheAttribute'''
+---
+kind: function
+name: add_item
+exported: true
+signature: 'add_item(self, item: ''ImportCacheAttribute'')'
+arguments:
+  item: '''ImportCacheAttribute'''
+---
+kind: function
+name: populate_json
+exported: true
+signature: 'populate_json(self, json_data: dict)'
+arguments:
+  json_data: dict
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self, full_path)
+return_type: None
+---
+kind: function
+name: add_item
+exported: true
+signature: 'add_item(self, item: Union[ImportCacheAttribute, ''ImportCacheModule''])'
+arguments:
+  item: Union[ImportCacheAttribute, 'ImportCacheModule']
+---
+kind: function
+name: get_item
+exported: true
+signature: 'get_item(self, item_name: str)'
+arguments:
+  item_name: str
+return_type: Union[ImportCacheAttribute, 'ImportCacheModule']
+---
+kind: function
+name: populate_json
+exported: true
+signature: 'populate_json(self, json_data: dict)'
+arguments:
+  json_data: dict
+---
+kind: function
+name: has_item
+exported: true
+signature: 'has_item(self, item_name: str)'
+arguments:
+  item_name: str
+return_type: bool
+---
+kind: function
+name: root_module
+exported: true
+signature: root_module(self)
+return_type: bool
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: add_module
+exported: true
+signature: 'add_module(self, path: str)'
+arguments:
+  path: str
+---
+kind: function
+name: add_or_get_module
+exported: true
+signature: 'add_or_get_module(self, module_name: str)'
+arguments:
+  module_name: str
+return_type: ImportCacheModule
+---
+kind: function
+name: get_module
+exported: true
+signature: 'get_module(self, module_name: str)'
+arguments:
+  module_name: str
+return_type: ImportCacheModule
+---
+kind: function
+name: get_item
+exported: true
+signature: 'get_item(self, item_name: str)'
+arguments:
+  item_name: str
+return_type: ImportCacheModule | ImportCacheAttribute
+---
+kind: function
+name: add_attribute
+exported: true
+signature: 'add_attribute(self, path: str)'
+arguments:
+  path: str
+---
+kind: function
+name: populate_json
+exported: true
+signature: 'populate_json(self, json_data: dict)'
+arguments:
+  json_data: dict
+---
+kind: function
+name: to_json
+exported: true
+signature: to_json(self)
+---
+kind: function
+name: get_class_name
+exported: true
+signature: 'get_class_name(path: str)'
+arguments:
+  path: str
+return_type: str
+---
+kind: function
+name: get_filename
+exported: true
+signature: 'get_filename(name: str)'
+arguments:
+  name: str
+return_type: str
+---
+kind: function
+name: get_variable_name
+exported: true
+signature: 'get_variable_name(name: str)'
+arguments:
+  name: str
+return_type: str
+---
+kind: function
+name: collect_items_of_module
+exported: true
+signature: 'collect_items_of_module(module: dict, collection: dict)'
+arguments:
+  collection: dict
+  module: dict
+---
+kind: function
+name: collect_classes
+exported: true
+signature: 'collect_classes(items: dict)'
+arguments:
+  items: dict
+return_type: list
+---
+kind: function
+name: get_root_modules
+exported: true
+signature: 'get_root_modules(files: list[ModuleFile])'
+arguments:
+  files: list[ModuleFile]
+---
+kind: function
+name: get_module_file_path_includes
+exported: true
+signature: 'get_module_file_path_includes(files: list[ModuleFile])'
+arguments:
+  files: list[ModuleFile]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, module: dict, items)'
+arguments:
+  module: dict
+return_type: None
+---
+kind: function
+name: get_full_module_path
+exported: true
+signature: get_full_module_path(self)
+---
+kind: function
+name: get_optionally_required
+exported: true
+signature: get_optionally_required(self)
+---
+kind: function
+name: get_variables
+exported: true
+signature: get_variables(self)
+---
+kind: function
+name: get_initializer
+exported: true
+signature: get_initializer(self)
+---
+kind: function
+name: get_constructor
+exported: true
+signature: get_constructor(self)
+---
+kind: function
+name: to_string
+exported: true
+signature: to_string(self)
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, module: dict)'
+arguments:
+  module: dict
+return_type: None
+---
+kind: function
+name: get_classes
+exported: true
+signature: get_classes(self)
+---
+kind: function
+name: to_string
+exported: true
+signature: to_string(self)
+---
+kind: function
+name: generate
+exported: true
+signature: generate()
+---
+kind: function
+name: create_arguments
+exported: true
+signature: create_arguments(arguments)
+return_type: list
+---
+kind: function
+name: create_definition
+exported: true
+signature: create_definition(name, method)
+return_type: str
+---
+kind: function
+name: create_overloaded_definition
+exported: true
+signature: create_overloaded_definition(name, method)
+return_type: str
+---
+kind: function
+name: is_py_args
+exported: true
+signature: is_py_args(method)
+---
+kind: function
+name: is_py_kwargs
+exported: true
+signature: is_py_kwargs(method)
+---
+kind: function
+name: remove_section
+exported: true
+signature: remove_section(content, start_marker, end_marker)
+return_type: tuple[list[str], list[str]]
+---
+kind: function
+name: generate
+exported: true
+signature: generate()
+---
+kind: function
+name: map_default
+exported: true
+signature: map_default(val)
+return_type: str
+---
+kind: function
+name: create_arguments
+exported: true
+signature: create_arguments(arguments)
+return_type: list
+---
+kind: function
+name: get_lambda_definition
+exported: true
+signature: 'get_lambda_definition(name, method, definition: ConnectionMethod)'
+arguments:
+  definition: ConnectionMethod
+return_type: str
+---
+kind: function
+name: create_definition
+exported: true
+signature: create_definition(name, method, lambda_def)
+return_type: str
+---
+kind: function
+name: get_methods
+exported: true
+signature: 'get_methods(class_name: str)'
+arguments:
+  class_name: str
+return_type: dict[str, ConnectionMethod]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, name: str, proto: str)'
+arguments:
+  name: str
+  proto: str
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, name: str, params: list[FunctionParam], return_type: ReturnType)'
+arguments:
+  name: str
+  params: list[FunctionParam]
+  return_type: ReturnType
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, class_name: str)'
+arguments:
+  class_name: str
+return_type: None
+---
+kind: function
+name: on_class_start
+exported: true
+signature: on_class_start(self, state)
+---
+kind: function
+name: on_class_method
+exported: true
+signature: on_class_method(self, state, node)
+---
+kind: function
+name: is_py_kwargs
+exported: true
+signature: is_py_kwargs(method)
+---
+kind: function
+name: is_py_args
+exported: true
+signature: is_py_args(method)
+---
+kind: function
+name: generate
+exported: true
+signature: generate()
+---
+kind: function
+name: map_default
+exported: true
+signature: map_default(val)
+return_type: str
+---
+kind: function
+name: create_arguments
+exported: true
+signature: create_arguments(arguments)
+return_type: list
+---
+kind: function
+name: create_definition
+exported: true
+signature: create_definition(name, method)
+return_type: str
+---
+kind: function
+name: generate
+exported: true
+signature: generate()
+---
+kind: function
+name: create_arguments
+exported: true
+signature: create_arguments(arguments)
+return_type: list
+---
+kind: function
+name: create_definition
+exported: true
+signature: create_definition(name, method)
+return_type: str
+---
+kind: function
+name: create_overloaded_definition
+exported: true
+signature: create_overloaded_definition(name, method)
+return_type: str

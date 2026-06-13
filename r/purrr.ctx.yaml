@@ -1,0 +1,1293 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'purrr'. Use this context to write correct code using purrr functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: purrr
+version: 1.2.2
+language: R
+description: Functional Programming Tools
+---
+kind: function
+name: slowly
+exported: true
+signature: slowly(f, rate = rate_delay(), quiet = TRUE)
+arguments:
+  f: 'A function to modify, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. No longer recommended.'
+  quiet: Hide errors (TRUE, the default), or display them as they occur?
+  rate: A [=rate-helpers]rate object. Defaults to a constant delay.
+returns: A function that takes the same arguments as .f, but returns a different value, as described above.
+examples:
+- code: rate <- rate_delay(0.1)
+- code: slow_runif <- slowly(\(x) runif(1), rate = rate, quiet = FALSE)
+- code: out <- map(1:5, slow_runif)
+---
+kind: function
+name: auto_browse
+exported: true
+signature: auto_browse(.f)
+arguments:
+  .f: 'A function to modify, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. No longer recommended.'
+returns: A function that takes the same arguments as .f, but returns a different value, as described above.
+examples:
+- code: |-
+    f <- function(x) {
+    y <- 20
+- code: |-
+    if (x > 5) {
+    stop("!")
+- code: '} else {'
+---
+kind: function
+name: array_branch
+exported: true
+signature: array_branch(array, margin = NULL)
+---
+kind: function
+name: array_tree
+exported: true
+signature: array_tree(array, margin = NULL)
+---
+kind: function
+name: list_flatten
+exported: true
+signature: list_flatten(x,...,is_node = NULL,name_spec = "{outer}_{inner}",name_repair = c("minimal", "unique", "check_unique", "universal"))
+arguments:
+  '...': These dots are for future extensions and must be empty.
+  is_node: A predicate function that determines whether an element is a node (by returning TRUE) or a leaf (by returning FALSE). The default value, NULL, treats simple lists as nodes and everything else (including richer objects like data frames and linear models) as leaves, using \link[vctrs:obj_is_list]{vctrs::obj_is_list()}. To recurse into all objects built on lists use \link[=is.list]{is.list()}.
+  name_repair: One of "minimal", "unique", "universal", or "check_unique". See \link[vctrs:vec_as_names]{vctrs::vec_as_names()} for the meaning of these options.
+  name_spec: If both inner and outer names are present, control how they are combined. Should be a glue specification that uses variables inner and outer.
+  x: A list.
+returns: A list of the same type as x. The list might be shorter if x contains empty lists, the same length if it contains lists of length 1 or no sub-lists, or longer if it contains lists of length > 1.
+examples:
+- code: x <- list(1, list(2, 3), list(4, list(5)))
+- code: x |> list_flatten() |> str()
+- code: x |> list_flatten() |> list_flatten() |> str()
+---
+kind: function
+name: in_parallel
+exported: true
+signature: in_parallel(.f, ...)
+arguments:
+  '...': Named arguments to declare in the environment of the function.
+  .f: A fresh formula or function. "Fresh" here means that they should be declared in the call to \link[=in_parallel]{in_parallel()}.
+returns: A 'crate' (classed function).
+examples:
+- code: |-
+    if (interactive() && rlang::is_installed("mirai") && rlang::is_installed("carrier")) withAutoprint(\{ # examplesIf}
+    # Run in interactive sessions only as spawns additional processes
+    default_param <- 0.5
+    delay <- function(secs = default_param) {
+    Sys.sleep(secs)
+    }
+    slow_lm <- function(formula, data) {
+    delay()
+    lm(formula, data)
+    }
+    # Example of a 'crate' returned by in_parallel(). The object print method
+    # shows the size of the crate and any objects contained within:
+    crate <- in_parallel(
+    \(df) slow_lm(mpg ~ disp, data = df),
+    slow_lm = slow_lm,
+    delay = delay,
+    default_param = default_param
+    )
+    crate
+    # Use mirai::mirai() to test that a crate is self-contained
+    # by running it in a daemon and collecting its return value:
+    mirai::mirai(crate(mtcars), crate = crate) |> mirai::collect_mirai()
+    \) # examplesIf}
+---
+kind: function
+name: safely
+exported: true
+signature: safely(.f, otherwise = NULL, quiet = TRUE)
+arguments:
+  .f: 'A function to modify, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. No longer recommended.'
+  otherwise: Default value to use when an error occurs.
+  quiet: Hide errors (TRUE, the default), or display them as they occur?
+returns: A function that takes the same arguments as .f, but returns a different value, as described above.
+examples:
+- code: safe_log <- safely(log)
+- code: safe_log(10)
+- code: safe_log("a")
+---
+kind: function
+name: splice
+exported: true
+signature: splice(...)
+arguments:
+  '...': Objects to concatenate.
+returns: A list.
+examples:
+- code: inputs <- list(arg1 = "a", arg2 = "b")
+- code: splice(inputs, arg3 = c("c1", "c2")) |> str()
+- code: list(inputs, arg3 = c("c1", "c2")) |> str()
+---
+kind: function
+name: partial
+exported: true
+signature: partial(.f, ...)
+arguments:
+  '...': named arguments to .f that should be partially applied. Pass an empty ... = argument to specify the position of future arguments relative to partialised ones. See \link[rlang:call_modify]{rlang::call_modify()} to learn more about this syntax. These dots support quasiquotation. If you unquote a value, it is evaluated only once at function creation time. Otherwise, it is evaluated each time the function is called.
+  .f: a function. For the output source to read well, this should be a named function.
+returns: A function that takes the same arguments as .f, but returns a different value, as described above.
+examples:
+- code: compact1 <- function(x) discard(x, is.null)
+- code: compact2 <- partial(discard, .p = is.null)
+- code: my_long_variable <- 1:10
+---
+kind: function
+name: map
+exported: true
+signature: map(.x, .f, ..., .progress = FALSE)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .f: 'A function, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. Use .x to refer to the first argument. No longer recommended. A string, integer, or list, e.g. "idx", 1, or list("idx", 1) which are shorthand for \\(x) pluck(x, "idx"), \\(x) pluck(x, 1), and \\(x) pluck(x, "idx", 1) respectively. Optionally supply .default to set a default value if the indexed element is NULL or does not exist. htmllifecycle-experimental.svgoptions: alt=''[Experimental]''[Experimental] Wrap a function with \link[=in_parallel]{in_parallel()} to declare that it should be performed in parallel. See \link[=in_parallel]{in_parallel()} for more details. Use of ... is not permitted in this context.'
+  .progress: Whether to show a progress bar. Use TRUE to turn on a basic progress bar, use a string to give it a name, or see progress_bars for more details.
+  .ptype: If NULL, the default, the output type is the common type of the elements of the result. Otherwise, supply a "prototype" giving the desired type of output.
+  .x: A list or atomic vector.
+returns: 'The output length is determined by the length of the input. The output names are determined by the input names. The output type is determined by the suffix: No suffix: a list; .f() can return anything. _lgl(), _int(), _dbl(), _chr() return a logical, integer, double, or character vector respectively; .f() must return a compatible atomic vector of length 1. _vec() return an atomic or S3 vector, the same type that .f returns. .f can return pretty much any type of vector, as long as its length 1. walk() returns the input .x (invisibly). This makes it easy to use in a pipe. The return value of .f() is ignored. Any errors thrown by .f will be wrapped in an error with class purrr_error_indexed.'
+examples:
+- code: 1:10 |>
+- code: map(rnorm, n = 10)
+- code: 1:10 |>
+---
+kind: function
+name: map_lgl
+exported: true
+signature: map_lgl(.x, .f, ..., .progress = FALSE)
+---
+kind: function
+name: map_int
+exported: true
+signature: map_int(.x, .f, ..., .progress = FALSE)
+---
+kind: function
+name: map_dbl
+exported: true
+signature: map_dbl(.x, .f, ..., .progress = FALSE)
+---
+kind: function
+name: map_chr
+exported: true
+signature: map_chr(.x, .f, ..., .progress = FALSE)
+---
+kind: function
+name: map_vec
+exported: true
+signature: map_vec(.x, .f, ..., .ptype = NULL, .progress = FALSE)
+---
+kind: function
+name: walk
+exported: true
+signature: walk(.x, .f, ..., .progress = FALSE)
+---
+kind: function
+name: quietly
+exported: true
+signature: quietly(.f)
+arguments:
+  .f: 'A function to modify, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. No longer recommended.'
+returns: A function that takes the same arguments as .f, but returns a different value, as described above.
+examples:
+- code: |-
+    f <- function() {
+    print("Hi!")
+- code: message("Hello")
+- code: warning("How are ya?")
+---
+kind: function
+name: as_mapper
+exported: true
+signature: as_mapper(.f, ...)
+arguments:
+  '...': Additional arguments passed on to methods.
+  .default, .null: Optional additional argument for extractor functions (i.e. when .f is character, integer, or list). Returned when value is absent (does not exist) or empty (has length 0). .null is deprecated; please use .default instead.
+  .f: A function, formula, or vector (not necessarily atomic). If a function, it is used as is. If a formula, e.g. ~ .x + 2, it is converted to a function. No longer recommended. If character vector, numeric vector, or list, it is converted to an extractor function. Character vectors index by name and numeric vectors index by position; use a list to index by position and name at different levels. If a component is not present, the value of .default will be returned.
+examples:
+- code: as_mapper(\(x) x + 1)
+- code: as_mapper(1)
+- code: as_mapper(c("a", "b", "c"))
+---
+kind: function
+name: modify
+exported: true
+signature: modify(.x, .f, ...)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .at: 'A logical, integer, or character vector giving the elements to select. Alternatively, a function that takes a vector of names, and returns a logical, integer, or character vector of elements to select. htmllifecycle-deprecated.svgoptions: alt=''[Deprecated]''[Deprecated]: if the tidyselect package is installed, you can use vars() and tidyselect helpers to select elements.'
+  .else: A function applied to elements of .x for which .p returns FALSE.
+  .f: A function specified in the same way as the corresponding map function.
+  .p: A single predicate function, a formula describing such a predicate function, or a logical vector of the same length as .x. Alternatively, if the elements of .x are themselves lists of objects, a string indicating the name of a logical element in the inner lists. Only those elements where .p evaluates to TRUE will be modified.
+  .x: A vector.
+  .y: A vector, usually the same length as .x.
+returns: An object the same class as .x
+examples:
+- code: iris |>
+- code: |-
+    modify_if(is.factor, as.character) |>
+    str()
+- code: mtcars |> modify_at(c(1, 4, 5), as.character) |> str()
+---
+kind: function
+name: modify_if
+exported: true
+signature: modify_if(.x, .p, .f, ..., .else = NULL)
+---
+kind: function
+name: modify_at
+exported: true
+signature: modify_at(.x, .at, .f, ...)
+---
+kind: function
+name: modify2
+exported: true
+signature: modify2(.x, .y, .f, ...)
+---
+kind: function
+name: imodify
+exported: true
+signature: imodify(.x, .f, ...)
+---
+kind: function
+name: cross
+exported: true
+signature: cross(.l, .filter = NULL)
+arguments:
+  .filter: A predicate function that takes the same number of arguments as the number of variables to be combined.
+  .l: A list of lists or atomic vectors. Alternatively, a data frame. cross_df() requires all elements to be named.
+  .x, .y, .z: Lists or atomic vectors.
+returns: cross2(), cross3() and cross() always return a list. cross_df() always returns a data frame. cross() returns a list where each element is one combination so that the list can be directly mapped over. cross_df() returns a data frame where each row is one combination.
+examples:
+- code: |-
+    data <- list(
+    id = c("John", "Jane"),
+    greeting = c("Hello.", "Bonjour."),
+    sep = c("! ", "... ")
+    )
+- code: data |>
+- code: |-
+    cross() |>
+    map(lift(paste))
+---
+kind: function
+name: cross2
+exported: true
+signature: cross2(.x, .y, .filter = NULL)
+---
+kind: function
+name: cross3
+exported: true
+signature: cross3(.x, .y, .z, .filter = NULL)
+---
+kind: function
+name: cross_df
+exported: true
+signature: cross_df(.l, .filter = NULL)
+---
+kind: function
+name: map2
+exported: true
+signature: map2(.x, .y, .f, ..., .progress = FALSE)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .f: 'A function, specified in one of the following ways: A named function. An anonymous function, e.g. \\(x, y) x + y or function(x, y) x + y. A formula, e.g. ~ .x + .y. Use .x to refer to the current element of x and .y to refer to the current element of y. No longer recommended. htmllifecycle-experimental.svgoptions: alt=''[Experimental]''[Experimental] Wrap a function with \link[=in_parallel]{in_parallel()} to declare that it should be performed in parallel. See \link[=in_parallel]{in_parallel()} for more details. Use of ... is not permitted in this context.'
+  .progress: Whether to show a progress bar. Use TRUE to turn on a basic progress bar, use a string to give it a name, or see progress_bars for more details.
+  .ptype: If NULL, the default, the output type is the common type of the elements of the result. Otherwise, supply a "prototype" giving the desired type of output.
+  .x, .y: A pair of vectors, usually the same length. If not, a vector of length 1 will be recycled to the length of the other.
+returns: 'The output length is determined by the length of the input. The output names are determined by the input names. The output type is determined by the suffix: No suffix: a list; .f() can return anything. _lgl(), _int(), _dbl(), _chr() return a logical, integer, double, or character vector respectively; .f() must return a compatible atomic vector of length 1. _vec() return an atomic or S3 vector, the same type that .f returns. .f can return pretty much any type of vector, as long as its length 1. walk() returns the input .x (invisibly). This makes it easy to use in a pipe. The return value of .f() is ignored. Any errors thrown by .f will be wrapped in an error with class purrr_error_indexed.'
+examples:
+- code: x <- list(1, 1, 1)
+- code: y <- list(10, 20, 30)
+- code: map2(x, y, \(x, y) x + y)
+---
+kind: function
+name: map2_lgl
+exported: true
+signature: map2_lgl(.x, .y, .f, ..., .progress = FALSE)
+---
+kind: function
+name: map2_int
+exported: true
+signature: map2_int(.x, .y, .f, ..., .progress = FALSE)
+---
+kind: function
+name: map2_dbl
+exported: true
+signature: map2_dbl(.x, .y, .f, ..., .progress = FALSE)
+---
+kind: function
+name: map2_chr
+exported: true
+signature: map2_chr(.x, .y, .f, ..., .progress = FALSE)
+---
+kind: function
+name: map2_vec
+exported: true
+signature: map2_vec(.x, .y, .f, ..., .ptype = NULL, .progress = FALSE)
+---
+kind: function
+name: walk2
+exported: true
+signature: walk2(.x, .y, .f, ..., .progress = FALSE)
+---
+kind: function
+name: when
+exported: true
+signature: when(., ...)
+purpose: Match/validate a set of conditions for an object and continue with the action associated with the first valid match.
+arguments:
+  .: the value to match against
+  '...': formulas; each containing a condition as LHS and an action as RHS. named arguments will define additional values.
+returns: The value resulting from the action of the first valid match/condition is returned. If no matches are found, and no default is given, NULL will be returned. Validity of the conditions are tested with isTRUE, or equivalently with identical(condition, TRUE). In other words conditions resulting in more than one logical will never be valid. Note that the input value is always treated as a single object, as opposed to the ifelse function.
+examples:
+- code: 1:10 |>
+- code: |-
+    when(
+    sum(.) <=  50 ~ sum(.),
+    sum(.) <= 100 ~ sum(.)/2,
+    ~ 0
+    )
+- code: x <- 1:10
+---
+kind: function
+name: as_vector
+exported: true
+signature: as_vector(.x, .type = NULL)
+arguments:
+  .type: 'Can be a vector mold specifying both the type and the length of the vectors to be concatenated, such as numeric(1) or integer(4). Alternatively, it can be a string describing the type, one of: "logical", "integer", "double", "complex", "character" or "raw".'
+  .x: A list of vectors
+examples:
+- code: as.list(letters) |> as_vector("character")
+- code: as.list(letters) |> list_simplify(ptype = character())
+- code: list(1:2, 3:4, 5:6) |> as_vector(integer(2))
+---
+kind: function
+name: simplify
+exported: true
+signature: simplify(.x, .type = NULL)
+---
+kind: function
+name: simplify_all
+exported: true
+signature: simplify_all(.x, .type = NULL)
+---
+kind: function
+name: flatten
+exported: true
+signature: flatten(.x)
+arguments:
+  .x: A list to flatten. The contents of the list can be anything for flatten() (as a list is returned), but the contents must match the type for the other functions.
+returns: flatten() returns a list, flatten_lgl() a logical vector, flatten_int() an integer vector, flatten_dbl() a double vector, and flatten_chr() a character vector. flatten_dfr() and flatten_dfc() return data frames created by row-binding and column-binding respectively. They require dplyr to be installed.
+examples:
+- code: x <- map(1:3, \(i) sample(4))
+- code: x
+- code: x |> flatten_int() |> str()
+---
+kind: function
+name: flatten_lgl
+exported: true
+signature: flatten_lgl(.x)
+---
+kind: function
+name: flatten_int
+exported: true
+signature: flatten_int(.x)
+---
+kind: function
+name: flatten_dbl
+exported: true
+signature: flatten_dbl(.x)
+---
+kind: function
+name: flatten_chr
+exported: true
+signature: flatten_chr(.x)
+---
+kind: function
+name: flatten_dfr
+exported: true
+signature: flatten_dfr(.x, .id = NULL)
+---
+kind: function
+name: flatten_dfc
+exported: true
+signature: flatten_dfc(.x)
+---
+kind: function
+name: flatten_df
+exported: true
+signature: flatten_df(.x, .id = NULL)
+---
+kind: function
+name: every
+exported: true
+signature: every(.x, .p, ...)
+arguments:
+  '...': Additional arguments passed on to .p.
+  .p: 'A predicate function (i.e. a function that returns either TRUE or FALSE) specified in one of the following ways: A named function, e.g. is.character. An anonymous function, e.g. \\(x) all(x < 0) or function(x) all(x < 0). A formula, e.g. ~ all(.x < 0). Use .x to refer to the first argument. No longer recommended.'
+  .x: A list or vector.
+returns: A logical vector of length 1.
+examples:
+- code: x <- list(0:10, 5.5)
+- code: x |> every(is.numeric)
+- code: x |> every(is.integer)
+---
+kind: function
+name: some
+exported: true
+signature: some(.x, .p, ...)
+---
+kind: function
+name: none
+exported: true
+signature: none(.x, .p, ...)
+---
+kind: function
+name: pluck_depth
+exported: true
+signature: pluck_depth(x, is_node = NULL)
+arguments:
+  is_node: Optionally override the default criteria for determine an element can be recursed within. The default matches the behaviour of pluck() which can recurse into lists and expressions.
+  x: A vector
+returns: An integer.
+examples:
+- code: |-
+    x <- list(
+    list(),
+    list(list()),
+    list(list(list(1)))
+    )
+- code: pluck_depth(x)
+- code: x |> map_int(pluck_depth)
+---
+kind: function
+name: vec_depth
+exported: true
+signature: vec_depth(x)
+---
+kind: function
+name: list_transpose
+exported: true
+signature: list_transpose(x,...,template = NULL,simplify = NA,ptype = NULL,default = NULL)
+arguments:
+  '...': These dots are for future extensions and must be empty.
+  default: A default value to use if a value is absent or NULL. Alternatively, a named list specifying the default by output element.
+  ptype: An optional vector prototype used to control the simplification. Alternatively, a named list specifying the prototype by output element.
+  simplify: 'Should the result be [=list_simplify]simplified? TRUE: simplify or die trying. NA: simplify if possible. FALSE: never try to simplify, always leaving as a list. Alternatively, a named list specifying the simplification by output element.'
+  template: A "template" that describes the output list. Can either be a character vector (where elements are extracted by name), or an integer vector (where elements are extracted by position). Defaults to the union of the names of the elements of x, or if they're not present, the union of the integer indices.
+  x: A list of vectors to transpose.
+examples:
+- code: x <- list("a", 1, 2)
+- code: y <- x |> map(safely(log))
+- code: y |> str()
+---
+kind: function
+name: negate
+exported: true
+signature: negate(.p)
+arguments:
+  .p: 'A predicate function (i.e. a function that returns either TRUE or FALSE) specified in one of the following ways: A named function, e.g. is.character. An anonymous function, e.g. \\(x) all(x < 0) or function(x) all(x < 0). A formula, e.g. ~ all(.x < 0). Use .x to refer to the first argument. No longer recommended.'
+returns: A new predicate function.
+examples:
+- code: x <- list(x = 1:10, y = rbernoulli(10), z = letters)
+- code: x |> keep(is.numeric) |> names()
+- code: x |> keep(negate(is.numeric)) |> names()
+---
+kind: function
+name: modify_tree
+exported: true
+signature: modify_tree(x,...,leaf = identity,is_node = NULL,pre = identity,post = identity)
+arguments:
+  '...': Reserved for future use. Must be empty
+  is_node: A predicate function that determines whether an element is a node (by returning TRUE) or a leaf (by returning FALSE). The default value, NULL, treats simple lists as nodes and everything else (including richer objects like data frames and linear models) as leaves, using \link[vctrs:obj_is_list]{vctrs::obj_is_list()}. To recurse into all objects built on lists use \link[=is.list]{is.list()}.
+  leaf: A function applied to each leaf.
+  pre, post: Functions applied to each node. pre is applied on the way "down", i.e. before the leaves are transformed with leaf, while post is applied on the way "up", i.e. after the leaves are transformed.
+  x: A list.
+examples:
+- code: x <- list(list(a = 2:1, c = list(b1 = 2), b = list(c2 = 3, c1 = 4)))
+- code: x |> str()
+- code: x |> modify_tree(leaf = \(x) x + 100) |>  str()
+---
+kind: function
+name: lmap
+exported: true
+signature: lmap(.x, .f, ...)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .at: 'A logical, integer, or character vector giving the elements to select. Alternatively, a function that takes a vector of names, and returns a logical, integer, or character vector of elements to select. htmllifecycle-deprecated.svgoptions: alt=''[Deprecated]''[Deprecated]: if the tidyselect package is installed, you can use vars() and tidyselect helpers to select elements.'
+  .else: A function applied to elements of .x for which .p returns FALSE.
+  .f: A function that takes a length-1 list and returns a list (of any length.)
+  .p: A single predicate function, a formula describing such a predicate function, or a logical vector of the same length as .x. Alternatively, if the elements of .x are themselves lists of objects, a string indicating the name of a logical element in the inner lists. Only those elements where .p evaluates to TRUE will be modified.
+  .x: A list or data frame.
+returns: A list or data frame, matching .x. There are no guarantees about the length.
+examples:
+- code: set.seed(1014)
+- code: |-
+    maybe_rep <- function(x) {
+    n <- rpois(1, 2)
+- code: set_names(rep_len(x, n), paste0(names(x), seq_len(n)))
+---
+kind: function
+name: lmap_if
+exported: true
+signature: lmap_if(.x, .p, .f, ..., .else = NULL)
+---
+kind: function
+name: lmap_at
+exported: true
+signature: lmap_at(.x, .at, .f, ...)
+---
+kind: function
+name: list_assign
+exported: true
+signature: list_assign(.x, ..., .is_node = NULL)
+arguments:
+  '...': New values of a list. Use zap() to remove values. These values should be either all named or all unnamed. When inputs are all named, they are matched to .x by name. When they are all unnamed, they are matched by position. [rlang:dyn-dots]Dynamic dots are supported. In particular, if your replacement values are stored in a list, you can splice that in with !!!.
+  .is_node: A predicate function that determines whether an element is a node (by returning TRUE) or a leaf (by returning FALSE). The default value, NULL, treats simple lists as nodes and everything else (including richer objects like data frames and linear models) as leaves, using \link[vctrs:obj_is_list]{vctrs::obj_is_list()}. To recurse into all objects built on lists use \link[=is.list]{is.list()}.
+  .x: List to modify.
+examples:
+- code: x <- list(x = 1:10, y = 4, z = list(a = 1, b = 2))
+- code: str(x)
+- code: str(list_assign(x, a = 1))
+---
+kind: function
+name: list_modify
+exported: true
+signature: list_modify(.x, ..., .is_node = NULL)
+---
+kind: function
+name: list_merge
+exported: true
+signature: list_merge(.x, ..., .is_node = NULL)
+---
+kind: function
+name: update_list
+exported: true
+signature: update_list(.x, ...)
+arguments:
+  '...': New values of a list. Use zap() to remove values. These values should be either all named or all unnamed. When inputs are all named, they are matched to .x by name. When they are all unnamed, they are matched by position. [rlang:dyn-dots]Dynamic dots are supported. In particular, if your replacement values are stored in a list, you can splice that in with !!!.
+  .x: List to modify.
+---
+kind: function
+name: map_dfr
+exported: true
+signature: map_dfr(.x, .f, ..., .id = NULL)
+arguments:
+  .id: Either a string or NULL. If a string, the output will contain a variable with that name, storing either the name (if .x is named) or the index (if .x is unnamed) of the input. If NULL, the default, no variable will be created. Only applies to _dfr variant.
+examples:
+- code: mtcars |>
+- code: |-
+    split(mtcars$cyl) |>
+    map(\(df) lm(mpg ~ wt, data = df)) |>
+    map_dfr(\(mod) as.data.frame(t(as.matrix(coef(mod)))))
+- code: mtcars |>
+---
+kind: function
+name: map_df
+exported: true
+signature: map_df(.x, .f, ..., .id = NULL)
+---
+kind: function
+name: map_dfc
+exported: true
+signature: map_dfc(.x, .f, ...)
+---
+kind: function
+name: imap_dfr
+exported: true
+signature: imap_dfr(.x, .f, ..., .id = NULL)
+---
+kind: function
+name: imap_dfc
+exported: true
+signature: imap_dfc(.x, .f, ...)
+---
+kind: function
+name: map2_dfr
+exported: true
+signature: map2_dfr(.x, .y, .f, ..., .id = NULL)
+---
+kind: function
+name: map2_dfc
+exported: true
+signature: map2_dfc(.x, .y, .f, ...)
+---
+kind: function
+name: map2_df
+exported: true
+signature: map2_df(.x, .y, .f, ..., .id = NULL)
+---
+kind: function
+name: pmap_dfr
+exported: true
+signature: pmap_dfr(.l, .f, ..., .id = NULL)
+---
+kind: function
+name: pmap_dfc
+exported: true
+signature: pmap_dfc(.l, .f, ...)
+---
+kind: function
+name: pmap_df
+exported: true
+signature: pmap_df(.l, .f, ..., .id = NULL)
+---
+kind: function
+name: possibly
+exported: true
+signature: possibly(.f, otherwise = NULL, quiet = TRUE)
+arguments:
+  .f: 'A function to modify, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. No longer recommended.'
+  otherwise: Default value to use when an error occurs.
+  quiet: Hide errors (TRUE, the default), or display them as they occur?
+returns: A function that takes the same arguments as .f, but returns a different value, as described above.
+examples:
+- code: |-
+    list("a", 10, 100) |>
+    map_dbl(possibly(log, NA_real_))
+- code: |-
+    list("a", 10, 100) |>
+    map(possibly(log)) |>
+    list_c()
+---
+kind: function
+name: modify_in
+exported: true
+signature: modify_in(.x, .where, .f, ...)
+arguments:
+  '...': Arguments passed to .f.
+  .f: A function to apply at the pluck location given by .where.
+  .where, where: A pluck location, as a numeric vector of positions, a character vector of names, or a list combining both. The location must exist in the data structure.
+  .x, x: A vector or environment
+  value: A value to replace in .x at the pluck location. Use zap() to instead remove the element.
+examples:
+- code: x <- list(list(bar = 1, foo = 2))
+- code: pluck(x, 1, "foo")
+- code: str(assign_in(x, list(1, "foo"), 100))
+---
+kind: function
+name: assign_in
+exported: true
+signature: assign_in(x, where, value)
+---
+kind: function
+name: list_c
+exported: true
+signature: list_c(x, ..., ptype = NULL)
+arguments:
+  '...': These dots are for future extensions and must be empty.
+  name_repair: One of "unique", "universal", or "check_unique". See \link[vctrs:vec_as_names]{vctrs::vec_as_names()} for the meaning of these options.
+  names_to: By default, names(x) are lost. To keep them, supply a string to names_to and the names will be saved into a column with that name. If names_to is supplied and x is not named, the position of the elements will be used instead of the names.
+  ptype: An optional prototype to ensure that the output type is always the same.
+  size: An optional integer size to ensure that every input has the same size (i.e. number of rows).
+  x: A list. For list_rbind() and list_cbind() the list must only contain only data frames or NULL.
+examples:
+- code: x1 <- list(a = 1, b = 2, c = 3)
+- code: list_c(x1)
+- code: |-
+    x2 <- list(
+    a = data.frame(x = 1:2),
+    b = data.frame(y = "a")
+    )
+---
+kind: function
+name: list_cbind
+exported: true
+signature: list_cbind(x,...,name_repair = c("unique", "universal", "check_unique"),size = NULL)
+---
+kind: function
+name: list_rbind
+exported: true
+signature: list_rbind(x, ..., names_to = rlang::zap(), ptype = NULL)
+---
+kind: function
+name: list_simplify
+exported: true
+signature: list_simplify(x, ..., strict = TRUE, ptype = NULL)
+arguments:
+  '...': These dots are for future extensions and must be empty.
+  ptype: An optional prototype to ensure that the output type is always the same.
+  strict: What should happen if simplification fails? If TRUE (the default) it will error. If FALSE and ptype is not supplied, it will return x unchanged.
+  x: A list.
+returns: A vector the same length as x.
+examples:
+- code: list_simplify(list(1, 2, 3))
+- code: try(list_simplify(list(1, 2, 1:3)))
+- code: try(list_simplify(list(1, 2, "x")))
+---
+kind: function
+name: map_depth
+exported: true
+signature: map_depth(.x,.depth,.f,...,.ragged = .depth < 0,.is_node = NULL)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .depth: Level of .x to map on. Use a negative value to count up from the lowest level of the list. map_depth(x, 0, fun) is equivalent to fun(x). map_depth(x, 1, fun) is equivalent to x <- map(x, fun) map_depth(x, 2, fun) is equivalent to x <- map(x, \\(y) map(y, fun))
+  .f: 'A function, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. Use .x to refer to the first argument. No longer recommended. A string, integer, or list, e.g. "idx", 1, or list("idx", 1) which are shorthand for \\(x) pluck(x, "idx"), \\(x) pluck(x, 1), and \\(x) pluck(x, "idx", 1) respectively. Optionally supply .default to set a default value if the indexed element is NULL or does not exist. htmllifecycle-experimental.svgoptions: alt=''[Experimental]''[Experimental] Wrap a function with \link[=in_parallel]{in_parallel()} to declare that it should be performed in parallel. See \link[=in_parallel]{in_parallel()} for more details. Use of ... is not permitted in this context.'
+  .is_node: A predicate function that determines whether an element is a node (by returning TRUE) or a leaf (by returning FALSE). The default value, NULL, treats simple lists as nodes and everything else (including richer objects like data frames and linear models) as leaves, using \link[vctrs:obj_is_list]{vctrs::obj_is_list()}. To recurse into all objects built on lists use \link[=is.list]{is.list()}.
+  .ragged: If TRUE, will apply to leaves, even if they're not at depth .depth. If FALSE, will throw an error if there are no elements at depth .depth.
+  .x: A list or atomic vector.
+examples:
+- code: x <- list(a = list(foo = 1:2, bar = 3:4), b = list(baz = 5:6))
+- code: x |> str()
+- code: x |> map_depth(2, \(y) paste(y, collapse = "/")) |> str()
+---
+kind: function
+name: modify_depth
+exported: true
+signature: modify_depth(.x,.depth,.f,...,.ragged = .depth < 0,.is_node = NULL)
+---
+kind: function
+name: pluck
+exported: true
+signature: pluck(.x, ..., .default = NULL)
+arguments:
+  '...': A list of accessors for indexing into the object. Can be an positive integer, a negative integer (to index from the right), a string (to index into names), or an accessor function (except for the assignment variants which only support names and positions). If the object being indexed is an S4 object, accessing it by name will return the corresponding slot. [rlang:dyn-dots]Dynamic dots are supported. In particular, if your accessors are stored in a list, you can splice that in with !!!.
+  .default: Value to use if target is NULL or absent.
+  .x, x: A vector or environment
+  value: A value to replace in .x at the pluck location. Use zap() to instead remove the element.
+examples:
+- code: obj1 <- list("a", list(1, elt = "foo"))
+- code: obj2 <- list("b", list(2, elt = "bar"))
+- code: x <- list(obj1, obj2)
+---
+kind: function
+name: pluck_exists
+exported: true
+signature: pluck_exists(.x, ...)
+---
+kind: function
+name: chuck
+exported: true
+signature: chuck(.x, ...)
+purpose: Get an element deep within a nested data structure, failing if it doesn't exist
+arguments:
+  '...': A list of accessors for indexing into the object. Can be an positive integer, a negative integer (to index from the right), a string (to index into names), or an accessor function (except for the assignment variants which only support names and positions). If the object being indexed is an S4 object, accessing it by name will return the corresponding slot. [rlang:dyn-dots]Dynamic dots are supported. In particular, if your accessors are stored in a list, you can splice that in with !!!.
+  .x: A vector or environment
+examples:
+- code: x <- list(a = 1, b = 2)
+- code: x[["y"]]
+- code: try(x[[3]])
+---
+kind: function
+name: attr_getter
+exported: true
+signature: attr_getter(attr)
+arguments:
+  attr: An attribute name as string.
+examples:
+- code: get_rownames <- attr_getter("row.names")
+- code: get_rownames(mtcars)
+- code: obj1 <- structure("obj", obj_attr = "foo")
+---
+kind: function
+name: imap
+exported: true
+signature: imap(.x, .f, ...)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .f: 'A function, specified in one of the following ways: A named function, e.g. paste. An anonymous function, e.g. \\(x, idx) x + idx or function(x, idx) x + idx. A formula, e.g. ~ .x + .y. Use .x to refer to the current element and .y to refer to the current index. No longer recommended. htmllifecycle-experimental.svgoptions: alt=''[Experimental]''[Experimental] Wrap a function with \link[=in_parallel]{in_parallel()} to declare that it should be performed in parallel. See \link[=in_parallel]{in_parallel()} for more details. Use of ... is not permitted in this context.'
+  .x: A list or atomic vector.
+returns: A vector the same length as .x.
+examples:
+- code: imap_chr(sample(10), paste)
+- code: 'imap_chr(sample(10), \(x, idx) paste0(idx, ": ", x))'
+- code: 'iwalk(mtcars, \(x, idx) cat(idx, ": ", median(x), "\n", sep = ""))'
+---
+kind: function
+name: imap_lgl
+exported: true
+signature: imap_lgl(.x, .f, ...)
+---
+kind: function
+name: imap_chr
+exported: true
+signature: imap_chr(.x, .f, ...)
+---
+kind: function
+name: imap_int
+exported: true
+signature: imap_int(.x, .f, ...)
+---
+kind: function
+name: imap_dbl
+exported: true
+signature: imap_dbl(.x, .f, ...)
+---
+kind: function
+name: imap_vec
+exported: true
+signature: imap_vec(.x, .f, ...)
+---
+kind: function
+name: iwalk
+exported: true
+signature: iwalk(.x, .f, ...)
+---
+kind: function
+name: compose
+exported: true
+signature: compose(..., .dir = c("backward", "forward"))
+arguments:
+  '...': Functions to apply in order (from right to left by default). Formulas are converted to functions in the usual way. [rlang:dyn-dots]Dynamic dots are supported. In particular, if your functions are stored in a list, you can splice that in with !!!.
+  .dir: If "backward" (the default), the functions are called in the reverse order, from right to left, as is conventional in mathematics. If "forward", they are called from left to right.
+returns: A function
+examples:
+- code: not_null <- compose(`!`, is.null)
+- code: not_null(4)
+- code: not_null(NULL)
+---
+kind: function
+name: lift
+exported: true
+signature: lift(..f, ..., .unnamed = FALSE)
+arguments:
+  '...': Default arguments for ..f. These will be evaluated only once, when the lifting factory is called.
+  ..f: A function to lift.
+  .type: 'Can be a vector mold specifying both the type and the length of the vectors to be concatenated, such as numeric(1) or integer(4). Alternatively, it can be a string describing the type, one of: "logical", "integer", "double", "complex", "character" or "raw".'
+  .unnamed: If TRUE, ld or lv will not name the parameters in the lifted function signature. This prevents matching of arguments by name and match by position instead.
+returns: A function.
+examples:
+- code: x <- list(x = c(1:100, NA, 1000), na.rm = TRUE, trim = 0.9)
+- code: lift_dl(mean)(x)
+- code: lift(mean)(x)
+---
+kind: function
+name: lift_dv
+exported: true
+signature: lift_dv(..f, ..., .unnamed = FALSE)
+---
+kind: function
+name: lift_vl
+exported: true
+signature: lift_vl(..f, ..., .type)
+---
+kind: function
+name: lift_vd
+exported: true
+signature: lift_vd(..f, ..., .type)
+---
+kind: function
+name: lift_ld
+exported: true
+signature: lift_ld(..f, ...)
+---
+kind: function
+name: lift_lv
+exported: true
+signature: lift_lv(..f, ...)
+---
+kind: function
+name: prepend
+exported: true
+signature: prepend(x, values, before = NULL)
+arguments:
+  before: a subscript, before which the values are to be appended. If NULL, values will be appended at the beginning even for x of length 0.
+  values: to be included in the modified vector.
+  x: the vector to be modified.
+returns: A merged vector.
+examples:
+- code: x <- as.list(1:3)
+- code: x |> append("a")
+- code: x |> prepend("a")
+---
+kind: function
+name: rate_delay
+exported: true
+signature: rate_delay(pause = 1, max_times = Inf)
+---
+kind: function
+name: rate_backoff
+exported: true
+signature: rate_backoff(pause_base = 1,pause_cap = 60,pause_min = 1,max_times = 3,jitter = TRUE)
+---
+kind: function
+name: is_rate
+exported: true
+signature: is_rate(x)
+---
+kind: function
+name: rate_sleep
+exported: true
+signature: rate_sleep(rate, quiet = TRUE)
+arguments:
+  quiet: If FALSE, prints a message displaying how long until the next request.
+  rate: A [=rate_backoff]rate object determining the waiting time.
+---
+kind: function
+name: rate_reset
+exported: true
+signature: rate_reset(rate)
+---
+kind: function
+name: map_if
+exported: true
+signature: map_if(.x, .p, .f, ..., .else = NULL)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .at: 'A logical, integer, or character vector giving the elements to select. Alternatively, a function that takes a vector of names, and returns a logical, integer, or character vector of elements to select. htmllifecycle-deprecated.svgoptions: alt=''[Deprecated]''[Deprecated]: if the tidyselect package is installed, you can use vars() and tidyselect helpers to select elements.'
+  .else: A function applied to elements of .x for which .p returns FALSE.
+  .f: 'A function, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. Use .x to refer to the first argument. No longer recommended. A string, integer, or list, e.g. "idx", 1, or list("idx", 1) which are shorthand for \\(x) pluck(x, "idx"), \\(x) pluck(x, 1), and \\(x) pluck(x, "idx", 1) respectively. Optionally supply .default to set a default value if the indexed element is NULL or does not exist. htmllifecycle-experimental.svgoptions: alt=''[Experimental]''[Experimental] Wrap a function with \link[=in_parallel]{in_parallel()} to declare that it should be performed in parallel. See \link[=in_parallel]{in_parallel()} for more details. Use of ... is not permitted in this context.'
+  .p: A single predicate function, a formula describing such a predicate function, or a logical vector of the same length as .x. Alternatively, if the elements of .x are themselves lists of objects, a string indicating the name of a logical element in the inner lists. Only those elements where .p evaluates to TRUE will be modified.
+  .progress: Whether to show a progress bar. Use TRUE to turn on a basic progress bar, use a string to give it a name, or see progress_bars for more details.
+  .x: A list or atomic vector.
+examples:
+- code: iris |> map_if(is.factor, as.character) |> str()
+- code: iris |> map_if(is.factor, as.character, .else = as.integer) |> str()
+- code: iris |> map_at(c(4, 5), is.numeric) |> str()
+---
+kind: function
+name: map_at
+exported: true
+signature: map_at(.x, .at, .f, ..., .progress = FALSE)
+---
+kind: function
+name: list_along
+exported: true
+signature: list_along(x)
+---
+kind: function
+name: insistently
+exported: true
+signature: insistently(f, rate = rate_backoff(), quiet = TRUE)
+arguments:
+  f: 'A function to modify, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. No longer recommended.'
+  quiet: Hide errors (TRUE, the default), or display them as they occur?
+  rate: A [=rate-helpers]rate object. Defaults to jittered exponential backoff.
+returns: A function that takes the same arguments as .f, but returns a different value, as described above.
+examples:
+- code: rate <- rate_delay(0.1)
+- code: |-
+    risky_runif <- function(lo = 0, hi = 1) {
+    y <- runif(1, lo, hi)
+- code: |-
+    if(y < 0.9) {
+    stop(y, " is too small")
+---
+kind: function
+name: detect
+exported: true
+signature: detect(.x,.f,...,.dir = c("forward", "backward"),.default = NULL)
+arguments:
+  '...': Additional arguments passed on to .p.
+  .default: The value returned when nothing is detected.
+  .dir: If "forward", the default, starts at the beginning of the vector and move towards the end; if "backward", starts at the end of the vector and moves towards the beginning.
+  .f: 'A function, specified in one of the following ways: A named function, e.g. mean. An anonymous function, e.g. \\(x) x + 1 or function(x) x + 1. A formula, e.g. ~ .x + 1. Use .x to refer to the first argument. No longer recommended. A string, integer, or list, e.g. "idx", 1, or list("idx", 1) which are shorthand for \\(x) pluck(x, "idx"), \\(x) pluck(x, 1), and \\(x) pluck(x, "idx", 1) respectively. Optionally supply .default to set a default value if the indexed element is NULL or does not exist.'
+  .x: A list or vector.
+returns: detect the value of the first item that matches the predicate; detect_index the position of the matching item. If not found, detect returns NULL and detect_index returns 0.
+examples:
+- code: is_even <- function(x) x \%\% 2 == 0
+- code: 3:10 |> detect(is_even)
+- code: 3:10 |> detect_index(is_even)
+---
+kind: function
+name: detect_index
+exported: true
+signature: detect_index(.x, .f, ..., .dir = c("forward", "backward"))
+---
+kind: function
+name: has_element
+exported: true
+signature: has_element(.x, .y)
+arguments:
+  .x: A list or atomic vector.
+  .y: Object to test for
+examples:
+- code: x <- list(1:10, 5, 9.9)
+- code: x |> has_element(1:10)
+- code: x |> has_element(3)
+---
+kind: function
+name: rerun
+exported: true
+signature: rerun(.n, ...)
+arguments:
+  '...': Expressions to re-run.
+  .n: Number of times to run expressions
+returns: 'A list of length .n. Each element of ... will be re-run once for each .n. There is one special case: if there''s a single unnamed input, the second level list will be dropped. In this case, rerun(n, x) behaves like replicate(n, x, simplify = FALSE).'
+examples:
+- code: 5 |> rerun(rnorm(5)) |> str()
+- code: 1:5 |> map(\(i) rnorm(5)) |> str()
+- code: 5 |>
+---
+kind: function
+name: pmap
+exported: true
+signature: pmap(.l, .f, ..., .progress = FALSE)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .f: 'A function, specified in one of the following ways: A named function. An anonymous function, e.g. \\(x, y, z) x + y / z or function(x, y, z) x + y / z A formula, e.g. ~ ..1 + ..2 / ..3. No longer recommended. htmllifecycle-experimental.svgoptions: alt=''[Experimental]''[Experimental] Wrap a function with \link[=in_parallel]{in_parallel()} to declare that it should be performed in parallel. See \link[=in_parallel]{in_parallel()} for more details. Use of ... is not permitted in this context.'
+  .l: A list of vectors. The length of .l determines the number of arguments that .f will be called with. Arguments will be supply by position if unnamed, and by name if named. Vectors of length 1 will be recycled to any length; all other elements must be have the same length. A data frame is an important special case of .l. It will cause .f to be called once for each row.
+  .progress: Whether to show a progress bar. Use TRUE to turn on a basic progress bar, use a string to give it a name, or see progress_bars for more details.
+  .ptype: If NULL, the default, the output type is the common type of the elements of the result. Otherwise, supply a "prototype" giving the desired type of output.
+returns: 'The output length is determined by the maximum length of all elements of .l. The output names are determined by the names of the first element of .l. The output type is determined by the suffix: No suffix: a list; .f() can return anything. _lgl(), _int(), _dbl(), _chr() return a logical, integer, double, or character vector respectively; .f() must return a compatible atomic vector of length 1. _vec() return an atomic or S3 vector, the same type that .f returns. .f can return pretty much any type of vector, as long as it is length 1. pwalk() returns the input .l (invisibly). This makes it easy to use in a pipe. The return value of .f() is ignored. Any errors thrown by .f will be wrapped in an error with class purrr_error_indexed.'
+examples:
+- code: x <- list(1, 1, 1)
+- code: y <- list(10, 20, 30)
+- code: z <- list(100, 200, 300)
+---
+kind: function
+name: pmap_lgl
+exported: true
+signature: pmap_lgl(.l, .f, ..., .progress = FALSE)
+---
+kind: function
+name: pmap_int
+exported: true
+signature: pmap_int(.l, .f, ..., .progress = FALSE)
+---
+kind: function
+name: pmap_dbl
+exported: true
+signature: pmap_dbl(.l, .f, ..., .progress = FALSE)
+---
+kind: function
+name: pmap_chr
+exported: true
+signature: pmap_chr(.l, .f, ..., .progress = FALSE)
+---
+kind: function
+name: pmap_vec
+exported: true
+signature: pmap_vec(.l, .f, ..., .ptype = NULL, .progress = FALSE)
+---
+kind: function
+name: pwalk
+exported: true
+signature: pwalk(.l, .f, ..., .progress = FALSE)
+---
+kind: function
+name: head_while
+exported: true
+signature: head_while(.x, .p, ...)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .p: A single predicate function, a formula describing such a predicate function, or a logical vector of the same length as .x. Alternatively, if the elements of .x are themselves lists of objects, a string indicating the name of a logical element in the inner lists. Only those elements where .p evaluates to TRUE will be modified.
+  .x: A list or atomic vector.
+returns: A vector the same type as .x.
+examples:
+- code: |-
+    pos <- function(x) x >= 0
+    head_while(5:-5, pos)
+- code: tail_while(5:-5, negate(pos))
+- code: |-
+    big <- function(x) x > 100
+    head_while(0:10, big)
+---
+kind: function
+name: tail_while
+exported: true
+signature: tail_while(.x, .p, ...)
+---
+kind: function
+name: rbernoulli
+exported: true
+signature: rbernoulli(n, p = 0.5)
+arguments:
+  n: Number of samples
+  p: Probability of getting TRUE
+returns: A logical vector
+examples:
+- code: rbernoulli(10)
+- code: rbernoulli(100, 0.1)
+---
+kind: function
+name: rdunif
+exported: true
+signature: rdunif(n, b, a = 1)
+arguments:
+  a, b: Range of the distribution (inclusive).
+  n: Number of samples to draw.
+examples:
+- code: table(rdunif(1e3, 10))
+- code: table(rdunif(1e3, 10, -5))
+---
+kind: function
+name: transpose
+exported: true
+signature: transpose(.l, .names = NULL)
+arguments:
+  .l: A list of vectors to transpose. The first element is used as the template; you'll get a warning if a subsequent element has a different length.
+  .names: For efficiency, transpose() bases the return structure on the first component of .l by default. Specify .names to override this.
+returns: A list with indexing transposed compared to .l. transpose() is its own inverse, much like the transpose operation on a matrix. You can get back the original input by transposing it twice.
+examples:
+- code: x <- map(1:5, \(i) list(x = runif(1), y = runif(5)))
+- code: x |> transpose() |> str()
+- code: x |> list_transpose(simplify = FALSE) |> str()
+---
+kind: function
+name: map_raw
+exported: true
+signature: map_raw(.x, .f, ...)
+---
+kind: function
+name: map2_raw
+exported: true
+signature: map2_raw(.x, .y, .f, ...)
+---
+kind: function
+name: imap_raw
+exported: true
+signature: imap_raw(.x, .f, ...)
+---
+kind: function
+name: pmap_raw
+exported: true
+signature: pmap_raw(.l, .f, ...)
+---
+kind: function
+name: flatten_raw
+exported: true
+signature: flatten_raw(.x)
+---
+kind: function
+name: keep
+exported: true
+signature: keep(.x, .p, ...)
+arguments:
+  '...': Additional arguments passed on to .p.
+  .p: 'A predicate function (i.e. a function that returns either TRUE or FALSE) specified in one of the following ways: A named function, e.g. is.character. An anonymous function, e.g. \\(x) all(x < 0) or function(x) all(x < 0). A formula, e.g. ~ all(.x < 0). Use .x to refer to the first argument. No longer recommended.'
+  .x: A list or vector.
+examples:
+- code: |-
+    rep(10, 10) |>
+    map(sample, 5) |>
+    keep(function(x) mean(x) > 6)
+- code: |-
+    rep(10, 10) |>
+    map(sample, 5) |>
+    keep(\(x) mean(x) > 6)
+- code: x <- rerun(5, a = rbernoulli(1), b = sample(10))
+---
+kind: function
+name: discard
+exported: true
+signature: discard(.x, .p, ...)
+---
+kind: function
+name: compact
+exported: true
+signature: compact(.x, .p = identity)
+---
+kind: function
+name: keep_at
+exported: true
+signature: keep_at(x, at)
+arguments:
+  at: 'A logical, integer, or character vector giving the elements to select. Alternatively, a function that takes a vector of names, and returns a logical, integer, or character vector of elements to select. htmllifecycle-deprecated.svgoptions: alt=''[Deprecated]''[Deprecated]: if the tidyselect package is installed, you can use vars() and tidyselect helpers to select elements.'
+  x: A list or atomic vector.
+examples:
+- code: x <- c(a = 1, b = 2, cat = 10, dog = 15, elephant = 5, e = 10)
+- code: x |> keep_at(letters)
+- code: x |> discard_at(letters)
+---
+kind: function
+name: discard_at
+exported: true
+signature: discard_at(x, at)
+---
+kind: function
+name: invoke
+exported: true
+signature: invoke(.f, .x = NULL, ..., .env = NULL)
+arguments:
+  '...': Additional arguments passed to each function.
+  .env: Environment in which \link[=do.call]{do.call()} should evaluate a constructed expression. This only matters if you pass as .f the name of a function rather than its value, or as .x symbols of objects rather than their values.
+  .f: For invoke, a function; for invoke_map a list of functions.
+  .x: For invoke, an argument-list; for invoke_map a list of argument-lists the same length as .f (or length 1). The default argument, list(NULL), will be recycled to the same length as .f, and will call each function with no arguments (apart from any supplied in ....
+examples:
+- code: invoke(runif, list(n = 10))
+- code: invoke(runif, n = 10)
+- code: exec(runif, n = 10)
+---
+kind: function
+name: invoke_map
+exported: true
+signature: invoke_map(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: invoke_map_lgl
+exported: true
+signature: invoke_map_lgl(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: invoke_map_int
+exported: true
+signature: invoke_map_int(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: invoke_map_dbl
+exported: true
+signature: invoke_map_dbl(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: invoke_map_chr
+exported: true
+signature: invoke_map_chr(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: invoke_map_raw
+exported: true
+signature: invoke_map_raw(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: invoke_map_dfr
+exported: true
+signature: invoke_map_dfr(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: invoke_map_dfc
+exported: true
+signature: invoke_map_dfc(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: invoke_map_df
+exported: true
+signature: invoke_map_df(.f, .x = list(NULL), ..., .env = NULL)
+---
+kind: function
+name: reduce
+exported: true
+signature: reduce(.x, .f, ..., .init, .dir = c("forward", "backward"))
+arguments:
+  '...': 'Additional arguments passed on to the reduce function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> reduce(f, 1, 2, collapse = ",") # do: x |> reduce((x, y) f(x, y, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .dir: The direction of reduction as a string, one of "forward" (the default) or "backward". See the section about direction below.
+  .f: For reduce(), a 2-argument function. The function will be passed the accumulated value as the first argument and the "next" value as the second argument. For reduce2(), a 3-argument function. The function will be passed the accumulated value as the first argument, the next value of .x as the second argument, and the next value of .y as the third argument. The reduction terminates early if .f returns a value wrapped in a \link[=done]{done()}.
+  .init: If supplied, will be used as the first value to start the accumulation, rather than using .x[[1]]. This is useful if you want to ensure that reduce returns a correct value when .x is empty. If missing, and .x is empty, will throw an error.
+  .x: A list or atomic vector.
+  .y: For reduce2() an additional argument that is passed to .f. If init is not set, .y should be 1 element shorter than .x.
+examples:
+- code: 1:3 |> reduce(`+`)
+- code: 1:10 |> reduce(`*`)
+- code: reduce(1:10, \(acc, nxt) acc + rnorm(1), .init = 0)
+---
+kind: function
+name: reduce2
+exported: true
+signature: reduce2(.x, .y, .f, ..., .init)
+---
+kind: function
+name: accumulate
+exported: true
+signature: accumulate(.x,.f,...,.init,.dir = c("forward", "backward"),.simplify = NA,.ptype = NULL)
+arguments:
+  '...': 'Additional arguments passed on to the mapped function. We now generally recommend against using ... to pass additional (constant) arguments to .f. Instead use a shorthand anonymous function: html<div class="sourceCode R"># Instead of x |> map(f, 1, 2, collapse = ",") # do: x |> map((x) f(x, 1, 2, collapse = ",")) html</div> This makes it easier to understand which arguments belong to which function and will tend to yield better error messages.'
+  .dir: The direction of accumulation as a string, one of "forward" (the default) or "backward". See the section about direction below.
+  .f: For accumulate() .f is 2-argument function. The function will be passed the accumulated result or initial value as the first argument. The next value in sequence is passed as the second argument. For accumulate2(), a 3-argument function. The function will be passed the accumulated result as the first argument. The next value in sequence from .x is passed as the second argument. The next value in sequence from .y is passed as the third argument. The accumulation terminates early if .f returns a value wrapped in a \link[=done]{done()}.
+  .init: If supplied, will be used as the first value to start the accumulation, rather than using .x[[1]]. This is useful if you want to ensure that reduce returns a correct value when .x is empty. If missing, and .x is empty, will throw an error.
+  .ptype: If simplify is NA or TRUE, optionally supply a vector prototype to enforce the output type.
+  .simplify: If NA, the default, the accumulated list of results is simplified to an atomic vector if possible. If TRUE, the result is simplified, erroring if not possible. If FALSE, the result is not simplified, always returning a list.
+  .x: A list or atomic vector.
+  .y: For accumulate2() .y is the second argument of the pair. It needs to be 1 element shorter than the vector to be accumulated (.x). If .init is set, .y needs to be one element shorted than the concatenation of the initial value and .x.
+returns: A vector the same length of .x with the same names as .x. If .init is supplied, the length is extended by 1. If .x has names, the initial value is given the name ".init", otherwise the returned vector is kept unnamed. If .dir is "forward" (the default), the first element is the initial value (.init if supplied, or the first element of .x) and the last element is the final reduced value. In case of a right accumulation, this order is reversed. The accumulation terminates early if .f returns a value wrapped in a \link[=done]{done()}. If the done box is empty, the last value is used instead and the result is one element shorter (but always includes the initial value, even when terminating at the first iteration).
+examples:
+- code: 1:5 |> accumulate(`+`)
+- code: 1:5 |> accumulate(`+`, .dir = "backward")
+- code: 1:5 |> reduce(`+`)
+---
+kind: function
+name: accumulate2
+exported: true
+signature: accumulate2(.x, .y, .f, ..., .init, .simplify = NA, .ptype = NULL)

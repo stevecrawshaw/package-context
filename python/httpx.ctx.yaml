@@ -1,0 +1,2936 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the Python package 'httpx'. Use this context to write correct code using httpx functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: httpx
+version: 0.28.1
+language: Python
+description: Handlers for Content-Encoding.
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, headers: HeaderTypes | None = None, encoding: str | None = None)'
+arguments:
+  encoding: str | None
+  headers: HeaderTypes | None
+return_type: None
+---
+kind: function
+name: encoding
+exported: true
+signature: encoding(self)
+purpose: Header encoding is mandated as ascii, but we allow fallbacks to utf-8
+return_type: str
+---
+kind: function
+name: encoding
+exported: true
+signature: 'encoding(self, value: str)'
+arguments:
+  value: str
+return_type: None
+---
+kind: function
+name: raw
+exported: true
+signature: raw(self)
+purpose: Returns a list of the raw header items, as byte pairs.
+return_type: list[tuple[bytes, bytes]]
+---
+kind: function
+name: keys
+exported: true
+signature: keys(self)
+return_type: typing.KeysView[str]
+---
+kind: function
+name: values
+exported: true
+signature: values(self)
+return_type: typing.ValuesView[str]
+---
+kind: function
+name: items
+exported: true
+signature: items(self)
+purpose: Return `(key, value)` items of headers. Concatenate headers
+return_type: typing.ItemsView[str, str]
+---
+kind: function
+name: multi_items
+exported: true
+signature: multi_items(self)
+purpose: Return a list of `(key, value)` pairs of headers. Allow multiple
+return_type: list[tuple[str, str]]
+---
+kind: function
+name: get
+exported: true
+signature: 'get(self, key: str, default: typing.Any = None)'
+purpose: Return a header value. If multiple occurrences of the header occur
+arguments:
+  default: typing.Any
+  key: str
+return_type: typing.Any
+---
+kind: function
+name: get_list
+exported: true
+signature: 'get_list(self, key: str, split_commas: bool = False)'
+purpose: Return a list of all header values for a given key.
+arguments:
+  key: str
+  split_commas: bool
+return_type: list[str]
+---
+kind: function
+name: update
+exported: true
+signature: 'update(self, headers: HeaderTypes | None = None)'
+arguments:
+  headers: HeaderTypes | None
+return_type: None
+---
+kind: function
+name: copy
+exported: true
+signature: copy(self)
+return_type: Headers
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, method: str, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, stream: SyncByteStream | AsyncByteStream | None = None, extensions: RequestExtensions | None = None)'
+arguments:
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  method: str
+  params: QueryParamTypes | None
+  stream: SyncByteStream | AsyncByteStream | None
+  url: URL | str
+return_type: None
+---
+kind: function
+name: content
+exported: true
+signature: content(self)
+return_type: bytes
+---
+kind: function
+name: read
+exported: true
+signature: read(self)
+purpose: Read and return the request content.
+return_type: bytes
+---
+kind: function
+name: aread
+exported: true
+signature: aread(self)
+purpose: Read and return the request content.
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, status_code: int, headers: HeaderTypes | None = None, content: ResponseContent | None = None, text: str | None = None, html: str | None = None, json: typing.Any = None, stream: SyncByteStream | AsyncByteStream | None = None, request: Request | None = None, extensions: ResponseExtensions | None = None, history: list[Response] | None = None, default_encoding: str | typing.Callable[[bytes], str] = ''utf-8'')'
+arguments:
+  content: ResponseContent | None
+  default_encoding: str | typing.Callable[[bytes], str]
+  extensions: ResponseExtensions | None
+  headers: HeaderTypes | None
+  history: list[Response] | None
+  html: str | None
+  json: typing.Any
+  request: Request | None
+  status_code: int
+  stream: SyncByteStream | AsyncByteStream | None
+  text: str | None
+return_type: None
+---
+kind: function
+name: elapsed
+exported: true
+signature: elapsed(self)
+purpose: Returns the time taken for the complete request/response
+return_type: datetime.timedelta
+---
+kind: function
+name: elapsed
+exported: true
+signature: 'elapsed(self, elapsed: datetime.timedelta)'
+arguments:
+  elapsed: datetime.timedelta
+return_type: None
+---
+kind: function
+name: request
+exported: true
+signature: request(self)
+purpose: Returns the request instance associated to the current response.
+return_type: Request
+---
+kind: function
+name: request
+exported: true
+signature: 'request(self, value: Request)'
+arguments:
+  value: Request
+return_type: None
+---
+kind: function
+name: http_version
+exported: true
+signature: http_version(self)
+return_type: str
+---
+kind: function
+name: reason_phrase
+exported: true
+signature: reason_phrase(self)
+return_type: str
+---
+kind: function
+name: url
+exported: true
+signature: url(self)
+purpose: Returns the URL for which the request was made.
+return_type: URL
+---
+kind: function
+name: content
+exported: true
+signature: content(self)
+return_type: bytes
+---
+kind: function
+name: text
+exported: true
+signature: text(self)
+return_type: str
+---
+kind: function
+name: encoding
+exported: true
+signature: encoding(self)
+purpose: Return an encoding to use for decoding the byte content into text.
+return_type: str | None
+---
+kind: function
+name: encoding
+exported: true
+signature: 'encoding(self, value: str)'
+purpose: Set the encoding to use for decoding the byte content into text.
+arguments:
+  value: str
+return_type: None
+---
+kind: function
+name: charset_encoding
+exported: true
+signature: charset_encoding(self)
+purpose: Return the encoding, as specified by the Content-Type header.
+return_type: str | None
+---
+kind: function
+name: is_informational
+exported: true
+signature: is_informational(self)
+purpose: A property which is `True` for 1xx status codes, `False` otherwise.
+return_type: bool
+---
+kind: function
+name: is_success
+exported: true
+signature: is_success(self)
+purpose: A property which is `True` for 2xx status codes, `False` otherwise.
+return_type: bool
+---
+kind: function
+name: is_redirect
+exported: true
+signature: is_redirect(self)
+purpose: A property which is `True` for 3xx status codes, `False` otherwise.
+return_type: bool
+---
+kind: function
+name: is_client_error
+exported: true
+signature: is_client_error(self)
+purpose: A property which is `True` for 4xx status codes, `False` otherwise.
+return_type: bool
+---
+kind: function
+name: is_server_error
+exported: true
+signature: is_server_error(self)
+purpose: A property which is `True` for 5xx status codes, `False` otherwise.
+return_type: bool
+---
+kind: function
+name: is_error
+exported: true
+signature: is_error(self)
+purpose: A property which is `True` for 4xx and 5xx status codes, `False` otherwise.
+return_type: bool
+---
+kind: function
+name: has_redirect_location
+exported: true
+signature: has_redirect_location(self)
+purpose: Returns True for 3xx responses with a properly formed URL redirection,
+return_type: bool
+---
+kind: function
+name: raise_for_status
+exported: true
+signature: raise_for_status(self)
+purpose: Raise the `HTTPStatusError` if one occurred.
+return_type: Response
+---
+kind: function
+name: json
+exported: true
+signature: json(self, **kwargs)
+return_type: typing.Any
+---
+kind: function
+name: cookies
+exported: true
+signature: cookies(self)
+return_type: Cookies
+---
+kind: function
+name: links
+exported: true
+signature: links(self)
+purpose: Returns the parsed header links of the response, if any
+return_type: dict[str | None, dict[str, str]]
+---
+kind: function
+name: num_bytes_downloaded
+exported: true
+signature: num_bytes_downloaded(self)
+return_type: int
+---
+kind: function
+name: read
+exported: true
+signature: read(self)
+purpose: Read and return the response content.
+return_type: bytes
+---
+kind: function
+name: iter_bytes
+exported: true
+signature: 'iter_bytes(self, chunk_size: int | None = None)'
+purpose: A byte-iterator over the decoded response content.
+arguments:
+  chunk_size: int | None
+return_type: typing.Iterator[bytes]
+---
+kind: function
+name: iter_text
+exported: true
+signature: 'iter_text(self, chunk_size: int | None = None)'
+purpose: A str-iterator over the decoded response content
+arguments:
+  chunk_size: int | None
+return_type: typing.Iterator[str]
+---
+kind: function
+name: iter_lines
+exported: true
+signature: iter_lines(self)
+return_type: typing.Iterator[str]
+---
+kind: function
+name: iter_raw
+exported: true
+signature: 'iter_raw(self, chunk_size: int | None = None)'
+purpose: A byte-iterator over the raw response content.
+arguments:
+  chunk_size: int | None
+return_type: typing.Iterator[bytes]
+---
+kind: function
+name: close
+exported: true
+signature: close(self)
+purpose: Close the response and release the connection.
+return_type: None
+---
+kind: function
+name: aread
+exported: true
+signature: aread(self)
+purpose: Read and return the response content.
+return_type: bytes
+---
+kind: function
+name: aiter_bytes
+exported: true
+signature: 'aiter_bytes(self, chunk_size: int | None = None)'
+purpose: A byte-iterator over the decoded response content.
+arguments:
+  chunk_size: int | None
+return_type: typing.AsyncIterator[bytes]
+---
+kind: function
+name: aiter_text
+exported: true
+signature: 'aiter_text(self, chunk_size: int | None = None)'
+purpose: A str-iterator over the decoded response content
+arguments:
+  chunk_size: int | None
+return_type: typing.AsyncIterator[str]
+---
+kind: function
+name: aiter_lines
+exported: true
+signature: aiter_lines(self)
+return_type: typing.AsyncIterator[str]
+---
+kind: function
+name: aiter_raw
+exported: true
+signature: 'aiter_raw(self, chunk_size: int | None = None)'
+purpose: A byte-iterator over the raw response content.
+arguments:
+  chunk_size: int | None
+return_type: typing.AsyncIterator[bytes]
+---
+kind: function
+name: aclose
+exported: true
+signature: aclose(self)
+purpose: Close the response and release the connection.
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, cookies: CookieTypes | None = None)'
+arguments:
+  cookies: CookieTypes | None
+return_type: None
+---
+kind: function
+name: extract_cookies
+exported: true
+signature: 'extract_cookies(self, response: Response)'
+purpose: Loads any cookies based on the response `Set-Cookie` headers.
+arguments:
+  response: Response
+return_type: None
+---
+kind: function
+name: set_cookie_header
+exported: true
+signature: 'set_cookie_header(self, request: Request)'
+purpose: Sets an appropriate 'Cookie:' HTTP header on the `Request`.
+arguments:
+  request: Request
+return_type: None
+---
+kind: function
+name: set
+exported: true
+signature: 'set(self, name: str, value: str, domain: str = '''', path: str = ''/'')'
+purpose: Set a cookie value by name. May optionally include domain and path.
+arguments:
+  domain: str
+  name: str
+  path: str
+  value: str
+return_type: None
+---
+kind: function
+name: get
+exported: true
+signature: 'get(self, name: str, default: str | None = None, domain: str | None = None, path: str | None = None)'
+purpose: Get a cookie by name. May optionally include domain and path
+arguments:
+  default: str | None
+  domain: str | None
+  name: str
+  path: str | None
+return_type: str | None
+---
+kind: function
+name: delete
+exported: true
+signature: 'delete(self, name: str, domain: str | None = None, path: str | None = None)'
+purpose: Delete a cookie by name. May optionally include domain and path
+arguments:
+  domain: str | None
+  name: str
+  path: str | None
+return_type: None
+---
+kind: function
+name: clear
+exported: true
+signature: 'clear(self, domain: str | None = None, path: str | None = None)'
+purpose: Delete all cookies. Optionally include a domain and path in
+arguments:
+  domain: str | None
+  path: str | None
+return_type: None
+---
+kind: function
+name: update
+exported: true
+signature: 'update(self, cookies: CookieTypes | None = None)'
+arguments:
+  cookies: CookieTypes | None
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, request: Request)'
+arguments:
+  request: Request
+return_type: None
+---
+kind: function
+name: add_unredirected_header
+exported: true
+signature: 'add_unredirected_header(self, key: str, value: str)'
+arguments:
+  key: str
+  value: str
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, response: Response)'
+arguments:
+  response: Response
+return_type: None
+---
+kind: function
+name: info
+exported: true
+signature: info(self)
+return_type: email.message.Message
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, data: bytes)'
+arguments:
+  data: bytes
+return_type: bytes
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: bytes
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, data: bytes)'
+arguments:
+  data: bytes
+return_type: bytes
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, data: bytes)'
+arguments:
+  data: bytes
+return_type: bytes
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, data: bytes)'
+arguments:
+  data: bytes
+return_type: bytes
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, data: bytes)'
+arguments:
+  data: bytes
+return_type: bytes
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, data: bytes)'
+arguments:
+  data: bytes
+return_type: bytes
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, children: typing.Sequence[ContentDecoder])'
+purpose: '''children'' should be a sequence of decoders in the order in which'
+arguments:
+  children: typing.Sequence[ContentDecoder]
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, data: bytes)'
+arguments:
+  data: bytes
+return_type: bytes
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, chunk_size: int | None = None)'
+arguments:
+  chunk_size: int | None
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, content: bytes)'
+arguments:
+  content: bytes
+return_type: list[bytes]
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: list[bytes]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, chunk_size: int | None = None)'
+arguments:
+  chunk_size: int | None
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, content: str)'
+arguments:
+  content: str
+return_type: list[str]
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: list[str]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, encoding: str = ''utf-8'')'
+arguments:
+  encoding: str
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, data: bytes)'
+arguments:
+  data: bytes
+return_type: str
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: decode
+exported: true
+signature: 'decode(self, text: str)'
+arguments:
+  text: str
+return_type: list[str]
+---
+kind: function
+name: flush
+exported: true
+signature: flush(self)
+return_type: list[str]
+---
+kind: function
+name: print_help
+exported: true
+signature: print_help()
+return_type: None
+---
+kind: function
+name: get_lexer_for_response
+exported: true
+signature: 'get_lexer_for_response(response: Response)'
+arguments:
+  response: Response
+return_type: str
+---
+kind: function
+name: format_request_headers
+exported: true
+signature: 'format_request_headers(request: httpcore.Request, http2: bool = False)'
+arguments:
+  http2: bool
+  request: httpcore.Request
+return_type: str
+---
+kind: function
+name: format_response_headers
+exported: true
+signature: 'format_response_headers(http_version: bytes, status: int, reason_phrase: bytes | None, headers: list[tuple[bytes, bytes]])'
+arguments:
+  headers: list[tuple[bytes, bytes]]
+  http_version: bytes
+  reason_phrase: bytes | None
+  status: int
+return_type: str
+---
+kind: function
+name: print_request_headers
+exported: true
+signature: 'print_request_headers(request: httpcore.Request, http2: bool = False)'
+arguments:
+  http2: bool
+  request: httpcore.Request
+return_type: None
+---
+kind: function
+name: print_response_headers
+exported: true
+signature: 'print_response_headers(http_version: bytes, status: int, reason_phrase: bytes | None, headers: list[tuple[bytes, bytes]])'
+arguments:
+  headers: list[tuple[bytes, bytes]]
+  http_version: bytes
+  reason_phrase: bytes | None
+  status: int
+return_type: None
+---
+kind: function
+name: print_response
+exported: true
+signature: 'print_response(response: Response)'
+arguments:
+  response: Response
+return_type: None
+---
+kind: function
+name: format_certificate
+exported: true
+signature: 'format_certificate(cert: _PeerCertRetDictType)'
+arguments:
+  cert: _PeerCertRetDictType
+return_type: str
+---
+kind: function
+name: trace
+exported: true
+signature: 'trace(name: str, info: typing.Mapping[str, typing.Any], verbose: bool = False)'
+arguments:
+  info: typing.Mapping[str, typing.Any]
+  name: str
+  verbose: bool
+return_type: None
+---
+kind: function
+name: download_response
+exported: true
+signature: 'download_response(response: Response, download: typing.BinaryIO)'
+arguments:
+  download: typing.BinaryIO
+  response: Response
+return_type: None
+---
+kind: function
+name: validate_json
+exported: true
+signature: 'validate_json(ctx: click.Context, param: click.Option | click.Parameter, value: typing.Any)'
+arguments:
+  ctx: click.Context
+  param: click.Option | click.Parameter
+  value: typing.Any
+return_type: typing.Any
+---
+kind: function
+name: validate_auth
+exported: true
+signature: 'validate_auth(ctx: click.Context, param: click.Option | click.Parameter, value: typing.Any)'
+arguments:
+  ctx: click.Context
+  param: click.Option | click.Parameter
+  value: typing.Any
+return_type: typing.Any
+---
+kind: function
+name: handle_help
+exported: true
+signature: 'handle_help(ctx: click.Context, param: click.Option | click.Parameter, value: typing.Any)'
+arguments:
+  ctx: click.Context
+  param: click.Option | click.Parameter
+  value: typing.Any
+return_type: None
+---
+kind: function
+name: main
+exported: true
+signature: 'main(url: str, method: str, params: list[tuple[str, str]], content: str, data: list[tuple[str, str]], files: list[tuple[str, click.File]], json: str, headers: list[tuple[str, str]], cookies: list[tuple[str, str]], auth: tuple[str, str] | None, proxy: str, timeout: float, follow_redirects: bool, verify: bool, http2: bool, download: typing.BinaryIO | None, verbose: bool)'
+purpose: An HTTP command line client.
+arguments:
+  auth: tuple[str, str] | None
+  content: str
+  cookies: list[tuple[str, str]]
+  data: list[tuple[str, str]]
+  download: typing.BinaryIO | None
+  files: list[tuple[str, click.File]]
+  follow_redirects: bool
+  headers: list[tuple[str, str]]
+  http2: bool
+  json: str
+  method: str
+  params: list[tuple[str, str]]
+  proxy: str
+  timeout: float
+  url: str
+  verbose: bool
+  verify: bool
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, url: URL | str = '''', **kwargs)'
+arguments:
+  url: URL | str
+return_type: None
+---
+kind: function
+name: scheme
+exported: true
+signature: scheme(self)
+purpose: The URL scheme, such as "http", "https".
+return_type: str
+---
+kind: function
+name: raw_scheme
+exported: true
+signature: raw_scheme(self)
+purpose: The raw bytes representation of the URL scheme, such as b"http", b"https".
+return_type: bytes
+---
+kind: function
+name: userinfo
+exported: true
+signature: userinfo(self)
+purpose: The URL userinfo as a raw bytestring.
+return_type: bytes
+---
+kind: function
+name: username
+exported: true
+signature: username(self)
+purpose: The URL username as a string, with URL decoding applied.
+return_type: str
+---
+kind: function
+name: password
+exported: true
+signature: password(self)
+purpose: The URL password as a string, with URL decoding applied.
+return_type: str
+---
+kind: function
+name: host
+exported: true
+signature: host(self)
+purpose: The URL host as a string.
+return_type: str
+---
+kind: function
+name: raw_host
+exported: true
+signature: raw_host(self)
+purpose: The raw bytes representation of the URL host.
+return_type: bytes
+---
+kind: function
+name: port
+exported: true
+signature: port(self)
+purpose: The URL port as an integer.
+return_type: int | None
+---
+kind: function
+name: netloc
+exported: true
+signature: netloc(self)
+purpose: Either `<host>` or `<host>:<port>` as bytes.
+return_type: bytes
+---
+kind: function
+name: path
+exported: true
+signature: path(self)
+purpose: The URL path as a string. Excluding the query string, and URL decoded.
+return_type: str
+---
+kind: function
+name: query
+exported: true
+signature: query(self)
+purpose: The URL query string, as raw bytes, excluding the leading b"?".
+return_type: bytes
+---
+kind: function
+name: params
+exported: true
+signature: params(self)
+purpose: The URL query parameters, neatly parsed and packaged into an immutable
+return_type: QueryParams
+---
+kind: function
+name: raw_path
+exported: true
+signature: raw_path(self)
+purpose: The complete URL path and query string as raw bytes.
+return_type: bytes
+---
+kind: function
+name: fragment
+exported: true
+signature: fragment(self)
+purpose: The URL fragments, as used in HTML anchors.
+return_type: str
+---
+kind: function
+name: is_absolute_url
+exported: true
+signature: is_absolute_url(self)
+purpose: Return `True` for absolute URLs such as 'http://example.com/path',
+return_type: bool
+---
+kind: function
+name: is_relative_url
+exported: true
+signature: is_relative_url(self)
+purpose: Return `False` for absolute URLs such as 'http://example.com/path',
+return_type: bool
+---
+kind: function
+name: copy_with
+exported: true
+signature: copy_with(self, **kwargs)
+purpose: Copy this URL, returning a new URL with some components altered.
+return_type: URL
+---
+kind: function
+name: copy_set_param
+exported: true
+signature: 'copy_set_param(self, key: str, value: typing.Any = None)'
+arguments:
+  key: str
+  value: typing.Any
+return_type: URL
+---
+kind: function
+name: copy_add_param
+exported: true
+signature: 'copy_add_param(self, key: str, value: typing.Any = None)'
+arguments:
+  key: str
+  value: typing.Any
+return_type: URL
+---
+kind: function
+name: copy_remove_param
+exported: true
+signature: 'copy_remove_param(self, key: str)'
+arguments:
+  key: str
+return_type: URL
+---
+kind: function
+name: copy_merge_params
+exported: true
+signature: 'copy_merge_params(self, params: QueryParamTypes)'
+arguments:
+  params: QueryParamTypes
+return_type: URL
+---
+kind: function
+name: join
+exported: true
+signature: 'join(self, url: URL | str)'
+purpose: Return an absolute URL, using this URL as the base.
+arguments:
+  url: URL | str
+return_type: URL
+---
+kind: function
+name: raw
+exported: true
+signature: raw(self)
+return_type: tuple[bytes, bytes, int, bytes]
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self, *args, **kwargs)
+return_type: None
+---
+kind: function
+name: keys
+exported: true
+signature: keys(self)
+purpose: Return all the keys in the query params.
+return_type: typing.KeysView[str]
+---
+kind: function
+name: values
+exported: true
+signature: values(self)
+purpose: Return all the values in the query params. If a key occurs more than once
+return_type: typing.ValuesView[str]
+---
+kind: function
+name: items
+exported: true
+signature: items(self)
+purpose: Return all items in the query params. If a key occurs more than once
+return_type: typing.ItemsView[str, str]
+---
+kind: function
+name: multi_items
+exported: true
+signature: multi_items(self)
+purpose: Return all items in the query params. Allow duplicate keys to occur.
+return_type: list[tuple[str, str]]
+---
+kind: function
+name: get
+exported: true
+signature: 'get(self, key: typing.Any, default: typing.Any = None)'
+purpose: Get a value from the query param for a given key. If the key occurs
+arguments:
+  default: typing.Any
+  key: typing.Any
+return_type: typing.Any
+---
+kind: function
+name: get_list
+exported: true
+signature: 'get_list(self, key: str)'
+purpose: Get all values from the query param for a given key.
+arguments:
+  key: str
+return_type: list[str]
+---
+kind: function
+name: set
+exported: true
+signature: 'set(self, key: str, value: typing.Any = None)'
+purpose: Return a new QueryParams instance, setting the value of a key.
+arguments:
+  key: str
+  value: typing.Any
+return_type: QueryParams
+---
+kind: function
+name: add
+exported: true
+signature: 'add(self, key: str, value: typing.Any = None)'
+purpose: Return a new QueryParams instance, setting or appending the value of a key.
+arguments:
+  key: str
+  value: typing.Any
+return_type: QueryParams
+---
+kind: function
+name: remove
+exported: true
+signature: 'remove(self, key: str)'
+purpose: Return a new QueryParams instance, removing the value of a key.
+arguments:
+  key: str
+return_type: QueryParams
+---
+kind: function
+name: merge
+exported: true
+signature: 'merge(self, params: QueryParamTypes | None = None)'
+purpose: Return a new QueryParams instance, updated with.
+arguments:
+  params: QueryParamTypes | None
+return_type: QueryParams
+---
+kind: function
+name: update
+exported: true
+signature: 'update(self, params: QueryParamTypes | None = None)'
+arguments:
+  params: QueryParamTypes | None
+return_type: None
+---
+kind: function
+name: close
+exported: true
+signature: close(self)
+purpose: Subclasses can override this method to release any network resources
+return_type: None
+---
+kind: function
+name: aclose
+exported: true
+signature: aclose(self)
+return_type: None
+---
+kind: function
+name: get_reason_phrase
+exported: true
+signature: 'get_reason_phrase(cls, value: int)'
+arguments:
+  value: int
+return_type: str
+---
+kind: function
+name: is_informational
+exported: true
+signature: 'is_informational(cls, value: int)'
+purpose: Returns `True` for 1xx status codes, `False` otherwise.
+arguments:
+  value: int
+return_type: bool
+---
+kind: function
+name: is_success
+exported: true
+signature: 'is_success(cls, value: int)'
+purpose: Returns `True` for 2xx status codes, `False` otherwise.
+arguments:
+  value: int
+return_type: bool
+---
+kind: function
+name: is_redirect
+exported: true
+signature: 'is_redirect(cls, value: int)'
+purpose: Returns `True` for 3xx status codes, `False` otherwise.
+arguments:
+  value: int
+return_type: bool
+---
+kind: function
+name: is_client_error
+exported: true
+signature: 'is_client_error(cls, value: int)'
+purpose: Returns `True` for 4xx status codes, `False` otherwise.
+arguments:
+  value: int
+return_type: bool
+---
+kind: function
+name: is_server_error
+exported: true
+signature: 'is_server_error(cls, value: int)'
+purpose: Returns `True` for 5xx status codes, `False` otherwise.
+arguments:
+  value: int
+return_type: bool
+---
+kind: function
+name: is_error
+exported: true
+signature: 'is_error(cls, value: int)'
+purpose: Returns `True` for 4xx or 5xx status codes, `False` otherwise.
+arguments:
+  value: int
+return_type: bool
+---
+kind: function
+name: main
+exported: true
+signature: main()
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, stream: SyncByteStream, response: Response, start: float)'
+arguments:
+  response: Response
+  start: float
+  stream: SyncByteStream
+return_type: None
+---
+kind: function
+name: close
+exported: true
+signature: close(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, stream: AsyncByteStream, response: Response, start: float)'
+arguments:
+  response: Response
+  start: float
+  stream: AsyncByteStream
+return_type: None
+---
+kind: function
+name: aclose
+exported: true
+signature: aclose(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, auth: AuthTypes | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, follow_redirects: bool = False, max_redirects: int = DEFAULT_MAX_REDIRECTS, event_hooks: None | typing.Mapping[str, list[EventHook]] = None, base_url: URL | str = '''', trust_env: bool = True, default_encoding: str | typing.Callable[[bytes], str] = ''utf-8'')'
+arguments:
+  auth: AuthTypes | None
+  base_url: URL | str
+  cookies: CookieTypes | None
+  default_encoding: str | typing.Callable[[bytes], str]
+  event_hooks: None | typing.Mapping[str, list[EventHook]]
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  max_redirects: int
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+return_type: None
+---
+kind: function
+name: is_closed
+exported: true
+signature: is_closed(self)
+purpose: Check if the client being closed
+return_type: bool
+---
+kind: function
+name: trust_env
+exported: true
+signature: trust_env(self)
+return_type: bool
+---
+kind: function
+name: timeout
+exported: true
+signature: timeout(self)
+return_type: Timeout
+---
+kind: function
+name: timeout
+exported: true
+signature: 'timeout(self, timeout: TimeoutTypes)'
+arguments:
+  timeout: TimeoutTypes
+return_type: None
+---
+kind: function
+name: event_hooks
+exported: true
+signature: event_hooks(self)
+return_type: dict[str, list[EventHook]]
+---
+kind: function
+name: event_hooks
+exported: true
+signature: 'event_hooks(self, event_hooks: dict[str, list[EventHook]])'
+arguments:
+  event_hooks: dict[str, list[EventHook]]
+return_type: None
+---
+kind: function
+name: auth
+exported: true
+signature: auth(self)
+purpose: Authentication class used when none is passed at the request-level.
+return_type: Auth | None
+---
+kind: function
+name: auth
+exported: true
+signature: 'auth(self, auth: AuthTypes)'
+arguments:
+  auth: AuthTypes
+return_type: None
+---
+kind: function
+name: base_url
+exported: true
+signature: base_url(self)
+purpose: Base URL to use when sending requests with relative URLs.
+return_type: URL
+---
+kind: function
+name: base_url
+exported: true
+signature: 'base_url(self, url: URL | str)'
+arguments:
+  url: URL | str
+return_type: None
+---
+kind: function
+name: headers
+exported: true
+signature: headers(self)
+purpose: HTTP headers to include when sending requests.
+return_type: Headers
+---
+kind: function
+name: headers
+exported: true
+signature: 'headers(self, headers: HeaderTypes)'
+arguments:
+  headers: HeaderTypes
+return_type: None
+---
+kind: function
+name: cookies
+exported: true
+signature: cookies(self)
+purpose: Cookie values to include when sending requests.
+return_type: Cookies
+---
+kind: function
+name: cookies
+exported: true
+signature: 'cookies(self, cookies: CookieTypes)'
+arguments:
+  cookies: CookieTypes
+return_type: None
+---
+kind: function
+name: params
+exported: true
+signature: params(self)
+purpose: Query parameters to include in the URL when sending requests.
+return_type: QueryParams
+---
+kind: function
+name: params
+exported: true
+signature: 'params(self, params: QueryParamTypes)'
+arguments:
+  params: QueryParamTypes
+return_type: None
+---
+kind: function
+name: build_request
+exported: true
+signature: 'build_request(self, method: str, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Build and return a request instance.
+arguments:
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  method: str
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Request
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, auth: AuthTypes | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, verify: ssl.SSLContext | str | bool = True, cert: CertTypes | None = None, trust_env: bool = True, http1: bool = True, http2: bool = False, proxy: ProxyTypes | None = None, mounts: None | typing.Mapping[str, BaseTransport | None] = None, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, follow_redirects: bool = False, limits: Limits = DEFAULT_LIMITS, max_redirects: int = DEFAULT_MAX_REDIRECTS, event_hooks: None | typing.Mapping[str, list[EventHook]] = None, base_url: URL | str = '''', transport: BaseTransport | None = None, default_encoding: str | typing.Callable[[bytes], str] = ''utf-8'')'
+arguments:
+  auth: AuthTypes | None
+  base_url: URL | str
+  cert: CertTypes | None
+  cookies: CookieTypes | None
+  default_encoding: str | typing.Callable[[bytes], str]
+  event_hooks: None | typing.Mapping[str, list[EventHook]]
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  http1: bool
+  http2: bool
+  limits: Limits
+  max_redirects: int
+  mounts: None | typing.Mapping[str, BaseTransport | None]
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  transport: BaseTransport | None
+  trust_env: bool
+  verify: ssl.SSLContext | str | bool
+return_type: None
+---
+kind: function
+name: request
+exported: true
+signature: 'request(self, method: str, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Build and send a request.
+arguments:
+  auth: AuthTypes | UseClientDefault | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  method: str
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: stream
+exported: true
+signature: 'stream(self, method: str, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Alternative to `httpx.request()` that streams the response body
+arguments:
+  auth: AuthTypes | UseClientDefault | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  method: str
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: typing.Iterator[Response]
+---
+kind: function
+name: send
+exported: true
+signature: 'send(self, request: Request, stream: bool = False, auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT)'
+purpose: Send a request.
+arguments:
+  auth: AuthTypes | UseClientDefault | None
+  follow_redirects: bool | UseClientDefault
+  request: Request
+  stream: bool
+return_type: Response
+---
+kind: function
+name: get
+exported: true
+signature: 'get(self, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `GET` request.
+arguments:
+  auth: AuthTypes | UseClientDefault | None
+  cookies: CookieTypes | None
+  extensions: RequestExtensions | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: options
+exported: true
+signature: 'options(self, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send an `OPTIONS` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  cookies: CookieTypes | None
+  extensions: RequestExtensions | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: head
+exported: true
+signature: 'head(self, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `HEAD` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  cookies: CookieTypes | None
+  extensions: RequestExtensions | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: post
+exported: true
+signature: 'post(self, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `POST` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: put
+exported: true
+signature: 'put(self, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `PUT` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: patch
+exported: true
+signature: 'patch(self, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `PATCH` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: delete
+exported: true
+signature: 'delete(self, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `DELETE` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  cookies: CookieTypes | None
+  extensions: RequestExtensions | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: close
+exported: true
+signature: close(self)
+purpose: Close transport and proxies.
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, auth: AuthTypes | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, verify: ssl.SSLContext | str | bool = True, cert: CertTypes | None = None, http1: bool = True, http2: bool = False, proxy: ProxyTypes | None = None, mounts: None | typing.Mapping[str, AsyncBaseTransport | None] = None, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, follow_redirects: bool = False, limits: Limits = DEFAULT_LIMITS, max_redirects: int = DEFAULT_MAX_REDIRECTS, event_hooks: None | typing.Mapping[str, list[EventHook]] = None, base_url: URL | str = '''', transport: AsyncBaseTransport | None = None, trust_env: bool = True, default_encoding: str | typing.Callable[[bytes], str] = ''utf-8'')'
+arguments:
+  auth: AuthTypes | None
+  base_url: URL | str
+  cert: CertTypes | None
+  cookies: CookieTypes | None
+  default_encoding: str | typing.Callable[[bytes], str]
+  event_hooks: None | typing.Mapping[str, list[EventHook]]
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  http1: bool
+  http2: bool
+  limits: Limits
+  max_redirects: int
+  mounts: None | typing.Mapping[str, AsyncBaseTransport | None]
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  transport: AsyncBaseTransport | None
+  trust_env: bool
+  verify: ssl.SSLContext | str | bool
+return_type: None
+---
+kind: function
+name: request
+exported: true
+signature: 'request(self, method: str, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Build and send a request.
+arguments:
+  auth: AuthTypes | UseClientDefault | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  method: str
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: stream
+exported: true
+signature: 'stream(self, method: str, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Alternative to `httpx.request()` that streams the response body
+arguments:
+  auth: AuthTypes | UseClientDefault | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  method: str
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: typing.AsyncIterator[Response]
+---
+kind: function
+name: send
+exported: true
+signature: 'send(self, request: Request, stream: bool = False, auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT)'
+purpose: Send a request.
+arguments:
+  auth: AuthTypes | UseClientDefault | None
+  follow_redirects: bool | UseClientDefault
+  request: Request
+  stream: bool
+return_type: Response
+---
+kind: function
+name: get
+exported: true
+signature: 'get(self, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault | None = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `GET` request.
+arguments:
+  auth: AuthTypes | UseClientDefault | None
+  cookies: CookieTypes | None
+  extensions: RequestExtensions | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: options
+exported: true
+signature: 'options(self, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send an `OPTIONS` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  cookies: CookieTypes | None
+  extensions: RequestExtensions | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: head
+exported: true
+signature: 'head(self, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `HEAD` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  cookies: CookieTypes | None
+  extensions: RequestExtensions | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: post
+exported: true
+signature: 'post(self, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `POST` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: put
+exported: true
+signature: 'put(self, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `PUT` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: patch
+exported: true
+signature: 'patch(self, url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `PATCH` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  extensions: RequestExtensions | None
+  files: RequestFiles | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: delete
+exported: true
+signature: 'delete(self, url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | UseClientDefault = USE_CLIENT_DEFAULT, follow_redirects: bool | UseClientDefault = USE_CLIENT_DEFAULT, timeout: TimeoutTypes | UseClientDefault = USE_CLIENT_DEFAULT, extensions: RequestExtensions | None = None)'
+purpose: Send a `DELETE` request.
+arguments:
+  auth: AuthTypes | UseClientDefault
+  cookies: CookieTypes | None
+  extensions: RequestExtensions | None
+  follow_redirects: bool | UseClientDefault
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  timeout: TimeoutTypes | UseClientDefault
+  url: URL | str
+return_type: Response
+---
+kind: function
+name: aclose
+exported: true
+signature: aclose(self)
+purpose: Close transport and proxies.
+return_type: None
+---
+kind: function
+name: primitive_value_to_str
+exported: true
+signature: 'primitive_value_to_str(value: PrimitiveData)'
+purpose: Coerce a primitive data type into a string value.
+arguments:
+  value: PrimitiveData
+return_type: str
+---
+kind: function
+name: get_environment_proxies
+exported: true
+signature: get_environment_proxies()
+purpose: Gets proxy information from the environment
+return_type: dict[str, str | None]
+---
+kind: function
+name: to_bytes
+exported: true
+signature: 'to_bytes(value: str | bytes, encoding: str = ''utf-8'')'
+arguments:
+  encoding: str
+  value: str | bytes
+return_type: bytes
+---
+kind: function
+name: to_str
+exported: true
+signature: 'to_str(value: str | bytes, encoding: str = ''utf-8'')'
+arguments:
+  encoding: str
+  value: str | bytes
+return_type: str
+---
+kind: function
+name: to_bytes_or_str
+exported: true
+signature: 'to_bytes_or_str(value: str, match_type_of: typing.AnyStr)'
+arguments:
+  match_type_of: typing.AnyStr
+  value: str
+return_type: typing.AnyStr
+---
+kind: function
+name: unquote
+exported: true
+signature: 'unquote(value: str)'
+arguments:
+  value: str
+return_type: str
+---
+kind: function
+name: peek_filelike_length
+exported: true
+signature: 'peek_filelike_length(stream: typing.Any)'
+purpose: Given a file-like stream object, return its length in number of bytes
+arguments:
+  stream: typing.Any
+return_type: int | None
+---
+kind: function
+name: is_ipv4_hostname
+exported: true
+signature: 'is_ipv4_hostname(hostname: str)'
+arguments:
+  hostname: str
+return_type: bool
+---
+kind: function
+name: is_ipv6_hostname
+exported: true
+signature: 'is_ipv6_hostname(hostname: str)'
+arguments:
+  hostname: str
+return_type: bool
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, pattern: str)'
+arguments:
+  pattern: str
+return_type: None
+---
+kind: function
+name: matches
+exported: true
+signature: 'matches(self, other: URL)'
+arguments:
+  other: URL
+return_type: bool
+---
+kind: function
+name: priority
+exported: true
+signature: priority(self)
+purpose: The priority allows URLPattern instances to be sortable, so that
+return_type: tuple[int, int, int]
+---
+kind: function
+name: request_context
+exported: true
+signature: 'request_context(request: Request | None = None)'
+purpose: A context manager that can be used to attach the given request context
+arguments:
+  request: Request | None
+return_type: typing.Iterator[None]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, message: str)'
+arguments:
+  message: str
+return_type: None
+---
+kind: function
+name: request
+exported: true
+signature: request(self)
+return_type: Request
+---
+kind: function
+name: request
+exported: true
+signature: 'request(self, request: Request)'
+arguments:
+  request: Request
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, message: str, request: Request | None = None)'
+arguments:
+  message: str
+  request: Request | None
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, message: str, request: Request, response: Response)'
+arguments:
+  message: str
+  request: Request
+  response: Response
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, message: str)'
+arguments:
+  message: str
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, message: str)'
+arguments:
+  message: str
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, message: str)'
+arguments:
+  message: str
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: __init__(self)
+return_type: None
+---
+kind: function
+name: encode_content
+exported: true
+signature: 'encode_content(content: str | bytes | Iterable[bytes] | AsyncIterable[bytes])'
+arguments:
+  content: str | bytes | Iterable[bytes] | AsyncIterable[bytes]
+return_type: tuple[dict[str, str], SyncByteStream | AsyncByteStream]
+---
+kind: function
+name: encode_urlencoded_data
+exported: true
+signature: 'encode_urlencoded_data(data: RequestData)'
+arguments:
+  data: RequestData
+return_type: tuple[dict[str, str], ByteStream]
+---
+kind: function
+name: encode_multipart_data
+exported: true
+signature: 'encode_multipart_data(data: RequestData, files: RequestFiles, boundary: bytes | None)'
+arguments:
+  boundary: bytes | None
+  data: RequestData
+  files: RequestFiles
+return_type: tuple[dict[str, str], MultipartStream]
+---
+kind: function
+name: encode_text
+exported: true
+signature: 'encode_text(text: str)'
+arguments:
+  text: str
+return_type: tuple[dict[str, str], ByteStream]
+---
+kind: function
+name: encode_html
+exported: true
+signature: 'encode_html(html: str)'
+arguments:
+  html: str
+return_type: tuple[dict[str, str], ByteStream]
+---
+kind: function
+name: encode_json
+exported: true
+signature: 'encode_json(json: Any)'
+arguments:
+  json: Any
+return_type: tuple[dict[str, str], ByteStream]
+---
+kind: function
+name: encode_request
+exported: true
+signature: 'encode_request(content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: Any | None = None, boundary: bytes | None = None)'
+purpose: Handles encoding the given `content`, `data`, `files`, and `json`,
+arguments:
+  boundary: bytes | None
+  content: RequestContent | None
+  data: RequestData | None
+  files: RequestFiles | None
+  json: Any | None
+return_type: tuple[dict[str, str], SyncByteStream | AsyncByteStream]
+---
+kind: function
+name: encode_response
+exported: true
+signature: 'encode_response(content: ResponseContent | None = None, text: str | None = None, html: str | None = None, json: Any | None = None)'
+purpose: Handles encoding the given `content`, returning a two-tuple of
+arguments:
+  content: ResponseContent | None
+  html: str | None
+  json: Any | None
+  text: str | None
+return_type: tuple[dict[str, str], SyncByteStream | AsyncByteStream]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, stream: bytes)'
+arguments:
+  stream: bytes
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, stream: Iterable[bytes])'
+arguments:
+  stream: Iterable[bytes]
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, stream: AsyncIterable[bytes])'
+arguments:
+  stream: AsyncIterable[bytes]
+return_type: None
+---
+kind: function
+name: get_multipart_boundary_from_content_type
+exported: true
+signature: 'get_multipart_boundary_from_content_type(content_type: bytes | None)'
+arguments:
+  content_type: bytes | None
+return_type: bytes | None
+---
+kind: function
+name: replacer
+exported: true
+signature: 'replacer(match: typing.Match[str])'
+arguments:
+  match: typing.Match[str]
+return_type: str
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, name: str, value: str | bytes | int | float | None)'
+arguments:
+  name: str
+  value: str | bytes | int | float | None
+return_type: None
+---
+kind: function
+name: render_headers
+exported: true
+signature: render_headers(self)
+return_type: bytes
+---
+kind: function
+name: render_data
+exported: true
+signature: render_data(self)
+return_type: bytes
+---
+kind: function
+name: get_length
+exported: true
+signature: get_length(self)
+return_type: int
+---
+kind: function
+name: render
+exported: true
+signature: render(self)
+return_type: typing.Iterator[bytes]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, name: str, value: FileTypes)'
+arguments:
+  name: str
+  value: FileTypes
+return_type: None
+---
+kind: function
+name: get_length
+exported: true
+signature: get_length(self)
+return_type: int | None
+---
+kind: function
+name: render_headers
+exported: true
+signature: render_headers(self)
+return_type: bytes
+---
+kind: function
+name: render_data
+exported: true
+signature: render_data(self)
+return_type: typing.Iterator[bytes]
+---
+kind: function
+name: render
+exported: true
+signature: render(self)
+return_type: typing.Iterator[bytes]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, data: RequestData, files: RequestFiles, boundary: bytes | None = None)'
+arguments:
+  boundary: bytes | None
+  data: RequestData
+  files: RequestFiles
+return_type: None
+---
+kind: function
+name: iter_chunks
+exported: true
+signature: iter_chunks(self)
+return_type: typing.Iterator[bytes]
+---
+kind: function
+name: get_content_length
+exported: true
+signature: get_content_length(self)
+purpose: Return the length of the multipart encoded content, or `None` if
+return_type: int | None
+---
+kind: function
+name: get_headers
+exported: true
+signature: get_headers(self)
+return_type: dict[str, str]
+---
+kind: function
+name: urlparse
+exported: true
+signature: 'urlparse(url: str = '''', **kwargs)'
+arguments:
+  url: str
+return_type: ParseResult
+---
+kind: function
+name: encode_host
+exported: true
+signature: 'encode_host(host: str)'
+arguments:
+  host: str
+return_type: str
+---
+kind: function
+name: normalize_port
+exported: true
+signature: 'normalize_port(port: str | int | None, scheme: str)'
+arguments:
+  port: str | int | None
+  scheme: str
+return_type: int | None
+---
+kind: function
+name: validate_path
+exported: true
+signature: 'validate_path(path: str, has_scheme: bool, has_authority: bool)'
+purpose: Path validation rules that depend on if the URL contains
+arguments:
+  has_authority: bool
+  has_scheme: bool
+  path: str
+return_type: None
+---
+kind: function
+name: normalize_path
+exported: true
+signature: 'normalize_path(path: str)'
+purpose: Drop "." and ".." segments from a URL path.
+arguments:
+  path: str
+return_type: str
+---
+kind: function
+name: PERCENT
+exported: true
+signature: 'PERCENT(string: str)'
+arguments:
+  string: str
+return_type: str
+---
+kind: function
+name: percent_encoded
+exported: true
+signature: 'percent_encoded(string: str, safe: str)'
+purpose: Use percent-encoding to quote a string.
+arguments:
+  safe: str
+  string: str
+return_type: str
+---
+kind: function
+name: quote
+exported: true
+signature: 'quote(string: str, safe: str)'
+purpose: Use percent-encoding to quote a string, omitting existing '%xx' escape sequences.
+arguments:
+  safe: str
+  string: str
+return_type: str
+---
+kind: function
+name: authority
+exported: true
+signature: authority(self)
+return_type: str
+---
+kind: function
+name: netloc
+exported: true
+signature: netloc(self)
+return_type: str
+---
+kind: function
+name: copy_with
+exported: true
+signature: copy_with(self, **kwargs)
+return_type: ParseResult
+---
+kind: function
+name: request
+exported: true
+signature: 'request(method: str, url: URL | str, params: QueryParamTypes | None = None, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, follow_redirects: bool = False, verify: ssl.SSLContext | str | bool = True, trust_env: bool = True)'
+purpose: Sends an HTTP request.
+arguments:
+  auth: AuthTypes | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  files: RequestFiles | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  method: str
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: Response
+---
+kind: function
+name: stream
+exported: true
+signature: 'stream(method: str, url: URL | str, params: QueryParamTypes | None = None, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, follow_redirects: bool = False, verify: ssl.SSLContext | str | bool = True, trust_env: bool = True)'
+purpose: Alternative to `httpx.request()` that streams the response body
+arguments:
+  auth: AuthTypes | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  files: RequestFiles | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  method: str
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: typing.Iterator[Response]
+---
+kind: function
+name: get
+exported: true
+signature: 'get(url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, follow_redirects: bool = False, verify: ssl.SSLContext | str | bool = True, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, trust_env: bool = True)'
+purpose: Sends a `GET` request.
+arguments:
+  auth: AuthTypes | None
+  cookies: CookieTypes | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: Response
+---
+kind: function
+name: options
+exported: true
+signature: 'options(url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, follow_redirects: bool = False, verify: ssl.SSLContext | str | bool = True, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, trust_env: bool = True)'
+purpose: Sends an `OPTIONS` request.
+arguments:
+  auth: AuthTypes | None
+  cookies: CookieTypes | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: Response
+---
+kind: function
+name: head
+exported: true
+signature: 'head(url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, follow_redirects: bool = False, verify: ssl.SSLContext | str | bool = True, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, trust_env: bool = True)'
+purpose: Sends a `HEAD` request.
+arguments:
+  auth: AuthTypes | None
+  cookies: CookieTypes | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: Response
+---
+kind: function
+name: post
+exported: true
+signature: 'post(url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, follow_redirects: bool = False, verify: ssl.SSLContext | str | bool = True, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, trust_env: bool = True)'
+purpose: Sends a `POST` request.
+arguments:
+  auth: AuthTypes | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  files: RequestFiles | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: Response
+---
+kind: function
+name: put
+exported: true
+signature: 'put(url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, follow_redirects: bool = False, verify: ssl.SSLContext | str | bool = True, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, trust_env: bool = True)'
+purpose: Sends a `PUT` request.
+arguments:
+  auth: AuthTypes | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  files: RequestFiles | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: Response
+---
+kind: function
+name: patch
+exported: true
+signature: 'patch(url: URL | str, content: RequestContent | None = None, data: RequestData | None = None, files: RequestFiles | None = None, json: typing.Any | None = None, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, follow_redirects: bool = False, verify: ssl.SSLContext | str | bool = True, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, trust_env: bool = True)'
+purpose: Sends a `PATCH` request.
+arguments:
+  auth: AuthTypes | None
+  content: RequestContent | None
+  cookies: CookieTypes | None
+  data: RequestData | None
+  files: RequestFiles | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  json: typing.Any | None
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: Response
+---
+kind: function
+name: delete
+exported: true
+signature: 'delete(url: URL | str, params: QueryParamTypes | None = None, headers: HeaderTypes | None = None, cookies: CookieTypes | None = None, auth: AuthTypes | None = None, proxy: ProxyTypes | None = None, follow_redirects: bool = False, timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG, verify: ssl.SSLContext | str | bool = True, trust_env: bool = True)'
+purpose: Sends a `DELETE` request.
+arguments:
+  auth: AuthTypes | None
+  cookies: CookieTypes | None
+  follow_redirects: bool
+  headers: HeaderTypes | None
+  params: QueryParamTypes | None
+  proxy: ProxyTypes | None
+  timeout: TimeoutTypes
+  trust_env: bool
+  url: URL | str
+  verify: ssl.SSLContext | str | bool
+return_type: Response
+---
+kind: function
+name: create_ssl_context
+exported: true
+signature: 'create_ssl_context(verify: ssl.SSLContext | str | bool = True, cert: CertTypes | None = None, trust_env: bool = True)'
+arguments:
+  cert: CertTypes | None
+  trust_env: bool
+  verify: ssl.SSLContext | str | bool
+return_type: ssl.SSLContext
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, timeout: TimeoutTypes | UnsetType = UNSET, connect: None | float | UnsetType = UNSET, read: None | float | UnsetType = UNSET, write: None | float | UnsetType = UNSET, pool: None | float | UnsetType = UNSET)'
+arguments:
+  connect: None | float | UnsetType
+  pool: None | float | UnsetType
+  read: None | float | UnsetType
+  timeout: TimeoutTypes | UnsetType
+  write: None | float | UnsetType
+return_type: None
+---
+kind: function
+name: as_dict
+exported: true
+signature: as_dict(self)
+return_type: dict[str, float | None]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, max_connections: int | None = None, max_keepalive_connections: int | None = None, keepalive_expiry: float | None = 5.0)'
+arguments:
+  keepalive_expiry: float | None
+  max_connections: int | None
+  max_keepalive_connections: int | None
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, url: URL | str, ssl_context: ssl.SSLContext | None = None, auth: tuple[str, str] | None = None, headers: HeaderTypes | None = None)'
+arguments:
+  auth: tuple[str, str] | None
+  headers: HeaderTypes | None
+  ssl_context: ssl.SSLContext | None
+  url: URL | str
+return_type: None
+---
+kind: function
+name: raw_auth
+exported: true
+signature: raw_auth(self)
+return_type: tuple[bytes, bytes] | None
+---
+kind: function
+name: auth_flow
+exported: true
+signature: 'auth_flow(self, request: Request)'
+purpose: Execute the authentication flow.
+arguments:
+  request: Request
+return_type: typing.Generator[Request, Response, None]
+---
+kind: function
+name: sync_auth_flow
+exported: true
+signature: 'sync_auth_flow(self, request: Request)'
+purpose: Execute the authentication flow synchronously.
+arguments:
+  request: Request
+return_type: typing.Generator[Request, Response, None]
+---
+kind: function
+name: async_auth_flow
+exported: true
+signature: 'async_auth_flow(self, request: Request)'
+purpose: Execute the authentication flow asynchronously.
+arguments:
+  request: Request
+return_type: typing.AsyncGenerator[Request, Response]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, func: typing.Callable[[Request], Request])'
+arguments:
+  func: typing.Callable[[Request], Request]
+return_type: None
+---
+kind: function
+name: auth_flow
+exported: true
+signature: 'auth_flow(self, request: Request)'
+arguments:
+  request: Request
+return_type: typing.Generator[Request, Response, None]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, username: str | bytes, password: str | bytes)'
+arguments:
+  password: str | bytes
+  username: str | bytes
+return_type: None
+---
+kind: function
+name: auth_flow
+exported: true
+signature: 'auth_flow(self, request: Request)'
+arguments:
+  request: Request
+return_type: typing.Generator[Request, Response, None]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, file: str | None = None)'
+arguments:
+  file: str | None
+return_type: None
+---
+kind: function
+name: auth_flow
+exported: true
+signature: 'auth_flow(self, request: Request)'
+arguments:
+  request: Request
+return_type: typing.Generator[Request, Response, None]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, username: str | bytes, password: str | bytes)'
+arguments:
+  password: str | bytes
+  username: str | bytes
+return_type: None
+---
+kind: function
+name: auth_flow
+exported: true
+signature: 'auth_flow(self, request: Request)'
+arguments:
+  request: Request
+return_type: typing.Generator[Request, Response, None]
+---
+kind: function
+name: digest
+exported: true
+signature: 'digest(data: bytes)'
+arguments:
+  data: bytes
+return_type: bytes
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, result: typing.Iterable[bytes])'
+arguments:
+  result: typing.Iterable[bytes]
+return_type: None
+---
+kind: function
+name: close
+exported: true
+signature: close(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, app: WSGIApplication, raise_app_exceptions: bool = True, script_name: str = '''', remote_addr: str = ''127.0.0.1'', wsgi_errors: typing.TextIO | None = None)'
+arguments:
+  app: WSGIApplication
+  raise_app_exceptions: bool
+  remote_addr: str
+  script_name: str
+  wsgi_errors: typing.TextIO | None
+return_type: None
+---
+kind: function
+name: handle_request
+exported: true
+signature: 'handle_request(self, request: Request)'
+arguments:
+  request: Request
+return_type: Response
+---
+kind: function
+name: start_response
+exported: true
+signature: 'start_response(status: str, response_headers: list[tuple[str, str]], exc_info: OptExcInfo | None = None)'
+arguments:
+  exc_info: OptExcInfo | None
+  response_headers: list[tuple[str, str]]
+  status: str
+return_type: typing.Callable[[bytes], typing.Any]
+---
+kind: function
+name: map_httpcore_exceptions
+exported: true
+signature: map_httpcore_exceptions()
+return_type: typing.Iterator[None]
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, httpcore_stream: typing.Iterable[bytes])'
+arguments:
+  httpcore_stream: typing.Iterable[bytes]
+return_type: None
+---
+kind: function
+name: close
+exported: true
+signature: close(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, verify: ssl.SSLContext | str | bool = True, cert: CertTypes | None = None, trust_env: bool = True, http1: bool = True, http2: bool = False, limits: Limits = DEFAULT_LIMITS, proxy: ProxyTypes | None = None, uds: str | None = None, local_address: str | None = None, retries: int = 0, socket_options: typing.Iterable[SOCKET_OPTION] | None = None)'
+arguments:
+  cert: CertTypes | None
+  http1: bool
+  http2: bool
+  limits: Limits
+  local_address: str | None
+  proxy: ProxyTypes | None
+  retries: int
+  socket_options: typing.Iterable[SOCKET_OPTION] | None
+  trust_env: bool
+  uds: str | None
+  verify: ssl.SSLContext | str | bool
+return_type: None
+---
+kind: function
+name: handle_request
+exported: true
+signature: 'handle_request(self, request: Request)'
+arguments:
+  request: Request
+return_type: Response
+---
+kind: function
+name: close
+exported: true
+signature: close(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, httpcore_stream: typing.AsyncIterable[bytes])'
+arguments:
+  httpcore_stream: typing.AsyncIterable[bytes]
+return_type: None
+---
+kind: function
+name: aclose
+exported: true
+signature: aclose(self)
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, verify: ssl.SSLContext | str | bool = True, cert: CertTypes | None = None, trust_env: bool = True, http1: bool = True, http2: bool = False, limits: Limits = DEFAULT_LIMITS, proxy: ProxyTypes | None = None, uds: str | None = None, local_address: str | None = None, retries: int = 0, socket_options: typing.Iterable[SOCKET_OPTION] | None = None)'
+arguments:
+  cert: CertTypes | None
+  http1: bool
+  http2: bool
+  limits: Limits
+  local_address: str | None
+  proxy: ProxyTypes | None
+  retries: int
+  socket_options: typing.Iterable[SOCKET_OPTION] | None
+  trust_env: bool
+  uds: str | None
+  verify: ssl.SSLContext | str | bool
+return_type: None
+---
+kind: function
+name: handle_async_request
+exported: true
+signature: 'handle_async_request(self, request: Request)'
+arguments:
+  request: Request
+return_type: Response
+---
+kind: function
+name: aclose
+exported: true
+signature: aclose(self)
+return_type: None
+---
+kind: function
+name: handle_request
+exported: true
+signature: 'handle_request(self, request: Request)'
+purpose: Send a single HTTP request and return a response.
+arguments:
+  request: Request
+return_type: Response
+---
+kind: function
+name: close
+exported: true
+signature: close(self)
+return_type: None
+---
+kind: function
+name: handle_async_request
+exported: true
+signature: 'handle_async_request(self, request: Request)'
+arguments:
+  request: Request
+return_type: Response
+---
+kind: function
+name: aclose
+exported: true
+signature: aclose(self)
+return_type: None
+---
+kind: function
+name: is_running_trio
+exported: true
+signature: is_running_trio()
+return_type: bool
+---
+kind: function
+name: create_event
+exported: true
+signature: create_event()
+return_type: Event
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, body: list[bytes])'
+arguments:
+  body: list[bytes]
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, app: _ASGIApp, raise_app_exceptions: bool = True, root_path: str = '''', client: tuple[str, int] = (''127.0.0.1'', 123))'
+arguments:
+  app: _ASGIApp
+  client: tuple[str, int]
+  raise_app_exceptions: bool
+  root_path: str
+return_type: None
+---
+kind: function
+name: handle_async_request
+exported: true
+signature: 'handle_async_request(self, request: Request)'
+arguments:
+  request: Request
+return_type: Response
+---
+kind: function
+name: receive
+exported: true
+signature: receive()
+return_type: dict[str, typing.Any]
+---
+kind: function
+name: send
+exported: true
+signature: 'send(message: typing.MutableMapping[str, typing.Any])'
+arguments:
+  message: typing.MutableMapping[str, typing.Any]
+return_type: None
+---
+kind: function
+name: __init__
+exported: true
+signature: '__init__(self, handler: SyncHandler | AsyncHandler)'
+arguments:
+  handler: SyncHandler | AsyncHandler
+return_type: None
+---
+kind: function
+name: handle_request
+exported: true
+signature: 'handle_request(self, request: Request)'
+arguments:
+  request: Request
+return_type: Response
+---
+kind: function
+name: handle_async_request
+exported: true
+signature: 'handle_async_request(self, request: Request)'
+arguments:
+  request: Request
+return_type: Response

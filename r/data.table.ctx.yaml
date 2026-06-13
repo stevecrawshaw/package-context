@@ -1,0 +1,1305 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'data.table'. Use this context to write correct code using data.table functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: data.table
+version: 1.18.4
+language: R
+description: Extension of `data.frame`
+---
+kind: function
+name: frollapply
+exported: true
+signature: frollapply(X, N, FUN, ..., by.column=TRUE, fill=NA, align=c("right","left","center"), adaptive=FALSE, partial=FALSE, give.names=FALSE, simplify=TRUE, x, n)
+arguments:
+  FUN: The function to be applied on subsets of X.
+  N: Integer, non-negative, non-NA, rolling window size. This is the total number of included values in aggregate function. In case of an adaptive rolling function window size has to be provided as a vector for each individual value of X. It supports vectorized input, then it needs to be a vector, or in case of an adaptive rolling a list of vectors.
+  X: Atomic vector, data.frame, data.table or a list on which sliding window calculates FUN function. How the X is handled depends on the by.column argument. It supports vectorized input, for by.column=TRUE it needs to be a data.table, data.frame or a list, and for by.column=FALSE list of data.frames/data.tables, but not a list of lists.
+  \dots: Extra arguments passed to FUN. Note that argument names passed to ... should not overlap with arguments of frollapply.
+  adaptive: Logical, default FALSE. Should the rolling function be calculated adaptively? For details see \link{froll}.
+  align: Character, specifying the "alignment" of the rolling window, defaulting to "right". For details see \link{froll}.
+  by.column: Logical. When TRUE (default) then X of types list/data.frame/data.table is treated as vectorized input rather an object to apply rolling window on. Setting to FALSE allows rolling window to be applied on multiple variables, using data.frame, data.table or a list, as a whole. For details see \code{by.column} argument section below.
+  fill: An object; value to pad by for an incomplete window iteration. Defaults to NA. When partial=TRUE this argument is ignored.
+  give.names: Logical, default FALSE. When TRUE, names are automatically generated corresponding to names of X and names of N. If answer is an atomic vector, then the argument is ignored, see examples.
+  n: Deprecated, use N instead.
+  partial: Logical, default FALSE. Should the rolling window size(s) provided in N be trimmed to available observations? For details see \link{froll}.
+  simplify: Logical or a function. When TRUE (default) then internal simplifylist function is applied on a list storing results of all computations. When FALSE then list is returned without any post-processing. Argument can take a function as well, then the function is applied to a list that would have been returned when simplify=FALSE. If results are not automatically simplified when simplify=TRUE then, for backward compatibility, one should use simplify=FALSE explicitly. See \code{simplify} argument section below for details.
+  x: Deprecated, use X instead.
+returns: Argument simplify impacts the type returned. Its default value TRUE is set for convenience and backward compatibility, but it is advised to use simplify=unlist (or other desired function) instead. simplify=FALSE will always return list where each element will be a result of each iteration. simplify=unlist (or any other function) will return object returned by provided function as supplied with results of frollapply using simplify=FALSE. simplify=TRUE will try to simplify results by unlist, rbind or other functions, its behavior is subject to change, see \code{simplify} argument section below for more details.
+examples:
+- code: frollapply(1:16, 4, median)
+- code: frollapply(1:9, 3, toString)
+- code: x = list(1:10, 10:1)
+---
+kind: function
+name: test.data.table
+exported: true
+signature: test.data.table(script="tests.Rraw", verbose=FALSE, pkg=".", silent=FALSE, showProgress=interactive()&&!silent, testPattern=NULL,memtest=Sys.getenv("TEST_DATA_TABLE_MEMTEST", 0L), memtest.id=NULL, optional=FALSE)
+arguments:
+  memtest: 'Measure and report memory usage of tests (1:gc before ps, 2:gc after ps) rather than time taken (0) by default. Intended for and tested on Linux. See PR #5515 for more details.'
+  memtest.id: An id for which to print memory usage for every sub id. May be a range of ids.
+  optional: If TRUE, the test will only run when the environment variable RUN_ALL_DATATABLE_TESTS is set to "yes". This allows certain optional tests to be skipped on CRAN but run in development or CI environments.
+  pkg: 'Root directory name under which all package content (ex: DESCRIPTION, src/, R/, inst/ etc..) resides. Used only in dev-mode.'
+  script: Run arbitrary R test script.
+  showProgress: Output 'Running test <n> ...' at the start of each test?
+  silent: Controls what happens if a test fails. Like silent in \link{try}, TRUE causes the error message to be suppressed and FALSE to be returned, otherwise the error is returned.
+  testPattern: When present, a regular expression tested against the number of each test for inclusion. Useful for running only a small portion of a large test script.
+  verbose: TRUE sets options(datatable.verbose=TRUE) for the duration of the tests. This tests there are no errors in the branches that produce the verbose output, and produces a lot of output. The output is normally used for tracing bugs or performance tuning. Tests which specifically test the verbose output is correct (typically looking for an expected substring) always run regardless of this option.
+returns: If all tests were successful, TRUE is returned. Otherwise, see the silent argument above. silent=TRUE is intended for use at the start of production scripts; e.g. stopifnot(test.data.table(silent=TRUE)) to check data.table is passing its own tests before proceeding.
+examples:
+- code: test.data.table()
+---
+kind: function
+name: fwrite
+exported: true
+signature: fwrite(x, file="", append=FALSE, quote="auto",sep=getOption("datatable.fwrite.sep", ","),sep2=c("","|",""), eol=if (.Platform$OS.type=="windows") "\r\n" else "\n",na="", dec=".", row.names=FALSE, col.names=TRUE,qmethod=c("double","escape"),logical01=getOption("datatable.logical01", FALSE),scipen=getOption('scipen', 0L),dateTimeAs = c("ISO","squash","epoch","write.csv"),buffMB=8L, nThread=getDTthreads(verbose),showProgress=getOption("datatable.showProgress", interactive()),compress = c("auto", "none", "gzip"),compressLevel = 6L,yaml = FALSE,bom = FALSE,verbose=getOption("datatable.verbose", FALSE),encoding = "",forceDecimal = FALSE)
+arguments:
+  append: If TRUE, the file is opened in append mode and column names (header row) are not written.
+  bom: If TRUE a BOM (Byte Order Mark) sequence (EF BB BF) is added at the beginning of the file; format 'UTF-8 with BOM'.
+  buffMB: The buffer size (MiB) per thread in the range 1 to 1024, default 8MiB. Experiment to see what works best for your data on your hardware.
+  col.names: Should the column names (header row) be written? The default is TRUE for new files and when overwriting existing files (append=FALSE). Otherwise, the default is FALSE to prevent column names appearing again mid-file when stacking a set of data.tables or appending rows to the end of a file.
+  compress: If compress = "auto" and if file ends in .gz then output format is gzipped csv else csv. If compress = "none", output format is always csv. If compress = "gzip" then format is gzipped csv. Output to the console is never gzipped even if compress = "gzip". By default, compress = "auto".
+  compressLevel: Level of compression between 1 and 9, 6 by default. See https://www.gnu.org/software/gzip/manual/html_node/Invoking-gzip.htmlfor details.
+  dateTimeAs: 'How Date/IDate, ITime and POSIXct items are written. "ISO" (default) - 2016-09-12, 18:12:16 and 2016-09-12T18:12:16.999999Z. 0, 3 or 6 digits of fractional seconds are printed if and when present for convenience, regardless of any R options such as digits.secs. The idea being that if milli and microseconds are present then you most likely want to retain them. R''s internal UTC representation is written faithfully to encourage ISO standards, stymie timezone ambiguity and for speed. An option to consider is to start R in the UTC timezone simply with "$ TZ=''UTC'' R" at the shell (NB: it must be one or more spaces between TZ=''UTC'' and R, anything else will be silently ignored; this TZ setting applies just to that R process) or Sys.setenv(TZ=''UTC'') at the R prompt and then continue as if UTC were local time. "squash" - 20160912, 181216 and 20160912181216999. This option allows fast and simple extraction of yyyy, mm, dd and (most commonly to group by) yyyymm parts using integer div and mod operations. In R for example, one line helper functions could use \%/\%10000, \%/\%100\%\%100, \%\%100 and \%/\%100 respectively. POSIXct UTC is squashed to 17 digits (including 3 digits of milliseconds always, even if 000) which may be read comfortably as integer64 (automatically by fread()). "epoch" - 17056, 65536 and 1473703936.999999. The underlying number of days or seconds since the relevant epoch (1970-01-01, 00:00:00 and 1970-01-01T00:00:00Z respectively), negative before that (see ?Date). 0, 3 or 6 digits of fractional seconds are printed if and when present. "write.csv" - this currently affects POSIXct only. It is written as write.csv does by using the as.character method which heeds digits.secs and converts from R''s internal UTC representation back to local time (or the "tzone" attribute) as of that historical date. Accordingly this can be slow. All other column types (including Date, IDate and ITime which are independent of timezone) are written as the "ISO" option using fast C code which is already consistent with write.csv. The first three options are fast due to new specialized C code. The epoch to date-part conversion uses a fast approach by Howard Hinnant (see references) using a day-of-year starting on 1 March. You should not be able to notice any difference in write speed between those three options. The date range supported for Date and IDate is [0000-03-01, 9999-12-31]. Every one of these 3,652,365 dates have been tested and compared to base R including all 2,790 leap days in this range. This option applies to vectors of date/time in list column cells, too. A fully flexible format string (such as "\%m/\%d/\%Y") is not supported. This is to encourage use of ISO standards and because that flexibility is not known how to make fast at C level. We may be able to support one or two more specific options if required.'
+  dec: The decimal separator, by default ".". See link in references. Cannot be the same as sep.
+  encoding: The encoding of the strings written to the CSV file. Default is "", which means writing raw bytes without considering the encoding. Other possible options are "UTF-8" and "native".
+  eol: Line separator. Default is "\r\n" for Windows and "\n" otherwise.
+  file: Output file name. "" indicates output to the console.
+  forceDecimal: Should decimal points be forced for whole numbers in numeric columns? When FALSE, the default, whole numbers like c(1.0, 2.0, 3.0) will be written as 1, 2, 3 i.e., dropping dec.
+  logical01: Should logical values be written as 1 and 0 rather than "TRUE" and "FALSE"?
+  nThread: The number of threads to use. Experiment to see what works best for your data on your hardware.
+  na: The string to use for missing values in the data. Default is a blank string "".
+  qmethod: A character string specifying how to deal with embedded double quote characters when quoting strings. "escape" - the quote character (as well as the backslash character) is escaped in C style by a backslash, or "double" (default, same as write.csv), in which case the double quote is doubled with another one.
+  quote: When "auto", character fields, factor fields and column names will only be surrounded by double quotes when they need to be; i.e., when the field contains the separator sep, a line ending \\n, the double quote itself or (when list columns are present) sep2[2] (see sep2 below). If FALSE the fields are not wrapped with quotes even if this would break the CSV due to the contents of the field. If TRUE double quotes are always included other than around numeric fields, as write.csv.
+  row.names: Should row names be written? For compatibility with data.frame and write.csv since data.table never has row names. Hence default FALSE unlike write.csv.
+  scipen: integer In terms of printing width, how much of a bias should there be towards printing whole numbers rather than scientific notation? See Details.
+  sep: The separator between columns. Default is ",".
+  sep2: For columns of type list where each item is an atomic vector, sep2 controls how to separate items within the column. sep2[1] is written at the start of the output field, sep2[2] is placed between each item and sep2[3] is written at the end. sep2[1] and sep2[3] may be any length strings including empty "" (default). sep2[2] must be a single character and (when list columns are present and therefore sep2 is used) different from both sep and dec. The default (|) is chosen to visually distinguish from the default sep. In speaking, writing and in code comments we may refer to sep2[2] as simply "sep2".
+  showProgress: Display a progress meter on the console? Ignored when file=="".
+  verbose: Be chatty and report timings?
+  x: Any list of same length vectors; e.g. data.frame and data.table. If matrix, it gets internally coerced to data.table preserving col names but not row names
+  yaml: If TRUE, fwrite will output a CSVY file, that is, a CSV file with metadata stored as a YAML header, using \link[yaml]{as.yaml}. See Details.
+examples:
+- code: DF = data.frame(A=1:3, B=c("foo","A,Name","baz"))
+- code: fwrite(DF)
+- code: 'write.csv(DF, row.names=FALSE, quote=FALSE)  # same'
+---
+kind: function
+name: between
+exported: true
+signature: between(x, lower, upper, incbounds=TRUE, NAbounds=TRUE, check=FALSE, ignore_tzone=FALSE)
+arguments:
+  NAbounds: If lower (upper) contains an NA what should lower<=x (x<=upper) return? By default TRUE so that a missing bound is interpreted as unlimited.
+  check: Produce error if any(lower>upper)? FALSE by default for efficiency, in particular type character.
+  ignore_tzone: TRUE means skip timezone checks among x, lower, and upper.
+  incbounds: TRUE means inclusive bounds, i.e., [lower,upper]. FALSE means exclusive bounds, i.e., (lower,upper). It is set to TRUE by default for infix notations.
+  lower: Lower range bound. Either length 1 or same length as x.
+  upper: Upper range bound. Either length 1 or same length as x.
+  x: Any orderable vector, i.e., those with relevant methods for `<=`, such as numeric, character, Date, etc. in case of between and a numeric vector in case of inrange.
+  y: A length-2 vector or list, with y[[1]] interpreted as lower and y[[2]] as upper.
+returns: Logical vector the same length as x with value TRUE for those that lie within the specified range.
+examples:
+- code: X = data.table(a=1:5, b=6:10, c=c(5:1))
+- code: |-
+    X[b \%between\% c(7,9)]
+    X[between(b, 7, 9)] # same as above
+    # NEW feature in v1.9.8, vectorised between
+- code: |-
+    X[c \%between\% list(a,b)]
+    X[between(c, a, b)] # same as above
+    X[between(c, a, b, incbounds=FALSE)] # open interval
+---
+kind: function
+name: '"%between%"'
+exported: true
+signature: '"%between%"(x, y)'
+---
+kind: function
+name: inrange
+exported: true
+signature: inrange(x,lower,upper,incbounds=TRUE)
+---
+kind: function
+name: '"%inrange%"'
+exported: true
+signature: '"%inrange%"(x,y) inrange(x,y[[1L]],y[[2L]],incbounds=TRUE)'
+---
+kind: function
+name: as.IDate
+exported: true
+signature: as.IDate(x, ...) UseMethod("as.IDate")
+---
+kind: function
+name: as.ITime
+exported: true
+signature: as.ITime(x, ...) UseMethod("as.ITime")
+---
+kind: function
+name: IDateTime
+exported: true
+signature: IDateTime(x, ...) UseMethod("IDateTime")
+arguments:
+  \dots: arguments to be passed to or from other methods. For as.IDate.default, arguments are passed to as.Date. For as.ITime.default, arguments are passed to as.POSIXlt.
+  date: date object convertible with as.IDate.
+  digits: really units; one of the units listed for rounding. May be abbreviated. Named digits for consistency with the S3 generic.
+  ms: For as.ITime methods, what should be done with sub-second fractions of input? Valid values are 'truncate' (floor), 'nearest' (round), and 'ceil' (ceiling). See Details.
+  time: time-of-day object convertible with as.ITime.
+  tz: time zone (see strptime).
+  units: one of the units listed for truncating. May be abbreviated.
+  x: an object
+returns: For as.IDate, a class of IDate and Date with the date stored as the number of days since some origin. For as.ITime, a class of ITime stored as the number of seconds in the day. For IDateTime, a data table with columns idate and itime in IDate and ITime format. second, minute, hour, yday, wday, mday, week, isoweek, isoyear, month, quarter, and year return integer values for second, minute, hour, day of year, day of week, day of month, week, month, quarter, and year, respectively. yearmon and yearqtr return double values representing respectively year + (month-1) / 12 and year + (quarter-1) / 4. second, minute, hour are taken directly from the POSIXlt representation. All other values are computed from the underlying integer representation and comparable with the values of their POSIXlt representation of x, with the notable difference that while yday, wday, and mon are all 0-based, here they are 1-based.
+examples:
+- code: (d <- as.IDate("2001-01-01"))
+- code: identical(as.IDate("2001-01-01"), methods::as("2001-01-01", "IDate"))
+- code: (t <- as.ITime("10:45"))
+---
+kind: function
+name: second
+exported: true
+signature: second(x)
+---
+kind: function
+name: minute
+exported: true
+signature: minute(x)
+---
+kind: function
+name: hour
+exported: true
+signature: hour(x)
+---
+kind: function
+name: yday
+exported: true
+signature: yday(x) convertDate(as.IDate(x), "yday")
+---
+kind: function
+name: wday
+exported: true
+signature: wday(x) convertDate(as.IDate(x), "wday")
+---
+kind: function
+name: mday
+exported: true
+signature: mday(x) convertDate(as.IDate(x), "mday")
+---
+kind: function
+name: week
+exported: true
+signature: week(x) convertDate(as.IDate(x), "week")
+---
+kind: function
+name: isoweek
+exported: true
+signature: isoweek(x) as.integer(format(as.IDate(x), "%V"))
+---
+kind: function
+name: isoyear
+exported: true
+signature: isoyear(x) as.integer(format(as.IDate(x), "%G"))
+---
+kind: function
+name: month
+exported: true
+signature: month(x) convertDate(as.IDate(x), "month")
+---
+kind: function
+name: quarter
+exported: true
+signature: quarter(x) convertDate(as.IDate(x), "quarter")
+---
+kind: function
+name: year
+exported: true
+signature: year(x) convertDate(as.IDate(x), "year")
+---
+kind: function
+name: yearmon
+exported: true
+signature: yearmon(x) convertDate(as.IDate(x), "yearmon")
+---
+kind: function
+name: yearqtr
+exported: true
+signature: yearqtr(x) convertDate(as.IDate(x), "yearqtr")
+---
+kind: function
+name: setDTthreads
+exported: true
+signature: setDTthreads(threads=NULL, restore_after_fork=NULL, percent=NULL, throttle=NULL)
+---
+kind: function
+name: getDTthreads
+exported: true
+signature: getDTthreads(verbose=getOption("datatable.verbose"))
+---
+kind: function
+name: frolladapt
+exported: true
+signature: frolladapt(x, n, align="right", partial=FALSE, give.names=FALSE)
+arguments:
+  align: Character, default "right". Other alignments have not yet been implemented.
+  give.names: Logical, default FALSE. When TRUE, names are automatically generated corresponding to names of n. If answer is an integer vector, then the argument is ignored, see examples.
+  n: Integer, positive, rolling window size. Up to n values nearest to each value of x, with distance in the units of x and according to the window implied by align, are included in each rolling aggregation window. Thus when x is a POSIXct, n are seconds, and when x is a Date, n are days. It supports vectorized input, then it needs to be a vector.
+  partial: Logical, default FALSE. Should the rolling window size(s) provided in n be trimmed to available observations? For details see \link{froll}.
+  x: Integer. Must be sorted with no duplicates or missing values. Other objects with numeric storage (including most commonly Date and POSIXct) will be coerced to integer, which, for example, in case of POSIXct means truncating to whole seconds. It does not support vectorized input.
+returns: When length(n)==1L then integer vector (adaptive window size) of length of x. Otherwise a list of length(n) having integer vectors (adaptive window sizes) of length of x for each window size provided in n.
+examples:
+- code: idx = as.Date("2022-10-23") + c(0,1,4,5,6,7,9,10,14)
+- code: dt = data.table(index=idx, value=seq_along(idx))
+- code: dt
+---
+kind: function
+name: frollmean
+exported: true
+signature: frollmean(x, n, fill=NA, algo=c("fast","exact"), align=c("right","left","center"), na.rm=FALSE, has.nf=NA, adaptive=FALSE, partial=FALSE, give.names=FALSE, hasNA)
+---
+kind: function
+name: frollsum
+exported: true
+signature: frollsum(x, n, fill=NA, algo=c("fast","exact"), align=c("right","left","center"), na.rm=FALSE, has.nf=NA, adaptive=FALSE, partial=FALSE, give.names=FALSE, hasNA)
+---
+kind: function
+name: frollmax
+exported: true
+signature: frollmax(x, n, fill=NA, algo=c("fast","exact"), align=c("right","left","center"), na.rm=FALSE, has.nf=NA, adaptive=FALSE, partial=FALSE, give.names=FALSE, hasNA)
+---
+kind: function
+name: frollmin
+exported: true
+signature: frollmin(x, n, fill=NA, algo=c("fast","exact"), align=c("right","left","center"), na.rm=FALSE, has.nf=NA, adaptive=FALSE, partial=FALSE, give.names=FALSE, hasNA)
+---
+kind: function
+name: frollprod
+exported: true
+signature: frollprod(x, n, fill=NA, algo=c("fast","exact"), align=c("right","left","center"), na.rm=FALSE, has.nf=NA, adaptive=FALSE, partial=FALSE, give.names=FALSE, hasNA)
+---
+kind: function
+name: frollmedian
+exported: true
+signature: frollmedian(x, n, fill=NA, algo=c("fast","exact"), align=c("right","left","center"), na.rm=FALSE, has.nf=NA, adaptive=FALSE, partial=FALSE, give.names=FALSE, hasNA)
+---
+kind: function
+name: frollvar
+exported: true
+signature: frollvar(x, n, fill=NA, algo=c("fast","exact"), align=c("right","left","center"), na.rm=FALSE, has.nf=NA, adaptive=FALSE, partial=FALSE, give.names=FALSE, hasNA)
+---
+kind: function
+name: frollsd
+exported: true
+signature: frollsd(x, n, fill=NA, algo=c("fast","exact"), align=c("right","left","center"), na.rm=FALSE, has.nf=NA, adaptive=FALSE, partial=FALSE, give.names=FALSE, hasNA)
+---
+kind: function
+name: substitute2
+exported: true
+signature: substitute2(expr, env)
+arguments:
+  env: List, or an environment that will be coerced to list, from which variables will be taken to inject into expr.
+  expr: Unevaluated expression in which substitution has to take place.
+returns: Quoted expression having variables and call argument names substituted.
+examples:
+- code: substitute(list(var1 = var2), list(var1 = "c1", var2 = 5L))
+- code: 'substitute2(list(var1 = var2), list(var1 = "c1", var2 = 5L)) ## works also on names'
+- code: substitute(var1, list(var1 = "c1"))
+---
+kind: function
+name: like
+exported: true
+signature: like(vector, pattern, ignore.case = FALSE, fixed = FALSE, perl = FALSE)
+arguments:
+  fixed: logical; should pattern be interpreted as a literal string (i.e., ignoring regular expressions)?
+  ignore.case: logical; is pattern case-sensitive?
+  pattern: Pattern to be matched
+  perl: logical; is pattern Perl-compatible regular expression?
+  vector: Either a character or a factor vector.
+returns: Logical vector, TRUE for items that match pattern.
+examples:
+- code: DT = data.table(Name=c("Mary","George","Martha"), Salary=c(2,3,4))
+- code: DT[Name \%like\% "^Mar"]
+- code: DT[Name \%ilike\% "mar"]
+---
+kind: function
+name: '"%like%"'
+exported: true
+signature: '"%like%"(vector, pattern) like(vector, pattern)'
+---
+kind: function
+name: '"%ilike%"'
+exported: true
+signature: '"%ilike%"(vector, pattern) like(vector, pattern, ignore.case = TRUE)'
+---
+kind: function
+name: '"%flike%"'
+exported: true
+signature: '"%flike%"(vector, pattern) like(vector, pattern, fixed = TRUE)'
+---
+kind: function
+name: '"%plike%"'
+exported: true
+signature: '"%plike%"(vector, pattern) like(vector, pattern, perl = TRUE)'
+---
+kind: function
+name: tables
+exported: true
+signature: tables(mb=type_size, order.col="NAME", width=80L,env=parent.frame(), silent=FALSE, index=FALSE)
+arguments:
+  env: An environment, typically the .GlobalEnv by default, see Details.
+  index: logical; if TRUE, the column INDICES is added to indicate the indices assorted with each object, see \link{indices}.
+  mb: a function which accepts a data.table and returns its size in bytes. By default, type_size (same as TRUE) provides a fast lower bound by excluding the size of character strings in R's global cache (which may be shared) and excluding the size of list column items (which also may be shared). A column "MB" is included in the output unless FALSE or NULL.
+  order.col: Column name (character) by which to sort the output.
+  silent: logical; should the output be printed?
+  width: integer; number of characters beyond which the output for each of the columns COLS, KEY, and INDICES are truncated.
+returns: A data.table containing the information printed.
+examples:
+- code: DT = data.table(A=1:10, B=letters[1:10])
+- code: DT2 = data.table(A=1:10000, ColB=10000:1)
+- code: setkey(DT,B)
+---
+kind: function
+name: uniqueN
+exported: true
+signature: uniqueN(x, by = if (is.list(x)) seq_along(x) else NULL, na.rm=FALSE)
+---
+kind: function
+name: melt
+exported: true
+signature: melt(data, ..., na.rm = FALSE, value.name = "value")
+---
+kind: function
+name: patterns
+exported: true
+signature: patterns(..., cols=character(0L), ignore.case=FALSE, perl=FALSE, fixed=FALSE, useBytes=FALSE)
+arguments:
+  \dots: A set of regular expression patterns.
+  cols: A character vector of names to which each pattern is matched.
+  ignore.case, perl, fixed, useBytes: Passed to \link{grep}.
+examples:
+- code: DT = data.table(x1 = 1:5, x2 = 6:10, y1 = letters[1:5], y2 = letters[6:10])
+- code: melt(DT, measure.vars = patterns("^x", "^y", cols=names(DT)))
+- code: melt(DT, measure.vars = patterns("^x", "^y"))
+---
+kind: function
+name: measure
+exported: true
+signature: measure(..., sep="_", pattern, cols, multiple.keyword="value.name")
+arguments:
+  \dots: One or more (1) symbols (without argument name; symbol is used for group name) or (2) functions to convert the groups (with argument name that is used for group name). Must have same number of arguments as groups that are specified by either sep or pattern arguments.
+  cols: A character vector of column names.
+  fun.list: Named list which must have the same number of elements as groups that are specified by either sep or pattern arguments. Each name used for a group name, and each value must be either a function (to convert the group from a character vector to an atomic vector of the same size) or NULL (no conversion).
+  multiple.keyword: A string, if used as a group name, then measure returns a list and melt returns multiple value columns (with names defined by the unique values in that group). Otherwise if the string not used as a group name, then measure returns a vector and melt returns a single value column.
+  pattern: Perl-compatible regex with capture groups to match to cols. Columns that match the regex are considered measure variables.
+  sep: Separator to split each element of cols into groups. Columns that result in the maximum number of groups are considered measure variables.
+examples:
+- code: (two.iris = data.table(datasets::iris)[c(1,150)])
+- code: melt(two.iris, measure.vars = measure(part, dim, sep="."))
+- code: my.list = list(part=NULL, dim=NULL)
+---
+kind: function
+name: measurev
+exported: true
+signature: measurev(fun.list, sep="_", pattern, cols, multiple.keyword="value.name")
+---
+kind: function
+name: melt.data.table
+exported: true
+signature: melt.data.table(data, id.vars, measure.vars, variable.name = "variable",value.name = "value", ..., na.rm = FALSE, variable.factor = TRUE, value.factor = FALSE,verbose = getOption("datatable.verbose"))
+arguments:
+  \dots: any other arguments to be passed to/from other methods.
+  data: A data.table object to melt.
+  id.vars: vector of id variables. Can be integer (corresponding id column numbers) or character (id column names) vector, perhaps created using patterns(). If missing, all non-measure columns will be assigned to it. If integer, must be positive; see Details.
+  measure.vars: Measure variables for melting. Can be missing, vector, list, or pattern-based. When missing, measure.vars will become all columns outside id.vars. Vector can be integer (implying column numbers) or character (column names). list is a generalization of the vector version -- each element of the list (which should be integer or character as above) will become a melted column. Pattern-based column matching can be achieved with the regular expression-based \link{patterns} (regex without capture groups; matching column names are used in the variable.name output column), or \link{measure} (regex with capture groups; each capture group becomes an output column). For convenience/clarity in the case of multiple melted columns, resulting column names can be supplied as names to the elements measure.vars (in the list and patterns usages). See also Examples.
+  na.rm: If TRUE, NA values will be removed from the molten data.
+  value.factor: If TRUE, the value column will be converted to factor, else the molten value type is left unchanged.
+  value.name: name for the molten data values column(s). The default name is 'value'. Multiple names can be provided here for the case when measure.vars is a list, though note well that the names provided in measure.vars take precedence.
+  variable.factor: If TRUE, the variable column will be converted to factor, else it will be a character column.
+  variable.name: name (default 'variable') of output column containing information about which input column(s) were melted. If measure.vars is an integer/character vector, then each entry of this column contains the name of a melted column from data. If measure.vars is a list of integer/character vectors, then each entry of this column contains an integer indicating an index/position in each of those vectors. If measure.vars has attribute variable_table then it must be a data table with nrow = length of measure.vars vector(s), each row describing the corresponding measured variables(s), (typically created via \link{measure}) and its columns will be output instead of the variable.name column.
+  verbose: TRUE turns on status and information messages to the console. Turn this on by default using options(datatable.verbose=TRUE). The quantity and types of verbosity may be expanded in future.
+returns: An unkeyed data.table containing the molten data.
+examples:
+- code: set.seed(45)
+- code: require(data.table)
+- code: |-
+    DT <- data.table(
+    i_1 = c(1:5, NA),
+    n_1 = c(NA, 6, 7, 8, 9, 10),
+    f_1 = factor(sample(c(letters[1:3], NA), 6L, TRUE)),
+    f_2 = factor(c("z", "a", "x", "c", "x", "x"), ordered=TRUE),
+    c_1 = sample(c(letters[1:3], NA), 6L, TRUE),
+    c_2 = sample(c(LETTERS[1:2], NA), 6L, TRUE),
+    d_1 = as.Date(c(1:3,NA,4:5), origin="2013-09-01"),
+    d_2 = as.Date(6:1, origin="2012-01-01")
+    )
+---
+kind: function
+name: rollup
+exported: true
+signature: rollup(x, ...)
+---
+kind: function
+name: cube
+exported: true
+signature: cube(x, ...)
+---
+kind: function
+name: groupingsets
+exported: true
+signature: groupingsets(x, ...)
+arguments:
+  .SDcols: columns to be used in j expression in .SD object.
+  \dots: argument passed to custom user methods. Ignored for data.table methods.
+  by: character column names by which we are grouping.
+  enclos: the environment containing the symbols referenced by jj. When writing functions that accept a j environment for non-standard evaluation by data.table, \link[base]{substitute}() it and forward it to groupingsets using the jj argument, set this to the \link[base]{parent.frame}() of the function that captures j.
+  id: logical default FALSE. If TRUE it will add leading column with bit mask of grouping sets.
+  j: expression passed to data.table j.
+  jj: quoted version of j argument, for convenience. When provided function will ignore j argument.
+  label: label(s) to be used in the 'total' rows in the grouping variable columns of the output, that is, in rows where the grouping variable has been aggregated. Can be a named list of scalars, or a scalar, or NULL. Defaults to NULL, which results in the grouping variables having NA in their 'total' rows. See Details.
+  sets: list of character vector reflecting grouping sets, used in groupingsets for flexibility.
+  x: data.table.
+returns: A data.table with various aggregates.
+examples:
+- code: n = 24L
+- code: set.seed(25)
+- code: |-
+    DT <- data.table(
+    color = sample(c("green","yellow","red"), n, TRUE),
+    year = as.Date(sample(paste0(2011:2015,"-01-01"), n, TRUE)),
+    status = as.factor(sample(c("removed","active","inactive","archived"), n, TRUE)),
+    amount = sample(1:5, n, TRUE),
+    value = sample(c(3, 3.5, 2.5, 2), n, TRUE)
+    )
+---
+kind: function
+name: as.data.table
+exported: true
+signature: as.data.table(x, keep.rownames=FALSE, ...)
+arguments:
+  \dots: Additional arguments to be passed to or from other methods.
+  keep.rownames: Default is FALSE. If TRUE, adds the input object's names as a separate column named "rn". keep.rownames = "id" names the column "id" instead. For lists and when calling data.table(), names from the first named vector are extracted and used as row names, similar to data.frame() behavior.
+  key: Character vector of one or more column names which is passed to \link{setkeyv}.
+  na.rm: logical used in array method, default TRUE will remove rows with NA values.
+  sorted: logical used in array method, default TRUE is overridden when key is provided.
+  value.name: character scalar used in array method, default "value".
+  x: An R object.
+examples:
+- code: nn = c(a=0.1, b=0.2, c=0.3, d=0.4)
+- code: as.data.table(nn)
+- code: as.data.table(nn, keep.rownames=TRUE)
+---
+kind: function
+name: fctr
+exported: true
+signature: fctr(x, levels=unique(x), ..., sort=FALSE, rev=FALSE)
+arguments:
+  \dots: Other arguments passed to \link[base]{factor}.
+  levels: Levels for the new factor; unique(x) by default.
+  rev: Logical, default FALSE. Should levels be reversed? Applied after sort.
+  sort: Logical, default FALSE. Should levels be sorted?
+  x: Object to be turned into a factor.
+returns: Factor vector having levels ordered according to the order of elements in input and arguments sort, rev.
+examples:
+- code: levels(factor(c("b","a","c")))
+- code: levels(fctr(c("b","a","c")))
+- code: levels(fctr(c("b","a","c"), rev=TRUE))
+---
+kind: function
+name: timetaken
+exported: true
+signature: timetaken(started.at)
+arguments:
+  started.at: The result of proc.time() taken some time earlier.
+returns: A character vector of the form HH:MM:SS, or SS.MMMsec if under 60 seconds.
+examples:
+- code: started.at=proc.time()
+- code: Sys.sleep(1)
+- code: cat("Finished in",timetaken(started.at),"\n")
+---
+kind: function
+name: fdroplevels
+exported: true
+signature: fdroplevels(x, exclude = if (anyNA(levels(x))) NULL else NA, ...)
+arguments:
+  \dots: further arguments passed to methods
+  except: An integer vector of indices of data.table columns which are not modified by dropping levels.
+  exclude: A character vector of factor levels which are dropped no matter of presented or not.
+  x: factor or data.table where unused levels should be dropped.
+returns: fdroplevels returns a factor. droplevels returns a data.table where levels are dropped at factor columns.
+examples:
+- code: x = factor(letters[1:10])
+- code: fdroplevels(x[1:5])
+- code: fdroplevels(x[1:5], exclude = c("a", "c"))
+---
+kind: function
+name: setdroplevels
+exported: true
+signature: setdroplevels(x, except=NULL, exclude=NULL)
+---
+kind: function
+name: last
+exported: true
+signature: last(x, n=1L, ...)
+arguments:
+  \dots: Not applicable for data.table first/last. Any arguments here are passed through to xts's first/last.
+  n: A numeric vector length 1. How many items to select.
+  x: A vector, list, data.frame or data.table. Otherwise the S3 method of xts::first is deployed.
+returns: If no other arguments are supplied it depends on the type of x. The first/last item of a vector or list. The first/last row of a data.frame or data.table. For other types, or if any argument is supplied in addition to x (such as n, or keep in xts) regardless of x's type, then xts::first/ xts::last is called if xts has been loaded, otherwise utils::head/utils::tail.
+examples:
+- code: |-
+    first(1:5) # [1] 1
+    x = data.table(x=1:5, y=6:10)
+- code: 'first(x) # same as head(x, 1)'
+- code: |-
+    last(1:5) # [1] 5
+    x = data.table(x=1:5, y=6:10)
+---
+kind: function
+name: first
+exported: true
+signature: first(x, n=1L, ...)
+---
+kind: function
+name: is.data.table
+exported: true
+signature: is.data.table(x) inherits(x, "data.table")
+---
+kind: function
+name: data.table
+exported: true
+signature: data.table(..., keep.rownames=FALSE, check.names=FALSE, key=NULL, stringsAsFactors=FALSE)
+arguments:
+  .SDcols: Specifies the columns of x to be included in the special symbol \link{.SD} which stands for Subset of data.table. May be character column names, numeric positions, logical, a function name such as is.numeric, or a function call such as patterns(). .SDcols is particularly useful for speed when applying a function through a subset of (possible very many) columns by group; e.g., DT[, lapply(.SD, sum), by="x,y", .SDcols=301:350]. For convenient interactive use, the form startcol:endcol is also allowed (as in by), e.g., DT[, lapply(.SD, sum), by=x:y, .SDcols=a:f]. Inversion (column dropping instead of keeping) can be accomplished be prepending the argument with ! or - (there's no difference between these), e.g. .SDcols = !c('x', 'y'). Finally, you can filter columns to include in .SD based on their names according to regular expressions via .SDcols=patterns(regex1, regex2, ...). The included columns will be the intersection of the columns identified by each pattern; pattern unions can easily be specified with | in a regex. You can filter columns on values by passing a function, e.g. .SDcols=\link{is.numeric}. You can also invert a pattern as usual with .SDcols=!patterns(...) or .SDcols=!is.numeric.
+  \dots: Just as \dots in \link{data.frame}. Usual recycling rules are applied to vectors of different lengths to create a list of equal length vectors.
+  allow.cartesian: 'FALSE prevents joins that would result in more than nrow(x)+nrow(i) rows. This is usually caused by duplicate values in i''s join columns, each of which join to the same group in x over and over again: a misspecified join. Usually this was not intended and the join needs to be changed. The word ''cartesian'' is used loosely in this context. The traditional cartesian join is (deliberately) difficult to achieve in data.table: where every row in i joins to every row in x (a nrow(x)*nrow(i) row result). ''cartesian'' is just meant in a ''large multiplicative'' sense, so FALSE does not always prevent a traditional cartesian join.'
+  by: 'Column names are seen as if they are variables (as in j when with=TRUE). The data.table is then grouped by the by and j is evaluated within each group. The order of the rows within each group is preserved, as is the order of the groups. by accepts: A single unquoted column name: e.g., DT[, .(sa=sum(a)), by=x] a list() of expressions of column names: e.g., DT[, .(sa=sum(a)), by=.(x=x>0, y)] a single character string containing comma separated column names (where spaces are significant since column names may contain spaces even at the start or end): e.g., DT[, sum(a), by="x,y,z"] a character vector of column names: e.g., DT[, sum(a), by=c("x", "y")] or of the form startcol:endcol: e.g., DT[, sum(a), by=x:z] Advanced: When i is a list (or data.frame or data.table), DT[i, j, by=.EACHI] evaluates j for the groups in DT that each row in i joins to. That is, you can join (in i) and aggregate (in j) simultaneously. We call this grouping by each i. See this StackOverflow answer for a more detailed explanation until we roll out vignettes. Advanced: In the X[Y, j] form of grouping, the j expression sees variables in X first, then Y. We call this join inherited scope. If the variable is not in X or Y then the calling frame is searched, its calling frame, and so on in the usual way up to and including the global environment.'
+  check.names: Just as check.names in \link{data.frame}.
+  drop: Never used by data.table. Do not use. It needs to be here because data.table inherits from data.frame. See vignette("datatable-faq").
+  env: List or an environment, passed to \link{substitute2} for substitution of parameters in i, j and by (or keyby). Use verbose to preview constructed expressions. For more details see vignette("datatable-programming").
+  i: 'Integer, logical or character vector, single column numeric matrix, expression of column names, list, data.frame or data.table. integer and logical vectors work the same way they do in \link{[.data.frame} except logical NAs are treated as FALSE. expression is evaluated within the frame of the data.table (i.e. it sees column names as if they are variables) and can evaluate to any of the other types. character, list and data.frame input to i is converted into a data.table internally using \link{as.data.table}. If i is a data.table, the columns in i to be matched against x can be specified using one of these ways: on argument (see below). It allows for both equi- and the newly implemented non-equi joins. If not, x must be keyed. Key can be set using \link{setkey}. If i is also keyed, then first key column of i is matched against first key column of x, second against second, etc.. If i is not keyed, then first column of i is matched against first key column of x, second column of i against second key column of x, etc... This is summarised in code as min(length(key(x)), if (haskey(i)) length(key(i)) else ncol(i)). Using on= is recommended (even during keyed joins) as it helps understand the code better and also allows for non-equi joins. When the binary operator == alone is used, an equi join is performed. In SQL terms, x[i] then performs a right join by default. i prefixed with ! signals a not-join or not-select. Support for non-equi join was recently implemented, which allows for other binary operators >=, >, <= and <. See vignette("datatable-keys-fast-subset") and vignette("datatable-secondary-indices-and-auto-indexing"). Advanced: When i is a single variable name, it is not considered an expression of column names and is instead evaluated in calling scope.'
+  j: 'When with=TRUE (default), j is evaluated within the frame of the data.table; i.e., it sees column names as if they are variables. This allows to not just select columns in j, but also compute on them e.g., x[, a] and x[, sum(a)] returns x$a and sum(x$a) as a vector respectively. x[, .(a, b)] and x[, .(sa=sum(a), sb=sum(b))] returns a two column data.table each, the first simply selecting columns a, b and the second computing their sums. As long as j returns a list, each element of the list becomes a column in the resulting data.table. When the output of j is not a list, the output is returned as-is (e.g. x[ , a] returns the column vector a), unless by is used, in which case it is implicitly wrapped in list for convenience (e.g. x[ , sum(a), by=b] will create a column named V1 with value sum(a) for each group). The expression .() is a shorthand alias to list(); they both mean the same. (An exception is made for the use of .() within a call to \link{bquote}, where .() is left unchanged.) When j is a vector of column names or positions to select (as in data.frame), there is no need to use with=FALSE. Note that with=FALSE is still necessary when using a logical vector with length ncol(x) to include/exclude columns. Note: if a logical vector with length k < ncol(x) is passed, it will be filled to length ncol(x) with FALSE, which is different from data.frame, where the vector is recycled. Advanced: j also allows the use of special read-only symbols: \link{.SD}, \link{.N}, \link{.I}, \link{.GRP}, \link{.BY}. See \link{special-symbols} and the Examples below for more. Advanced: When i is a data.table, the columns of i can be referred to in j by using the prefix i., e.g., X[Y, .(val, i.val)]. Here val refers to X''s column and i.val Y''s. Advanced: Columns of x can now be referred to using the prefix x. and is particularly useful during joining to refer to x''s join columns as they are otherwise masked by i''s. For example, X[Y, .(x.a-i.a, b), on="a"]. See vignette("datatable-intro") and example(data.table).'
+  keep.rownames: If \dots is a matrix or data.frame, TRUE will retain the rownames of that object in a column named rn.
+  key: Character vector of one or more column names which is passed to \link{setkey}.
+  keyby: Same as by, but with an additional setkey() run on the by columns of the result, for convenience. It is common practice to use keyby= routinely when you wish the result to be sorted. May also be TRUE or FALSE when by is provided as an alternative way to accomplish the same operation.
+  mult: 'When i is a list (or data.frame or data.table) and multiple rows in x match to the row in i, mult controls which are returned: "all" (default), "first" or "last".'
+  nomatch: When a row in i has no match to x, nomatch=NA (default) means NA is returned. NULL (or 0 for backward compatibility) means no rows will be returned for that row of i.
+  on: 'Indicate which columns in x should be joined with which columns in i along with the type of binary operator to join with (see non-equi joins below on this). When specified, this overrides the keys set on x and i. When .NATURAL keyword provided then natural join is made (join on common columns). There are multiple ways of specifying the on argument: As an unnamed character vector, e.g., X[Y, on=c("a", "b")], used when columns a and b are common to both X and Y. Foreign key joins: As a named character vector when the join columns have different names in X and Y. For example, X[Y, on=c(x1="y1", x2="y2")] joins X and Y by matching columns x1 and x2 in X with columns y1 and y2 in Y, respectively. From v1.9.8, you can also express foreign key joins using the binary operator ==, e.g. X[Y, on=c("x1==y1", "x2==y2")]. NB: shorthand like X[Y, on=c("a", V2="b")] is also possible if, e.g., column "a" is common between the two tables. For convenience during interactive scenarios, it is also possible to use .() syntax as X[Y, on=.(a, b)]. From v1.9.8, (non-equi) joins using binary operators >=, >, <=, < are also possible, e.g., X[Y, on=c("x>=a", "y<=b")], or for interactive use as X[Y, on=.(x>=a, y<=b)]. Note that providing on is required for X[Y] joins when X is unkeyed. See examples as well as vignette("datatable-secondary-indices-and-auto-indexing").'
+  roll: 'When i is a data.table and its row matches to all but the last x join column, and its value in the last i join column falls in a gap (including after the last observation in x for that group), then: +Inf (or TRUE) rolls the prevailing value in x forward. It is also known as last observation carried forward (LOCF). -Inf rolls backwards instead; i.e., next observation carried backward (NOCB). finite positive or negative number limits how far values are carried forward or backward. "nearest" rolls the nearest value instead. Rolling joins apply to the last join column, generally a date but can be any variable. It is particularly fast using a modified binary search. A common idiom is to select a contemporaneous regular time series (dts) across a set of identifiers (ids): DT[CJ(ids,dts),roll=TRUE] where DT has a 2-column key (id,date) and \link{CJ} stands for cross join.'
+  rollends: A logical vector length 2 (a single logical is recycled) indicating whether values falling before the first value or after the last value for a group should be rolled as well. If rollends[2]=TRUE, it will roll the last value forward. TRUE by default for LOCF and FALSE for NOCB rolls. If rollends[1]=TRUE, it will roll the first value backward. TRUE by default for NOCB and FALSE for LOCF rolls. When roll is a finite number, that limit is also applied when rolling the ends.
+  showProgress: TRUE shows progress indicator with estimated time to completion for lengthy "by" operations.
+  stringsAsFactors: Logical (default is FALSE). Convert all character columns to factors?
+  verbose: TRUE turns on status and information messages to the console. Turn this on by default using options(datatable.verbose=TRUE). The quantity and types of verbosity may be expanded in future.
+  which: TRUE returns the row numbers of x that i matches to. If NA, returns the row numbers of i that have no match in x. By default FALSE and the rows in x that match are returned.
+  with: 'By default with=TRUE and j is evaluated within the frame of x; column names can be used as variables. In the case of overlapping variable names inside x and in parent scope, you can use the double dot prefix ..cols to explicitly refer to the cols variable in parent scope and not from x. When j is a character vector of column names, a numeric vector of column positions to select, or of the form startcol:endcol, the value returned is always a data.table. New code should rarely use this argument, which was originally needed for similarity to data.frame. For example, to select columns from a character vector cols, in data.frame we do x[, cols], which has several equivalents in data.table: x[, .SD, .SDcols=cols], x[, ..cols], x[, cols, env = list(cols = I(cols))], or x[, cols, with=FALSE].'
+  x: A data.table.
+examples:
+- code: 'example(data.table)  # to run these examples yourself'
+- code: DF = data.frame(x=rep(c("b","a","c"),each=3), y=c(1,3,6), v=1:9)
+- code: DT = data.table(x=rep(c("b","a","c"),each=3), y=c(1,3,6), v=1:9)
+---
+kind: function
+name: copy
+exported: true
+signature: copy(x)
+arguments:
+  x: A data.table.
+returns: Returns a copy of the object.
+examples:
+- code: DT = data.table(A=5:1,B=letters[5:1])
+- code: |-
+    DT2 = copy(DT)        # explicit copy() needed to copy a data.table
+    setkey(DT2,B)         # now just changes DT2
+    identical(DT,DT2)     # FALSE. DT and DT2 are now different tables
+- code: DT = data.table(A=5:1, B=letters[5:1])
+---
+kind: function
+name: truelength
+exported: true
+signature: truelength(x) .Call(Ctruelength,x)
+arguments:
+  DT: A data.table.
+  n: The number of spare column pointer slots to ensure are available. If DT is a 1,000 column data.table with 24 spare slots remaining, n=1024L means grow the 24 spare slots to be 1024. truelength(DT) will then be 2024 in this example.
+  verbose: Output status and information.
+  x: Any type of vector, including data.table which is a list vector of column pointers.
+returns: truelength(x) returns the length of the vector allocated in memory. length(x) of those items are in use. Currently, it is just the list vector of column pointers that is over-allocated (i.e. truelength(DT)), not the column vectors themselves, which would in future allow fast row insert(). For tables loaded from disk however, truelength is 0, which is perhaps unexpected. data.table detects this state and over-allocates the loaded data.table when the next column addition occurs. All other operations on data.table (such as fast grouping and joins) do not need truelength. setalloccol reallocates DT by reference. This may be useful for efficiency if you know you are about to going to add a lot of columns in a loop. It also returns the new DT, for convenience in compound queries.
+examples:
+- code: DT = data.table(a=1:3,b=4:6)
+- code: |-
+    length(DT)                 # 2 column pointer slots used
+    truelength(DT)             # 1026 column pointer slots allocated
+    setalloccol(DT, 2048)
+- code: |-
+    length(DT)                 # 2 used
+    truelength(DT)             # 2050 allocated, 2048 free
+    DT[,c:=7L]                 # add new column by assigning to spare slot
+---
+kind: function
+name: setattr
+exported: true
+signature: setattr(x,name,value)
+arguments:
+  name: The character attribute name.
+  new: 'Optional. It can be a function or the new column names. If a function, it will be called with old and expected to return the new column names. The new column names must be the same length as columns provided to old argument. Missing values in new mean to not rename that column, note: missing values are only allowed when old is not provided.'
+  old: When new is provided, character names or numeric positions of column names to change. When new is not provided, a function or the new column names (i.e., it's implicitly treated as new; excluding old and explicitly naming new is equivalent). If a function, it will be called with the current column names and is supposed to return the new column names. The new column names must be the same length as the number of columns. See examples.
+  skip_absent: Skip items in old that are missing (i.e. absent) in names(x). Default FALSE halts with error if any are missing.
+  value: The value to assign to the attribute or NULL removes the attribute, if present.
+  x: setnames accepts data.frame and data.table. setattr accepts any input; e.g, list, columns of a data.frame or data.table.
+returns: The input is modified by reference, and returned (invisibly) so it can be used in compound statements; e.g., setnames(DT,"V1", "Y")[, .N, by=Y]. If you require a copy, take a copy first (using DT2=copy(DT)). See ?copy. Note that setattr is also in package bit. Both packages merely expose R's internal setAttrib function at C level but differ in return value. bit::setattr returns NULL (invisibly) to remind you the function is used for its side effect. data.table::setattr returns the changed object (invisibly) for use in compound statements.
+examples:
+- code: DT <- data.table(a = 1, b = 2, d = 3)
+- code: old <- c("a", "b", "c", "d")
+- code: new <- c("A", "B", "C", "D")
+---
+kind: function
+name: setnames
+exported: true
+signature: setnames(x,old,new,skip_absent=FALSE)
+---
+kind: function
+name: setcolorder
+exported: true
+signature: setcolorder(x, neworder=key(x), before=NULL, after=NULL, skip_absent=FALSE)
+arguments:
+  before, after: If one of them (not both) was provided with a column name or number, neworder will be inserted before or after that column.
+  neworder: Character vector of the new column name ordering. May also be column numbers. If length(neworder) < length(x), the specified columns are moved in order to the "front" of x. By default, setcolorder without a specified neworder moves the key columns in order to the "front" of x.
+  skip_absent: Logical, default FALSE. If neworder includes columns not present in x, TRUE will silently ignore them, whereas FALSE will throw an error.
+  x: A data.table.
+returns: The input is modified by reference, and returned (invisibly) so it can be used in compound statements. If you require a copy, take a copy first (using DT2 = copy(DT)). See ?copy.
+examples:
+- code: set.seed(45L)
+- code: |-
+    DT = data.table(A=sample(3, 10, TRUE),
+    B=sample(letters[1:3], 10, TRUE), C=sample(10))
+- code: setcolorder(DT, c("C", "A", "B"))
+---
+kind: function
+name: set
+exported: true
+signature: set(x,i=NULL,j,value)
+---
+kind: function
+name: chmatch
+exported: true
+signature: chmatch(x, table, nomatch=NA_integer_)
+arguments:
+  nomatch: the value to be returned in the case when no match is found. Note that it is coerced to integer.
+  table: 'character vector: the values to be matched against.'
+  x: 'character vector: the values to be matched, or the values to be ordered or grouped'
+returns: As match and \%in\%. chorder and chgroup return an integer index vector.
+examples:
+- code: N = 1e5
+- code: u = as.character(as.hexmode(1:10000))
+- code: y = sample(u,N,replace=TRUE)
+---
+kind: function
+name: '"%chin%"'
+exported: true
+signature: '"%chin%"(x, table)'
+---
+kind: function
+name: chorder
+exported: true
+signature: chorder(x)
+---
+kind: function
+name: chgroup
+exported: true
+signature: chgroup(x)
+---
+kind: function
+name: rbindlist
+exported: true
+signature: rbindlist(l, use.names="check", fill=FALSE, idcol=NULL, ignore.attr=FALSE)
+arguments:
+  fill: TRUE fills missing columns with NAs, or NULL for missing list columns. By default FALSE.
+  idcol: Creates a column in the result showing which list item those rows came from. TRUE names this column ".id". idcol="file" names this column "file". If the input list has names, those names are the values placed in this id column, otherwise the values are an integer vector 1:length(l). See examples.
+  ignore.attr: Logical, default FALSE. When TRUE, allows binding columns with different attributes (e.g. class).
+  l: A list containing data.table, data.frame or list objects. \dots is the same but you pass the objects by name separately.
+  use.names: TRUE binds by matching column name, FALSE by position. "check" (default) warns if all items don't have the same names in the same order and then currently proceeds as if use.names=FALSE for backwards compatibility (TRUE in future); see news for v1.12.2.
+returns: An unkeyed data.table containing a concatenation of all the items passed in.
+examples:
+- code: DT1 = data.table(A=1:3,B=letters[1:3])
+- code: DT2 = data.table(A=4:5,B=letters[4:5])
+- code: l = list(DT1,DT2)
+---
+kind: function
+name: address
+exported: true
+signature: address(x) .Call(Caddress, eval(substitute(x), parent.frame()))
+arguments:
+  x: Anything.
+returns: A character vector length 1.
+examples:
+- code: x=1
+- code: address(x)
+---
+kind: function
+name: '":="'
+exported: true
+signature: '":="(...)'
+---
+kind: function
+name: let
+exported: true
+signature: let(...) `:=`(...)
+---
+kind: function
+name: setDF
+exported: true
+signature: setDF(x, rownames=NULL)
+arguments:
+  rownames: A character vector to assign as the row names of x.
+  x: A data.table, data.frame or list of equal length.
+returns: The input data.table is modified by reference to a data.frame and returned (invisibly). If you require a copy, take a copy first (using DT2 = copy(DT)). See ?copy.
+examples:
+- code: X = data.table(x=1:5, y=6:10)
+- code: setDF(X)
+- code: X = data.table(x=1:5, y=6:10)
+---
+kind: function
+name: setDT
+exported: true
+signature: setDT(x, keep.rownames=FALSE, key=NULL, check.names=FALSE)
+arguments:
+  check.names: Just as check.names in \link{data.frame}.
+  keep.rownames: For data.frames, TRUE retains the data.frame's row names under a new column rn. keep.rownames = "id" names the column "id" instead.
+  key: Character vector of one or more column names which is passed to \link{setkeyv}.
+  x: A named or unnamed list, data.frame or data.table.
+returns: The input is modified by reference, and returned (invisibly) so it can be used in compound statements; e.g., setDT(X)[, sum(B), by=A]. If you require a copy, take a copy first (using DT2 = copy(DT)). See ?copy.
+examples:
+- code: set.seed(45L)
+- code: |-
+    X = data.frame(
+    A=sample(3, 10, TRUE),
+    B=sample(letters[1:3], 10, TRUE),
+    C=sample(10))
+- code: setDT(X)[, .N, by=.(A,B)]
+---
+kind: function
+name: rowid
+exported: true
+signature: rowid(..., prefix=NULL)
+arguments:
+  \dots: A sequence of numeric, integer64, character or logical vectors, all of same length. For interactive use.
+  cols: Only meaningful for lists, data.frames or data.tables. A character vector of column names (or numbers) of x.
+  prefix: Either NULL (default) or a character vector of length=1 which is prefixed to the row ids, returning a character vector (instead of an integer vector).
+  x: A vector, list, data.frame or data.table.
+returns: When prefix = NULL, an integer vector with same length as NROW(x), else a character vector with the value in prefix prefixed to the ids obtained.
+examples:
+- code: DT = data.table(x=c(20,10,10,30,30,20), y=c("a", "a", "a", "b", "b", "b"), z=1:6)
+- code: |-
+    rowid(DT$x) # 1,1,2,1,2,2
+    rowidv(DT, cols="x") # same as above
+- code: 'rowid(DT$x, prefix="group") # prefixed with ''group'''
+---
+kind: function
+name: rowidv
+exported: true
+signature: rowidv(x, cols=seq_along(x), prefix=NULL)
+---
+kind: function
+name: rleid
+exported: true
+signature: rleid(..., prefix=NULL)
+arguments:
+  \dots: A sequence of numeric, integer64, character or logical vectors, all of same length. For interactive use.
+  cols: Only meaningful for lists, data.frames or data.tables. A character vector of column names (or numbers) of x.
+  prefix: Either NULL (default) or a character vector of length=1 which is prefixed to the row ids, returning a character vector (instead of an integer vector).
+  x: A vector, list, data.frame or data.table.
+returns: When prefix = NULL, an integer vector with same length as NROW(x), else a character vector with the value in prefix prefixed to the ids obtained.
+examples:
+- code: DT = data.table(grp=rep(c("A", "B", "C", "A", "B"), c(2,2,3,1,2)), value=1:10)
+- code: |-
+    rleid(DT$grp) # get run-length ids
+    rleidv(DT, "grp") # same as above
+- code: 'rleid(DT$grp, prefix="grp") # prefix with ''grp'''
+---
+kind: function
+name: rleidv
+exported: true
+signature: rleidv(x, cols=seq_along(x), prefix=NULL)
+---
+kind: function
+name: shift
+exported: true
+signature: shift(x, n=1L, fill, type=c("lag", "lead", "shift", "cyclic"), give.names=FALSE)
+arguments:
+  fill: default is NA. Value to use for padding when the window goes beyond the input length.
+  give.names: default is FALSE which returns an unnamed list. When TRUE, names are automatically generated corresponding to type and n. If answer is an atomic vector, then the argument is ignored.
+  n: integer vector denoting the offset by which to lead or lag the input. To create multiple lead/lag vectors, provide multiple values to n; negative values of n will "flip" the value of type, i.e., n=-1 and type='lead' is the same as n=1 and type='lag'.
+  type: default is "lag" (look "backwards"). The other possible values "lead" (look "forwards"), "shift" (behave same as "lag" except given names) and "cyclic" where pushed out values are re-introduced at the front/back.
+  x: A vector, list, data.frame or data.table.
+returns: A list containing the lead/lag of input x.
+examples:
+- code: x = 1:5
+- code: shift(x, n=1, fill=NA, type="lag")
+- code: shift(x, n=1:2, fill=0, type="lag")
+---
+kind: function
+name: nafill
+exported: true
+signature: nafill(x, type=c("const","locf","nocb"), fill=NA, nan=NA)
+arguments:
+  cols: Numeric or character vector specifying columns to be updated.
+  fill: Numeric value to be used to replace missing observations. See examples.
+  nan: Either NaN or NA; if the former, NaN is treated as distinct from NA, otherwise, they are treated the same during replacement. See Examples.
+  type: Character, one of "const", "locf" or "nocb". Defaults to "const".
+  x: Vector, list, data.frame or data.table of numeric columns.
+returns: A list except when the input is a vector in which case a vector is returned. For setnafill the input argument is returned, updated by reference.
+examples:
+- code: x = 1:10
+- code: |-
+    x[c(1:2, 5:6, 9:10)] = NA
+    nafill(x, "locf")
+- code: x = c(1, NA, NaN, 3, NaN, NA, 4)
+---
+kind: function
+name: setnafill
+exported: true
+signature: setnafill(x, type=c("const","locf","nocb"), fill=NA, nan=NA, cols=seq_along(x))
+---
+kind: function
+name: '"%notin%"'
+exported: true
+signature: '"%notin%"(x, table)'
+---
+kind: function
+name: cbindlist
+exported: true
+signature: cbindlist(l) cbindlist_impl_(l, copy=TRUE)
+arguments:
+  l: list of data.tables to merge.
+returns: A new data.table based on the stacked objects. For setcbindlist, columns in the output will be shared with the input, i.e., no copy is made.
+examples:
+- code: d1 = data.table(x=1:3, v1=1L, key="x")
+- code: d2 = data.table(y=3:1, v2=2L, key="y")
+- code: d3 = data.table(z=2:4, v3=3L)
+---
+kind: function
+name: setcbindlist
+exported: true
+signature: setcbindlist(l) invisible(cbindlist_impl_(l, copy=FALSE))
+---
+kind: function
+name: mergelist
+exported: true
+signature: mergelist(l, on, cols=NULL, how=c("left", "inner", "full", "right", "semi", "anti", "cross"), mult, join.many=getOption("datatable.join.many"))
+arguments:
+  cols: Optional list of character column names corresponding to tables in l, used to subset columns during merges. NULL means all columns, all tables; NULL entries in a list means all columns for the corresponding table.
+  how: Character string, controls how to merge tables. Allowed values are "left" (default), "inner", "full", "right", "semi", "anti", and "cross". See Details.
+  join.many: logical, defaulting to getOption("datatable.join.many"), which is TRUE by default; when FALSE and mult="all", an error is thrown when any many-to-many matches are detected between pairs of tables. This is essentially a stricter version of the allow.cartesian option in \link{[.data.table}. Note that the option "datatable.join.many" also controls the behavior of joins in [.data.table.
+  l: list of data.tables to merge.
+  mult: Character string, controls how to proceed when multiple rows in the join-to table match to the row in the join-from table. Allowed values are "error", "all", "first", "last". The default value depends on how; see Details. See Examples for how to detect duplicated matches. When using "all", we recommend specifying join.many=FALSE as a precaution to prevent unintended explosion of rows.
+  on: character vector of column names to merge on; when missing, the \link{key} of the join-to table is used (see Details).
+returns: A new data.table based on the merged objects. For setmergelist, if possible, a \link{copy} of the inputs is avoided.
+examples:
+- code: |-
+    l = list(
+    data.table(id1=c(1:4, 2:5), v1=1:8),
+    data.table(id1=2:3, v2=1:2),
+    data.table(id1=3:5, v3=1:3)
+    )
+- code: mergelist(l, on="id1")
+- code: |-
+    l = list(
+    data.table(id1=c(1:4, 2:5), v1=1:8),
+    data.table(id1=3:5, id2=1:3, v2=1:3, key="id1"),
+    data.table(id2=1:4, v3=4:1, key="id2")
+    )
+---
+kind: function
+name: setmergelist
+exported: true
+signature: setmergelist(l, on, cols=NULL, how=c("left", "inner", "full", "right", "semi", "anti", "cross"), mult, join.many=getOption("datatable.join.many"))
+---
+kind: function
+name: foverlaps
+exported: true
+signature: foverlaps(x, y, by.x=key(x) %||% key(y), by.y=key(y), maxgap=0L, minoverlap=1L, type=c("any", "within", "start", "end", "equal"), mult=c("all", "first", "last"), nomatch=NA, which=FALSE, verbose=getOption("datatable.verbose"))
+arguments:
+  by.x, by.y: A vector of column names (or numbers) to compute the overlap joins. The last two columns in both by.x and by.y should each correspond to the start and end interval columns in x and y respectively. We should always have start <= end. If x is keyed, by.x is equal to key(x), else key(y). by.y defaults to key(y).
+  maxgap: 'Non-negative integer, i.e., maxgap >= 0. Default is 0 (no gap). For intervals [a,b] and [c,d], where a<=b and c<=d, when c > b or d < a, the two intervals don''t overlap. If the gap between these two intervals is <= maxgap, these two intervals are considered as overlapping. Note: This is not yet implemented.'
+  minoverlap: 'Positive integer, i.e., minoverlap > 0. Default is 1. For intervals [a,b] and [c,d], where a<=b and c<=d, when c<=b and d>=a, the two intervals overlap. If the length of overlap between these two intervals is >= minoverlap, then these two intervals are considered to be overlapping. Note: This is not yet implemented.'
+  mult: When multiple rows in y match to the row in x, mult=. controls which values are returned - "all" (default), "first" or "last".
+  nomatch: When a row (with interval say, [a,b]) in x has no match in y, nomatch=NA (default) means NA is returned for y's non-by.y columns for that row of x. nomatch=NULL (or 0 for backward compatibility) means no rows will be returned for that row of x.
+  type: 'Default value is any. Allowed values are any, within, start, end and equal. The types shown here are identical in functionality to the function findOverlaps in the bioconductor package IRanges. Let [a,b] and [c,d] be intervals in x and y with a<=b and c<=d. For type="start", the intervals overlap iff a == c. For type="end", the intervals overlap iff b == d. For type="within", the intervals overlap iff a>=c and b<=d. For type="equal", the intervals overlap iff a==c and b==d. For type="any", as long as c<=b and d>=a, they overlap. In addition to these requirements, they also have to satisfy the minoverlap argument as explained above. NB: maxgap argument, when > 0, is to be interpreted according to the type of the overlap. This will be updated once maxgap is implemented.'
+  verbose: TRUE turns on status and information messages to the console. Turn this on by default using options(datatable.verbose=TRUE). The quantity and types of verbosity may be expanded in future.
+  which: When TRUE, if mult="all" returns a two column data.table with the first column corresponding to x's row number and the second corresponding to y's. When nomatch=NA, no matches return NA for y, and if nomatch=NULL, those rows where no match is found will be skipped; if mult="first" or "last", a vector of length equal to the number of rows in x is returned, with no-match entries filled with NA or 0 corresponding to the nomatch argument. Default is FALSE, which returns a join with the rows in y.
+  x, y: data.tables. y needs to be keyed, but not necessarily x. See examples.
+returns: 'A new data.table by joining over the interval columns (along with other additional identifier columns) specified in by.x and by.y. NB: When which=TRUE: a) mult="first" or "last" returns a vector of matching row numbers in y, and b) when mult="all" returns a data.table with two columns with the first containing row numbers of x and the second column with corresponding row numbers of y. nomatch=NA|NULL also influences whether non-matching rows are returned or not, as explained above.'
+examples:
+- code: require(data.table)
+- code: x = data.table(start=c(5,31,22,16), end=c(8,50,25,18), val2 = 7:10)
+- code: y = data.table(start=c(10, 20, 30), end=c(15, 35, 45), val1 = 1:3)
+---
+kind: function
+name: indices
+exported: true
+signature: indices(x, y, intervals, ...)
+---
+kind: function
+name: shouldPrint
+exported: true
+signature: shouldPrint(x)
+arguments:
+  x: A data.table.
+returns: TRUE or FALSE.
+---
+kind: function
+name: format_col
+exported: true
+signature: format_col(x, ...)
+---
+kind: function
+name: format_list_item
+exported: true
+signature: format_list_item(x, ...)
+---
+kind: function
+name: dcast
+exported: true
+signature: dcast(data, formula, fun.aggregate = NULL, ..., margins = NULL,subset = NULL, fill = NULL, value.var = guess(data))
+---
+kind: function
+name: dcast.data.table
+exported: true
+signature: dcast.data.table(data, formula, fun.aggregate = NULL, sep = "_", ..., margins = NULL, subset = NULL, fill = NULL, drop = TRUE, value.var = guess(data), verbose = getOption("datatable.verbose"), value.var.in.dots = FALSE, value.var.in.LHSdots = value.var.in.dots, value.var.in.RHSdots = value.var.in.dots)
+arguments:
+  \dots: Any other arguments that may be passed to the aggregating function.
+  data: A data.table.
+  drop: FALSE will cast by including all missing combinations. c(FALSE, TRUE) will only include all missing combinations of formula LHS; c(TRUE, FALSE) will only include all missing combinations of formula RHS. See Examples.
+  fill: Value with which to fill missing cells. If fill=NULL and missing cells are present, then fun.aggregate is used on a 0-length vector to obtain a fill value.
+  formula: A formula of the form LHS ~ RHS to cast, see Details.
+  fun.aggregate: Should the data be aggregated before casting? If the formula doesn't identify a single observation for each cell, then aggregation defaults to length with a warning of class 'dt_missing_fun_aggregate_warning'. To use multiple aggregation functions, pass a list; see Examples.
+  margins: Not implemented yet. Should take variable names to compute margins on. A value of TRUE would compute all margins.
+  sep: Character vector of length 1, indicating the separating character in variable names generated during casting. Default is _ for backwards compatibility.
+  subset: 'Specified if casting should be done on a subset of the data. Ex: subset = .(col1 <= 5) or subset = .(variable != "January").'
+  value.var: Name of the column whose values will be filled to cast. Function guess() tries to, well, guess this column automatically, if none is provided. Cast multiple value.var columns simultaneously by passing their names as a character vector. See Examples.
+  value.var.in.LHSdots: logical; if TRUE, \dots in LHS of the formula includes value.var variables. The default is FALSE, so that ... represents all variables not otherwise mentioned in formula or value.var (including default/guessed value.var).
+  value.var.in.RHSdots: logical; analogous to value.var.in.LHSdots above, but with respect to RHS of the formula.
+  value.var.in.dots: logical; value.var.in.dots = TRUE is shorthand to save setting both value.var.in.LHSdots = TRUE and value.var.in.RHSdots = TRUE.
+  verbose: Not used yet. May be dropped in the future or used to provide informative messages through the console.
+returns: A keyed data.table that has been cast. The key columns are equal to the variables in the formula LHS in the same order.
+examples:
+- code: ChickWeight = as.data.table(ChickWeight)
+- code: setnames(ChickWeight, tolower(names(ChickWeight)))
+- code: 'DT <- melt(as.data.table(ChickWeight), id.vars=2:4) # calls melt.data.table'
+---
+kind: function
+name: fread
+exported: true
+signature: fread(input="", file=NULL, text=NULL, cmd=NULL, sep="auto", sep2="auto", dec="auto", quote="\"", nrows=Inf, header="auto",na.strings=getOption("datatable.na.strings","NA"), stringsAsFactors=FALSE, verbose=getOption("datatable.verbose",FALSE),skip="__auto__", select=NULL, drop=NULL, colClasses=NULL, integer64=getOption("datatable.integer64","integer64"),col.names, check.names=FALSE, encoding="unknown", strip.white=TRUE, fill=FALSE, blank.lines.skip=FALSE, comment.char="", key=NULL, index=NULL,showProgress=getOption("datatable.showProgress",interactive()), data.table=getOption("datatable.fread.datatable",TRUE),nThread=getDTthreads(verbose), logical01=getOption("datatable.logical01",FALSE),logicalYN=getOption("datatable.logicalYN", FALSE),keepLeadingZeros=getOption("datatable.keepLeadingZeros",FALSE),yaml=FALSE, tmpdir=tempdir(), tz="UTC")
+arguments:
+  blank.lines.skip: logical, default is FALSE. If TRUE blank lines in the input are ignored.
+  check.names: default is FALSE. If TRUE then the names of the variables in the data.table are checked to ensure that they are syntactically valid variable names. If necessary they are adjusted (by \link{make.names}) so that they are, and also to ensure that there are no duplicates.
+  cmd: A shell command that pre-processes the file; e.g. fread(cmd=paste("grep",word,"filename")). See Details.
+  col.names: A vector of optional names for the variables (columns). The default is to use the header column if present or detected, or if not "V" followed by the column number. This is applied after check.names and before key and index.
+  colClasses: As in \link[utils:read.table]{utils::read.csv}; i.e., an unnamed vector of types corresponding to the columns in the file, or a named vector specifying types for a subset of the columns by name. The default, NULL means types are inferred from the data in the file. Further, data.table supports a named list of vectors of column names or numbers where the list names are the class names; see examples. The list form makes it easier to set a batch of columns to be a particular class. When column numbers are used in the list form, they refer to the column number in the file not the column number after select or drop has been applied. If type coercion results in an error, introduces NAs, or would result in loss of accuracy, the coercion attempt is aborted for that column with warning and the column's type is left unchanged. If you really desire data loss (e.g. reading 3.14 as integer) you have to truncate such columns afterwards yourself explicitly so that this is clear to future readers of your code.
+  comment.char: Character vector of length one containing a single character of an empty string. Any text after the comment character in a line is ignored, including skipping comment-only lines. Use "" to turn off the interpretation of comments altogether.
+  data.table: TRUE returns a data.table. FALSE returns a data.frame. The default for this argument can be changed with options(datatable.fread.datatable=FALSE).
+  dec: The decimal separator as in utils::read.csv. When "auto" (the default), an attempt is made to decide whether "." or "," is more suitable for this input. See details.
+  drop: Vector of column names or numbers to drop, keep the rest.
+  encoding: 'default is "unknown". Other possible options are "UTF-8" and "Latin-1". Note: it is not used to re-encode the input, rather enables handling of encoded strings in their native encoding.'
+  file: File name in working directory, path to file (passed through \link[base]{path.expand} for convenience), or a URL starting http://, file://, etc. Compressed files with extension .gz and .bz2 are supported if the R.utils package is installed.
+  fill: logical or integer (default is FALSE). If TRUE then in case the rows have unequal length, number of columns is estimated and blank fields are implicitly filled. If an integer is provided it is used as an upper bound for the number of columns. If fill=Inf then the whole file is read for detecting the number of columns.
+  header: Does the first data line contain column names? Defaults according to whether every non-empty field on the first data line is type character. If so, or TRUE is supplied, any empty column names are given a default name.
+  index: Character vector or list of character vectors of one or more column names which is passed to \link{setindexv}. As with key, comma-separated notation like index="x,y,z" is accepted for convenience. Only valid when argument data.table=TRUE. Where applicable, this should refer to column names given in col.names.
+  input: A single character string. The value is inspected and deferred to either file= (if no present), text= (if at least one is present) or cmd= (if no is present, at least one space is present, and it isn't a file name). Exactly one of input=, file=, text=, or cmd= should be used in the same call.
+  integer64: '"integer64" (default) reads columns detected as containing integers larger than 2^31 as type bit64::integer64. Alternatively, "double"|"numeric" reads as utils::read.csv does; i.e., possibly with loss of precision and if so silently. Or, "character".'
+  keepLeadingZeros: If TRUE a column containing numeric data with leading zeros will be read as character, otherwise leading zeros will be removed and converted to numeric.
+  key: Character vector of one or more column names which is passed to \link{setkey}. Only valid when argument data.table=TRUE. Where applicable, this should refer to column names given in col.names.
+  logical01: If TRUE a column containing only 0s and 1s will be read as logical, otherwise as integer.
+  logicalYN: If TRUE a column containing only Ys and Ns will be read as logical, otherwise as character.
+  nThread: The number of threads to use. Experiment to see what works best for your data on your hardware.
+  na.strings: A character vector of strings which are to be interpreted as NA values. By default, ",," for columns of all types, including type character is read as NA for consistency. ,"", is unambiguous and read as an empty string. To read ,NA, as NA, set na.strings="NA". To read ,, as blank string "", set na.strings=NULL. When they occur in the file, the strings in na.strings should not appear quoted since that is how the string literal ,"NA", is distinguished from ,NA,, for example, when na.strings="NA".
+  nrows: The maximum number of rows to read. Unlike read.table, you do not need to set this to an estimate of the number of rows in the file for better speed because that is already automatically determined by fread almost instantly using the large sample of lines. nrows=0 returns the column names and typed empty columns determined by the large sample; useful for a dry run of a large file or to quickly check format consistency of a set of files before starting to read any of them.
+  quote: By default ("\""), if a field starts with a double quote, fread handles embedded quotes robustly as explained under Details. If it fails, then another attempt is made to read the field as is, i.e., as if quotes are disabled. By setting quote="", the field is always read as if quotes are disabled. It is not expected to ever need to pass anything other than "" to quote; i.e., to turn it off.
+  select: A vector of column names or numbers to keep, drop the rest. select may specify types too in the same way as colClasses; i.e., a vector of colname=type pairs, or a list of type=col(s) pairs. In all forms of select, the order that the columns are specified determines the order of the columns in the result.
+  sep: The separator between columns. Defaults to the character in the set [,\\t |;:] that separates the sample of rows into the most number of lines with the same number of fields. Use NULL or "" to specify no separator; i.e. each line a single character column like base::readLines does.
+  sep2: 'The separator within columns. A list column will be returned where each cell is a vector of values. This is much faster using less working memory than strsplit afterwards or similar techniques. For each column sep2 can be different and is the first character in the same set above [,\\t |;], other than sep, that exists inside each field outside quoted regions in the sample. NB: sep2 is not yet implemented.'
+  showProgress: TRUE displays progress on the console if the ETA is greater than 3 seconds. It is produced in fread's C code where the very nice (but R level) txtProgressBar and tkProgressBar are not easily available.
+  skip: If 0 (default) start on the first line and from there finds the first row with a consistent number of columns. This automatically avoids irregular header information before the column names row. skip>0 means ignore the first skip rows manually. skip="string" searches for "string" in the file (e.g. a substring of the column names row) and starts on that line (inspired by read.xls in package gdata).
+  stringsAsFactors: Convert all or some character columns to factors? Acceptable inputs are TRUE, FALSE, or a decimal value between 0.0 and 1.0. For stringsAsFactors = FALSE, all string columns are stored as character vs. all stored as factor when TRUE. When stringsAsFactors = p for 0 <= p <= 1, string columns col are stored as factor if uniqueN(col)/nrow < p.
+  strip.white: Logical, default TRUE, in which case leading and trailing whitespace is stripped from unquoted "character" fields. "numeric" fields are always stripped of leading and trailing whitespace.
+  text: The input data itself as a character vector of one or more lines, for example as returned by readLines().
+  tmpdir: Directory to use as the tmpdir argument for any tempfile calls, e.g. when the input is a URL or a shell command. The default is tempdir() which can be controlled by setting TMPDIR before starting the R session; see \link[base:tempfile]{base::tempdir}.
+  tz: Relevant to datetime values which have no Z or UTC-offset at the end, i.e. unmarked datetime, as written by \link[utils:write.table]{utils::write.csv}. The default tz="UTC" reads unmarked datetime as UTC POSIXct efficiently. tz="" reads unmarked datetime as type character (slowly) so that as.POSIXct can interpret (slowly) the character datetimes in local timezone; e.g. by using "POSIXct" in colClasses=. Note that fwrite() by default writes datetime in UTC including the final Z and therefore fwrite's output will be read by fread consistently and quickly without needing to use tz= or colClasses=. If the TZ environment variable is set to "UTC" (or "" on non-Windows where unset vs "" is significant) then the R session's timezone is already UTC and tz="" will result in unmarked datetimes being read as UTC POSIXct. For more information, please see the news items from v1.13.0 and v1.14.0.
+  verbose: Be chatty and report timings?
+  yaml: If TRUE, fread will attempt to parse (using \link[yaml]{yaml.load}) the top of the input as YAML, and further to glean parameters relevant to improving the performance of fread on the data itself. The entire YAML section is returned as parsed into a list in the yaml_metadata attribute. See Details.
+returns: A data.table by default, otherwise a data.frame when argument data.table=FALSE.
+examples:
+- code: fread("A,B\n1,2\n3,4")
+- code: |-
+    fread("A,B
+    1,2
+    3,4
+    ")
+- code: |-
+    fread("
+    This is perhaps a banner line or two or ten.
+    A,B
+    1,2
+    3,4
+    ")
+---
+kind: function
+name: update_dev_pkg
+exported: true
+signature: update_dev_pkg(pkg="data.table", repo="https://Rdatatable.gitlab.io/data.table", field="Revision", type=getOption("pkgType"), lib=NULL, ...)
+arguments:
+  \dots: passed to \link[utils]{install.packages}.
+  field: character scalar, metadata field to use in PACKAGES file and DESCRIPTION file, default "Revision".
+  lib: character scalar, library location where package is meant to be upgraded.
+  pkg: character scalar, package name.
+  repo: character scalar, url of package devel repository.
+  type: character scalar, default getOption("pkgType"), used to define if package has to be installed from sources, binaries or both.
+returns: Invisibly TRUE if package was updated, otherwise FALSE.
+examples:
+- code: if (FALSE) data.table::update_dev_pkg()
+---
+kind: function
+name: frankv
+exported: true
+signature: frankv(x, cols=seq_along(x), order=1L, na.last=TRUE, ties.method=c("average", "first", "last", "random", "max", "min", "dense"))
+---
+kind: function
+name: frank
+exported: true
+signature: frank(x, ..., na.last=TRUE, ties.method=c("average", "first", "last", "random", "max", "min", "dense"))
+arguments:
+  \dots: Only for lists, data.frames and data.tables. The columns to calculate ranks based on. Do not quote column names. If \dots is missing, all columns are considered by default. To sort by a column in descending order prefix "-", e.g., frank(x, a, -b, c). -b works when b is of type character as well.
+  cols: A character vector of column names (or numbers) of x, for which to obtain ranks.
+  na.last: Control treatment of NAs. If TRUE, missing values in the data are put last; if FALSE, they are put first; if NA, they are removed; if "keep" they are kept with rank NA.
+  order: An integer vector with only possible values of 1 and -1, corresponding to ascending and descending order. The length of order must be either 1 or equal to that of cols. If length(order) == 1, it is recycled to length(cols).
+  ties.method: A character string specifying how ties are treated, see Details.
+  x: A vector, or list with all its elements identical in length or data.frame or data.table.
+returns: A numeric vector of length equal to NROW(x) (unless na.last = NA, when missing values are removed). The vector is of integer type unless ties.method = "average" when it is of double type (irrespective of ties).
+examples:
+- code: x = c(4, 1, 4, NA, 1, NA, 4)
+- code: |-
+    frankv(x) # na.last=TRUE
+    frankv(x, na.last=FALSE)
+- code: frankv(x, ties.method="min")
+---
+kind: function
+name: setkey
+exported: true
+signature: setkey(x, ..., verbose=getOption("datatable.verbose"), physical=TRUE)
+arguments:
+  \dots: The columns to sort by. Do not quote the column names. If \dots is missing (i.e. setkey(DT)), all the columns are used. NULL removes the key.
+  cols: A character vector of column names. For setindexv, this can be a list of character vectors, in which case each element will be applied as an index in turn.
+  physical: TRUE changes the order of the data in RAM. FALSE adds an index.
+  vectors: logical scalar, default FALSE; when set to TRUE, a list of character vectors is returned, each referring to one index.
+  verbose: Output status and information.
+  x: A data.table.
+returns: The input is modified by reference and returned (invisibly) so it can be used in compound statements; e.g., setkey(DT,a)[.("foo")]. If you require a copy, take a copy first (using DT2=copy(DT)). \link{copy} may also sometimes be useful before := is used to subassign to a column by reference.
+examples:
+- code: DT = data.table(A=5:1,B=letters[5:1])
+- code: 'DT # before'
+- code: |-
+    setkey(DT,B)          # re-orders table and marks it sorted.
+    DT # after
+---
+kind: function
+name: setindex
+exported: true
+signature: setindex(...) setkey(..., physical=FALSE)
+---
+kind: function
+name: setindexv
+exported: true
+signature: setindexv(x, cols, verbose=getOption("datatable.verbose"))
+---
+kind: function
+name: setkeyv
+exported: true
+signature: setkeyv(x, cols, verbose=getOption("datatable.verbose"), physical=TRUE)
+---
+kind: function
+name: key
+exported: true
+signature: key(x) attr(x, "sorted", exact=TRUE)
+---
+kind: function
+name: indices
+exported: true
+signature: indices(x, vectors = FALSE)
+---
+kind: function
+name: haskey
+exported: true
+signature: haskey(x) !is.null(key(x))
+---
+kind: function
+name: setorder
+exported: true
+signature: setorder(x, ..., na.last=FALSE)
+arguments:
+  \dots: 'The columns to sort by. Do not quote column names. If \dots is missing (ex: setorder(x)), x is rearranged based on all columns in ascending order by default. To sort by a column in descending order prefix the symbol "-" which means "descending" (not "negative", in this context), i.e., setorder(x, a, -b, c). The -b works when b is of type character as well.'
+  cols: A character vector of column names of x by which to order. By default, sorts over all columns; cols = NULL will return x untouched. Do not add "-" here. Use order argument instead.
+  na.last: logical. If TRUE, missing values in the data are placed last; if FALSE, they are placed first; if NA they are removed. na.last=NA is valid only for x[order(., na.last)] and related sort_by(x, .) (R html&ge; 4.4.0) and its default is TRUE. setorder and setorderv only accept TRUE/FALSE with default FALSE.
+  order: An integer vector with only possible values of 1 and -1, corresponding to ascending and descending order. The length of order must be either 1 or equal to that of cols. If length(order) == 1, it is recycled to length(cols).
+  x: A data.table.
+returns: The input is modified by reference, and returned (invisibly) so it can be used in compound statements; e.g., setorder(DT,a,-b)[, cumsum(c), by=list(a,b)]. If you require a copy, take a copy first (using DT2 = copy(DT)). See \link{copy}.
+examples:
+- code: set.seed(45L)
+- code: |-
+    DT = data.table(A=sample(3, 10, TRUE),
+    B=sample(letters[1:3], 10, TRUE), C=sample(10))
+- code: setorder(DT, A, -B)
+---
+kind: function
+name: setorderv
+exported: true
+signature: setorderv(x, cols = colnames(x), order=1L, na.last=FALSE)
+---
+kind: function
+name: setNumericRounding
+exported: true
+signature: setNumericRounding(x) invisible(.Call(CsetNumericRounding, as.integer(x)))
+arguments:
+  x: 'integer or numeric vector: 0 (default), 1 or 2 byte rounding'
+returns: 'setNumericRounding returns no value; the new value is applied. getNumericRounding returns the current value: 0, 1 or 2.'
+examples:
+- code: DT = data.table(a=seq(0,1,by=0.2),b=1:2, key="a")
+- code: DT
+- code: |-
+    setNumericRounding(0)   # By default, rounding is turned off
+    DT[.(0.4)]   # works
+    DT[.(0.6)]   # no match, can be confusing since 0.6 is clearly there in DT
+    # happens due to floating point representation limitations
+---
+kind: function
+name: getNumericRounding
+exported: true
+signature: getNumericRounding() .Call(CgetNumericRounding)
+---
+kind: function
+name: SJ
+exported: true
+signature: SJ(...)
+---
+kind: function
+name: CJ
+exported: true
+signature: CJ(..., sorted = TRUE, unique = FALSE)
+---
+kind: function
+name: transpose
+exported: true
+signature: transpose(l, fill=NA, ignore.empty=FALSE, keep.names=NULL, make.names=NULL, list.cols=FALSE)
+arguments:
+  fill: Default is NA. It is used to fill shorter list elements so as to return each element of the transposed result of equal lengths.
+  ignore.empty: Default is FALSE. TRUE will ignore length-0 list elements.
+  keep.names: The name of the first column in the result containing the names of the input; e.g. keep.names="rn". By default NULL and the names of the input are discarded.
+  l: A list, data.frame or data.table.
+  list.cols: Default is FALSE. TRUE will avoid promoting types and return columns of type list instead. factor will always be cast to character.
+  make.names: The name or number of a column in the input to use as names of the output; e.g. make.names="rn". By default NULL and default names are given to the output columns.
+returns: A transposed list, data.frame or data.table. list outputs will only be named according to make.names.
+examples:
+- code: ll = list(1:5, 6:8)
+- code: transpose(ll)
+- code: setDT(transpose(ll, fill=0))[]
+---
+kind: function
+name: tstrsplit
+exported: true
+signature: tstrsplit(x, ..., fill=NA, type.convert=FALSE, keep, names=FALSE)
+arguments:
+  \dots: All the arguments to be passed to \link[base]{strsplit}.
+  fill: Default is NA. It is used to fill shorter list elements so as to return each element of the transposed result of equal lengths.
+  keep: Specify indices corresponding to just those list elements to retain in the transposed result. Default is to return all.
+  names: TRUE auto names the list with V1, V2 etc. Default (FALSE) is to return an unnamed list.
+  type.convert: TRUE calls \link{type.convert} with as.is=TRUE on the columns. May also be a function, list of functions, or named list of functions to apply to each part; see examples.
+  x: The vector to split (and transpose).
+returns: A transposed list after splitting by the pattern provided.
+examples:
+- code: x = c("abcde", "ghij", "klmnopq")
+- code: strsplit(x, "", fixed=TRUE)
+- code: tstrsplit(x, "", fixed=TRUE)
+---
+kind: function
+name: rowwiseDT
+exported: true
+signature: rowwiseDT(...)
+arguments:
+  '...': Arguments that define the structure of a data.table. The column names come from named arguments (like col=), which must precede the data. See Examples.
+returns: A data.table. The default is for each column to return as a vector. However, if any entry has a length that is not one (e.g., list(1, 2)), the whole column will be converted to a list column.
+examples:
+- code: |-
+    rowwiseDT(
+    A=,B=, C=,
+    1, "a",2:3,
+    2, "b",list(5)
+    )
+---
+kind: function
+name: fcoalesce
+exported: true
+signature: fcoalesce(..., nan=NA) .Call(Ccoalesce, list(...), FALSE, nan_is_na(nan))
+---
+kind: function
+name: fifelse
+exported: true
+signature: fifelse(test, yes, no, na=NA) .Call(CfifelseR, test, yes, no, na)
+arguments:
+  na: Value to return if an element of test is NA. It must be the same type as yes and no and its length must be either 1 or the same length of test. Default value NA. NULL is treated as NA.
+  test: A logical vector.
+  yes, no: Values to return depending on TRUE/FALSE element of test. They must be the same type and be either length 1 or the same length of test.
+returns: A vector of the same length as test and attributes as yes. Data values are taken from the values of yes and no, eventually na.
+examples:
+- code: x = c(1:4, 3:2, 1:4)
+- code: fifelse(x > 2L, x, x - 1L)
+- code: dates = as.Date(c("2011-01-01","2011-01-02","2011-01-03","2011-01-04","2011-01-05"))
+---
+kind: function
+name: fcase
+exported: true
+signature: fcase(..., default=NA)
+arguments:
+  '...': A sequence consisting of logical condition (when)-resulting value (value) pairs in the following order when1, value1, when2, value2, ..., whenN, valueN. Logical conditions when1, when2, ..., whenN must all have the same length, type and attributes. Each value may either share length with when or be length 1. Please see Examples section for further details.
+  default: Default return value, NA by default, for when all of the logical conditions when1, when2, ..., whenN are FALSE or missing for some entries.
+returns: Vector with the same length as the logical conditions (when) in ..., filled with the corresponding values (value) from ..., or eventually default. Attributes of output values value1, value2, ...valueN in ... are preserved.
+examples:
+- code: x = 1:10
+- code: |-
+    fcase(
+    x < 5L, 1L,
+    x > 5L, 3L
+    )
+- code: |-
+    fcase(
+    x < 5L, 1L:10L,
+    x > 5L, 3L:12L
+    )
+---
+kind: function
+name: frev
+exported: true
+signature: frev(x) .Call(Cfrev, x, TRUE)
+arguments:
+  x: An atomic vector or list.
+returns: Returns the input reversed.
+examples:
+- code: x = setNames(1:10, letters[1:10])
+- code: frev(x)
+- code: frev(list(1, "a", TRUE))
+---
+kind: function
+name: fintersect
+exported: true
+signature: fintersect(x, y, all=FALSE)
+---
+kind: function
+name: fsetdiff
+exported: true
+signature: fsetdiff(x, y, all=FALSE)
+---
+kind: function
+name: funion
+exported: true
+signature: funion(x, y, all=FALSE)
+---
+kind: function
+name: fsetequal
+exported: true
+signature: fsetequal(x, y, all=TRUE)

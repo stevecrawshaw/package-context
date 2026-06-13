@@ -1,0 +1,634 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'stringr'. Use this context to write correct code using stringr functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: stringr
+version: 1.6.0
+language: R
+description: Simple, Consistent Wrappers for Common String Operations
+---
+kind: function
+name: str_view
+exported: true
+signature: str_view(string,pattern = NULL,match = TRUE,html = FALSE,use_escapes = FALSE)
+arguments:
+  html: Use HTML output? If TRUE will create an HTML widget; if FALSE will style using ANSI escapes.
+  match: If pattern is supplied, which elements should be shown? TRUE, the default, shows only elements that match the pattern. NA shows all elements. FALSE shows only elements that don't match the pattern. If pattern is not supplied, all elements are always shown.
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. You can not match boundaries, including "", with this function.
+  string: Input vector. Either a character vector, or something coercible to one.
+  use_escapes: If TRUE, all non-ASCII characters will be rendered with unicode escapes. This is useful to see exactly what underlying values are stored in the string.
+examples:
+- code: str_view(c("\"\\\\", "\\\\\\\\\\\\", "fgh", NA, "NA"))
+- code: nbsp <- "Hi\u00A0you"
+- code: nbsp
+---
+kind: function
+name: str_view_all
+exported: true
+signature: str_view_all(string,pattern = NULL,match = NA,html = FALSE,use_escapes = FALSE)
+---
+kind: function
+name: str_replace
+exported: true
+signature: str_replace(string, pattern, replacement)
+arguments:
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in [stringi:about_search_regex]stringi::about_search_regex. Control options with \link[=regex]{regex()}. For str_replace_all() this can also be a named vector (c(pattern1 = replacement1)), in order to perform multiple replacements in each element of string. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. You can not match boundaries, including "", with this function.
+  replacement: 'The replacement value, usually a single string, but it can be the a vector the same length as string or pattern. References of the form \\1, \\2, etc will be replaced with the contents of the respective matched group (created by ()). Alternatively, supply a function (or formula): it will be passed a single character vector and should return a character vector of the same length. To replace the complete string with NA, use replacement = NA_character_.'
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A character vector the same length as string/pattern/replacement.
+examples:
+- code: fruits <- c("one apple", "two pears", "three bananas")
+- code: str_replace(fruits, "[aeiou]", "-")
+- code: str_replace_all(fruits, "[aeiou]", "-")
+---
+kind: function
+name: str_replace_all
+exported: true
+signature: str_replace_all(string, pattern, replacement)
+---
+kind: function
+name: str_replace_na
+exported: true
+signature: str_replace_na(string, replacement = "NA")
+arguments:
+  replacement: A single string.
+  string: Input vector. Either a character vector, or something coercible to one.
+examples:
+- code: str_replace_na(c(NA, "abc", "def"))
+---
+kind: function
+name: str_split
+exported: true
+signature: str_split(string, pattern, n = Inf, simplify = FALSE)
+arguments:
+  i: Element to return. Use a negative value to count from the right hand side.
+  n: Maximum number of pieces to return. Default (Inf) uses all possible split positions. For str_split(), this determines the maximum length of each element of the output. For str_split_fixed(), this determines the number of columns in the output; if an input is too short, the result will be padded with "".
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. Match character, word, line and sentence boundaries with \link[=boundary]{boundary()}. The empty string, ""``, is equivalent to boundary("character")`.
+  simplify: 'A boolean. FALSE (the default): returns a list of character vectors. TRUE: returns a character matrix.'
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: 'str_split_1(): a character vector. str_split(): a list the same length as string/pattern containing character vectors. str_split_fixed(): a character matrix with n columns and the same number of rows as the length of string/pattern. str_split_i(): a character vector the same length as string/pattern.'
+examples:
+- code: |-
+    fruits <- c(
+    "apples and oranges and pears and bananas",
+    "pineapples and mangos and guavas"
+    )
+- code: str_split(fruits, " and ")
+- code: str_split(fruits, " and ", simplify = TRUE)
+---
+kind: function
+name: str_split_1
+exported: true
+signature: str_split_1(string, pattern)
+---
+kind: function
+name: str_split_fixed
+exported: true
+signature: str_split_fixed(string, pattern, n)
+---
+kind: function
+name: str_split_i
+exported: true
+signature: str_split_i(string, pattern, i)
+---
+kind: function
+name: fixed
+exported: true
+signature: fixed(pattern, ignore_case = FALSE)
+---
+kind: function
+name: coll
+exported: true
+signature: coll(pattern, ignore_case = FALSE, locale = "en", ...)
+---
+kind: function
+name: regex
+exported: true
+signature: regex(pattern,ignore_case = FALSE,multiline = FALSE,comments = FALSE,dotall = FALSE,...)
+---
+kind: function
+name: boundary
+exported: true
+signature: boundary(type = c("character", "line_break", "sentence", "word"),skip_word_none = NA,...)
+---
+kind: function
+name: str_interp
+exported: true
+signature: str_interp(string, env = parent.frame())
+arguments:
+  env: The environment in which to evaluate the expressions.
+  string: 'A template character string. This function is not vectorised: a character vector will be collapsed into a single string.'
+returns: An interpolated character string.
+examples:
+- code: user_name <- "smbache"
+- code: amount <- 6.656
+- code: account <- 1337
+---
+kind: function
+name: str_trunc
+exported: true
+signature: str_trunc(string,width,side = c("right", "left", "center"),ellipsis = "...")
+arguments:
+  side, ellipsis: Location and content of ellipsis that indicates content has been removed.
+  string: Input vector. Either a character vector, or something coercible to one.
+  width: Maximum width of string.
+returns: A character vector the same length as string.
+examples:
+- code: x <- "This string is moderately long"
+- code: |-
+    rbind(
+    str_trunc(x, 20, "right"),
+    str_trunc(x, 20, "left"),
+    str_trunc(x, 20, "center")
+    )
+---
+kind: function
+name: str_escape
+exported: true
+signature: str_escape(string)
+arguments:
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A character vector the same length as string.
+examples:
+- code: str_detect(c("a", "."), ".")
+- code: str_detect(c("a", "."), str_escape("."))
+---
+kind: function
+name: str_count
+exported: true
+signature: str_count(string, pattern = "")
+arguments:
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. Match character, word, line and sentence boundaries with \link[=boundary]{boundary()}. The empty string, ""``, is equivalent to boundary("character")`.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: An integer vector the same length as string/pattern.
+examples:
+- code: fruit <- c("apple", "banana", "pear", "pineapple")
+- code: str_count(fruit, "a")
+- code: str_count(fruit, "p")
+---
+kind: function
+name: str_wrap
+exported: true
+signature: str_wrap(string,width = 80,indent = 0,exdent = 0,whitespace_only = TRUE)
+arguments:
+  indent, exdent: A non-negative integer giving the indent for the first line (indent) and all subsequent lines (exdent).
+  string: Input vector. Either a character vector, or something coercible to one.
+  whitespace_only: A boolean. If TRUE (the default) wrapping will only occur at whitespace. If FALSE, can break on any non-word character (e.g. /, -).
+  width: Positive integer giving target line width (in number of characters). A width less than or equal to 1 will put each word on its own line.
+returns: A character vector the same length as string.
+examples:
+- code: thanks_path <- file.path(R.home("doc"), "THANKS")
+- code: thanks <- str_c(readLines(thanks_path), collapse = "\n")
+- code: thanks <- word(thanks, 1, 3, fixed("\n\n"))
+---
+kind: function
+name: str_match
+exported: true
+signature: str_match(string, pattern)
+arguments:
+  pattern: Unlike other stringr functions, str_match() only supports regular expressions, as described vignette("regular-expressions"). The pattern should contain at least one capturing group.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: 'str_match(): a character matrix with the same number of rows as the length of string/pattern. The first column is the complete match, followed by one column for each capture group. The columns will be named if you used "named captured groups", i.e. (?<name>pattern''). str_match_all(): a list of the same length as string/pattern containing character matrices. Each matrix has columns as described above and one row for each match.'
+examples:
+- code: |-
+    strings <- c(" 219 733 8965", "329-293-8753 ", "banana", "595 794 7569",
+    "387 287 6718", "apple", "233.398.9187  ", "482 952 3315",
+    "239 923 8115 and 842 566 4692", "Work: 579-499-7527", "$1000",
+    "Home: 543.355.3679")
+- code: phone <- "([2-9][0-9]{2})[- .]([0-9]{3})[- .]([0-9]{4})"
+- code: str_extract(strings, phone)
+---
+kind: function
+name: str_match_all
+exported: true
+signature: str_match_all(string, pattern)
+---
+kind: function
+name: str_glue
+exported: true
+signature: str_glue(..., .sep = "", .envir = parent.frame(), .trim = TRUE)
+arguments:
+  '...': '[expressions] Unnamed arguments are taken to be expression string(s) to format. Multiple inputs are concatenated together before formatting. Named arguments are taken to be temporary variables available for substitution. For glue_data(), elements in ... override the values in .x.'
+  .envir: '[environment: parent.frame()] Environment to evaluate each expression in. Expressions are evaluated from left to right. If .x is an environment, the expressions are evaluated in that environment and .envir is ignored. If NULL is passed, it is equivalent to \link[=emptyenv]{emptyenv()}.'
+  .na: '[character(1): NA] Value to replace NA values with. If NULL missing values are propagated, that is an NA result will cause NA output. Otherwise the value is replaced by the value of .na.'
+  .sep: '[character(1): ""] Separator used to separate elements.'
+  .trim: '[logical(1): TRUE] Whether to trim the input template with \link[glue:trim]{trim()} or not.'
+  .x: '[listish] An environment, list, or data frame used to lookup values.'
+returns: A character vector with same length as the longest input.
+examples:
+- code: name <- "Fred"
+- code: age <- 50
+- code: anniversary <- as.Date("1991-10-12")
+---
+kind: function
+name: str_glue_data
+exported: true
+signature: str_glue_data(.x,...,.sep = "",.envir = parent.frame(),.na = "NA")
+---
+kind: function
+name: str_sub
+exported: true
+signature: str_sub(string, start = 1L, end = -1L)
+arguments:
+  omit_na: Single logical value. If TRUE, missing values in any of the arguments provided will result in an unchanged input.
+  start, end: A pair of integer vectors defining the range of characters to extract (inclusive). Positive values count from the left of the string, and negative values count from the right. In other words, if string is "abcdef" then 1 refers to "a" and -1 refers to "f". Alternatively, instead of a pair of vectors, you can pass a matrix to start. The matrix should have two columns, either labelled start and end, or start and length. This makes str_sub() work directly with the output from \link[=str_locate]{str_locate()} and friends.
+  string: Input vector. Either a character vector, or something coercible to one.
+  value: Replacement string.
+returns: 'str_sub(): A character vector the same length as string/start/end. str_sub_all(): A list the same length as string. Each element is a character vector the same length as start/end. If end comes before start or start is outside the range of string then the corresponding output will be the empty string.'
+examples:
+- code: hw <- "Hadley Wickham"
+- code: str_sub(hw, 1, 6)
+- code: str_sub(hw, end = 6)
+---
+kind: function
+name: '"str_sub<-"'
+exported: true
+signature: '"str_sub<-"(string, start = 1L, end = -1L, omit_na = FALSE, value)'
+---
+kind: function
+name: str_sub_all
+exported: true
+signature: str_sub_all(string, start = 1L, end = -1L)
+---
+kind: function
+name: str_extract
+exported: true
+signature: str_extract(string, pattern, group = NULL)
+arguments:
+  group: If supplied, instead of returning the complete match, will return the matched text from the specified capturing group.
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. Match character, word, line and sentence boundaries with \link[=boundary]{boundary()}. The empty string, ""``, is equivalent to boundary("character")`.
+  simplify: 'A boolean. FALSE (the default): returns a list of character vectors. TRUE: returns a character matrix.'
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: 'str_extract(): an character vector the same length as string/pattern. str_extract_all(): a list of character vectors the same length as string/pattern.'
+examples:
+- code: shopping_list <- c("apples x4", "bag of flour", "bag of sugar", "milk x2")
+- code: str_extract(shopping_list, "\\\\d")
+- code: str_extract(shopping_list, "[a-z]+")
+---
+kind: function
+name: str_extract_all
+exported: true
+signature: str_extract_all(string, pattern, simplify = FALSE)
+---
+kind: function
+name: str_flatten
+exported: true
+signature: str_flatten(string, collapse = "", last = NULL, na.rm = FALSE)
+arguments:
+  collapse: String to insert between each piece. Defaults to "".
+  last: Optional string to use in place of the final separator.
+  na.rm: Remove missing values? If FALSE (the default), the result will be NA if any element of string is NA.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A string, i.e. a character vector of length 1.
+examples:
+- code: str_flatten(letters)
+- code: str_flatten(letters, "-")
+- code: str_flatten(letters[1:3], ", ")
+---
+kind: function
+name: str_flatten_comma
+exported: true
+signature: str_flatten_comma(string, last = NULL, na.rm = FALSE)
+---
+kind: function
+name: str_c
+exported: true
+signature: str_c(..., sep = "", collapse = NULL)
+arguments:
+  '...': 'One or more character vectors. NULLs are removed; scalar inputs (vectors of length 1) are recycled to the common length of vector inputs. Like most other R functions, missing values are "infectious": whenever a missing value is combined with another string the result will always be missing. Use \link[dplyr:coalesce]{dplyr::coalesce()} or \link[=str_replace_na]{str_replace_na()} to convert to the desired value.'
+  collapse: Optional string used to combine output into single string. Generally better to use \link[=str_flatten]{str_flatten()} if you needed this behaviour.
+  sep: String to insert between input vectors.
+returns: If collapse = NULL (the default) a character vector with length equal to the longest input. If collapse is a string, a character vector of length 1.
+examples:
+- code: 'str_c("Letter: ", letters)'
+- code: 'str_c("Letter", letters, sep = ": ")'
+- code: str_c(letters, " is for", "...")
+---
+kind: function
+name: str_subset
+exported: true
+signature: str_subset(string, pattern, negate = FALSE)
+arguments:
+  negate: If TRUE, inverts the resulting boolean vector.
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. You can not match boundaries, including "", with this function.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A character vector, usually smaller than string.
+examples:
+- code: fruit <- c("apple", "banana", "pear", "pineapple")
+- code: str_subset(fruit, "a")
+- code: str_subset(fruit, "^a")
+---
+kind: function
+name: str_which
+exported: true
+signature: str_which(string, pattern, negate = FALSE)
+arguments:
+  negate: If TRUE, inverts the resulting boolean vector.
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. You can not match boundaries, including "", with this function.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: An integer vector, usually smaller than string.
+examples:
+- code: fruit <- c("apple", "banana", "pear", "pineapple")
+- code: str_which(fruit, "a")
+- code: str_which(fruit, "^p", negate = TRUE)
+---
+kind: function
+name: str_locate
+exported: true
+signature: str_locate(string, pattern)
+arguments:
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. Match character, word, line and sentence boundaries with \link[=boundary]{boundary()}. The empty string, ""``, is equivalent to boundary("character")`.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: str_locate() returns an integer matrix with two columns and one row for each element of string. The first column, start, gives the position at the start of the match, and the second column, end, gives the position of the end. str_locate_all() returns a list of integer matrices with the same length as string/pattern. The matrices have columns start and end as above, and one row for each match.
+examples:
+- code: fruit <- c("apple", "banana", "pear", "pineapple")
+- code: str_locate(fruit, "$")
+- code: str_locate(fruit, "a")
+---
+kind: function
+name: str_locate_all
+exported: true
+signature: str_locate_all(string, pattern)
+---
+kind: function
+name: invert_match
+exported: true
+signature: invert_match(loc)
+arguments:
+  loc: matrix of match locations, as from \link[=str_locate_all]{str_locate_all()}
+returns: numeric match giving locations of non-matches
+examples:
+- code: numbers <- "1 and 2 and 4 and 456"
+- code: |-
+    num_loc <- str_locate_all(numbers, "[0-9]+")[[1]]
+    str_sub(numbers, num_loc[, "start"], num_loc[, "end"])
+- code: text_loc <- invert_match(num_loc)
+---
+kind: function
+name: str_dup
+exported: true
+signature: str_dup(string, times, sep = NULL)
+arguments:
+  sep: String to insert between each duplicate.
+  string: Input vector. Either a character vector, or something coercible to one.
+  times: Number of times to duplicate each string.
+returns: A character vector the same length as string/times.
+examples:
+- code: fruit <- c("apple", "pear", "banana")
+- code: str_dup(fruit, 2)
+- code: str_dup(fruit, 2, sep = " ")
+---
+kind: function
+name: word
+exported: true
+signature: word(string, start = 1L, end = start, sep = fixed(" "))
+arguments:
+  sep: Separator between words. Defaults to single space.
+  start, end: Pair of integer vectors giving range of words (inclusive) to extract. If negative, counts backwards from the last word. The default value select the first word.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A character vector with the same length as string/start/end.
+examples:
+- code: sentences <- c("Jane saw a cat", "Jane sat down")
+- code: word(sentences, 1)
+- code: word(sentences, 2)
+---
+kind: function
+name: str_conv
+exported: true
+signature: str_conv(string, encoding)
+arguments:
+  encoding: Name of encoding. See \link[stringi:stri_enc_list]{stringi::stri_enc_list()} for a complete list.
+  string: Input vector. Either a character vector, or something coercible to one.
+examples:
+- code: x <- rawToChar(as.raw(177))
+- code: x
+- code: |-
+    str_conv(x, "ISO-8859-2") # Polish "a with ogonek"
+    str_conv(x, "ISO-8859-1") # Plus-minus
+---
+kind: function
+name: str_order
+exported: true
+signature: str_order(x,decreasing = FALSE,na_last = TRUE,locale = "en",numeric = FALSE,...)
+arguments:
+  '...': Other options used to control collation. Passed on to \link[stringi:stri_opts_collator]{stringi::stri_opts_collator()}.
+  decreasing: A boolean. If FALSE, the default, sorts from lowest to highest; if TRUE sorts from highest to lowest.
+  locale: Locale to use for comparisons. See \link[stringi:stri_locale_list]{stringi::stri_locale_list()} for all possible options. Defaults to "en" (English) to ensure that default behaviour is consistent across platforms.
+  na_last: Where should NA go? TRUE at the end, FALSE at the beginning, NA dropped.
+  numeric: If TRUE, will sort digits numerically, instead of as strings.
+  x: A character vector to sort.
+returns: A character vector the same length as string.
+examples:
+- code: x <- c("apple", "car", "happy", "char")
+- code: str_sort(x)
+- code: str_order(x)
+---
+kind: function
+name: str_rank
+exported: true
+signature: str_rank(x, locale = "en", numeric = FALSE, ...)
+---
+kind: function
+name: str_sort
+exported: true
+signature: str_sort(x,decreasing = FALSE,na_last = TRUE,locale = "en",numeric = FALSE,...)
+---
+kind: function
+name: str_to_upper
+exported: true
+signature: str_to_upper(string, locale = "en")
+---
+kind: function
+name: str_to_lower
+exported: true
+signature: str_to_lower(string, locale = "en")
+---
+kind: function
+name: str_to_title
+exported: true
+signature: str_to_title(string, locale = "en")
+---
+kind: function
+name: str_to_sentence
+exported: true
+signature: str_to_sentence(string, locale = "en")
+---
+kind: function
+name: str_to_camel
+exported: true
+signature: str_to_camel(string, first_upper = FALSE)
+arguments:
+  first_upper: Logical. Should the first letter be capitalized?
+  string: Input vector. Either a character vector, or something coercible to one.
+examples:
+- code: str_to_camel("my-variable")
+- code: str_to_camel("my-variable", first_upper = TRUE)
+- code: str_to_snake("MyVariable")
+---
+kind: function
+name: str_to_snake
+exported: true
+signature: str_to_snake(string)
+---
+kind: function
+name: str_to_kebab
+exported: true
+signature: str_to_kebab(string)
+---
+kind: function
+name: str_trim
+exported: true
+signature: str_trim(string, side = c("both", "left", "right"))
+arguments:
+  side: 'Side on which to remove whitespace: "left", "right", or "both", the default.'
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A character vector the same length as string.
+examples:
+- code: str_trim("  String with trailing and leading white space\t")
+- code: str_trim("\n\nString with trailing and leading white space\n\n")
+- code: str_squish("  String with trailing,  middle, and leading white space\t")
+---
+kind: function
+name: str_squish
+exported: true
+signature: str_squish(string)
+---
+kind: function
+name: str_detect
+exported: true
+signature: str_detect(string, pattern, negate = FALSE)
+arguments:
+  negate: If TRUE, inverts the resulting boolean vector.
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. You can not match boundaries, including "", with this function.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A logical vector the same length as string/pattern.
+examples:
+- code: fruit <- c("apple", "banana", "pear", "pineapple")
+- code: str_detect(fruit, "a")
+- code: str_detect(fruit, "^a")
+---
+kind: function
+name: str_starts
+exported: true
+signature: str_starts(string, pattern, negate = FALSE)
+arguments:
+  negate: If TRUE, inverts the resulting boolean vector.
+  pattern: Pattern with which the string starts or ends. The default interpretation is a regular expression, as described in [stringi:about_search_regex]stringi::about_search_regex. Control options with \link[=regex]{regex()}. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A logical vector.
+examples:
+- code: fruit <- c("apple", "banana", "pear", "pineapple")
+- code: str_starts(fruit, "p")
+- code: str_starts(fruit, "p", negate = TRUE)
+---
+kind: function
+name: str_ends
+exported: true
+signature: str_ends(string, pattern, negate = FALSE)
+---
+kind: function
+name: str_like
+exported: true
+signature: str_like(string, pattern, ignore_case = deprecated())
+arguments:
+  ignore_case: 'htmllifecycle-deprecated.svgoptions: alt=''[Deprecated]''[Deprecated]'
+  pattern: A character vector containing a SQL "like" pattern. See above for details.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A logical vector the same length as string.
+examples:
+- code: fruit <- c("apple", "banana", "pear", "pineapple")
+- code: str_like(fruit, "app")
+- code: str_like(fruit, "app\%")
+---
+kind: function
+name: str_ilike
+exported: true
+signature: str_ilike(string, pattern)
+---
+kind: function
+name: str_length
+exported: true
+signature: str_length(string)
+arguments:
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A numeric vector the same length as string.
+examples:
+- code: str_length(letters)
+- code: str_length(NA)
+- code: str_length(factor("abc"))
+---
+kind: function
+name: str_width
+exported: true
+signature: str_width(string)
+---
+kind: function
+name: str_equal
+exported: true
+signature: str_equal(x, y, locale = "en", ignore_case = FALSE, ...)
+arguments:
+  '...': Other options used to control collation. Passed on to \link[stringi:stri_opts_collator]{stringi::stri_opts_collator()}.
+  ignore_case: Ignore case when comparing strings?
+  locale: Locale to use for comparisons. See \link[stringi:stri_locale_list]{stringi::stri_locale_list()} for all possible options. Defaults to "en" (English) to ensure that default behaviour is consistent across platforms.
+  x, y: A pair of character vectors.
+returns: An logical vector the same length as x/y.
+examples:
+- code: a1 <- "\u00e1"
+- code: a2 <- "a\u0301"
+- code: c(a1, a2)
+---
+kind: function
+name: str_unique
+exported: true
+signature: str_unique(string, locale = "en", ignore_case = FALSE, ...)
+arguments:
+  '...': Other options used to control collation. Passed on to \link[stringi:stri_opts_collator]{stringi::stri_opts_collator()}.
+  ignore_case: Ignore case when comparing strings?
+  locale: Locale to use for comparisons. See \link[stringi:stri_locale_list]{stringi::stri_locale_list()} for all possible options. Defaults to "en" (English) to ensure that default behaviour is consistent across platforms.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A character vector, usually shorter than string.
+examples:
+- code: str_unique(c("a", "b", "c", "b", "a"))
+- code: str_unique(c("a", "b", "c", "B", "A"))
+- code: str_unique(c("a", "b", "c", "B", "A"), ignore_case = TRUE)
+---
+kind: function
+name: str_remove
+exported: true
+signature: str_remove(string, pattern)
+arguments:
+  pattern: Pattern to look for. The default interpretation is a regular expression, as described in vignette("regular-expressions"). Use \link[=regex]{regex()} for finer control of the matching behaviour. Match a fixed string (i.e. by comparing only bytes), using \link[=fixed]{fixed()}. This is fast, but approximate. Generally, for matching human text, you'll want \link[=coll]{coll()} which respects character matching rules for the specified locale. You can not match boundaries, including "", with this function.
+  string: Input vector. Either a character vector, or something coercible to one.
+returns: A character vector the same length as string/pattern.
+examples:
+- code: fruits <- c("one apple", "two pears", "three bananas")
+- code: str_remove(fruits, "[aeiou]")
+- code: str_remove_all(fruits, "[aeiou]")
+---
+kind: function
+name: str_remove_all
+exported: true
+signature: str_remove_all(string, pattern)
+---
+kind: function
+name: str_pad
+exported: true
+signature: str_pad(string,width,side = c("left", "right", "both"),pad = " ",use_width = TRUE)
+arguments:
+  pad: Single padding character (default is a space).
+  side: Side on which padding character is added (left, right or both).
+  string: Input vector. Either a character vector, or something coercible to one.
+  use_width: If FALSE, use the length of the string instead of the width; see \link[=str_width]{str_width()}/\link[=str_length]{str_length()} for the difference.
+  width: Minimum width of padded strings.
+returns: A character vector the same length as stringr/width/pad.
+examples:
+- code: |-
+    rbind(
+    str_pad("hadley", 30, "left"),
+    str_pad("hadley", 30, "right"),
+    str_pad("hadley", 30, "both")
+    )
+- code: str_pad(c("a", "abc", "abcdef"), 10)
+- code: str_pad("a", c(5, 10, 20))

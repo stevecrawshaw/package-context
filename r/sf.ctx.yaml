@@ -1,0 +1,1202 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'sf'. Use this context to write correct code using sf functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: sf
+version: 1.1-1
+language: R
+description: Simple Features for R
+---
+kind: function
+name: st_bind_cols
+exported: true
+signature: st_bind_cols(...)
+---
+kind: function
+name: gdal_read
+exported: true
+signature: gdal_read(x, ..., options = character(0), driver = character(0), read_data = TRUE, NA_value = NA_real_,RasterIO_parameters = list())
+---
+kind: function
+name: gdal_write
+exported: true
+signature: gdal_write(x, ..., file, driver = "GTiff", options = character(0), type = "Float32",NA_value = NA_real_, geotransform, update = FALSE, scale_offset = c(1.0, 0.0))
+---
+kind: function
+name: gdal_inv_geotransform
+exported: true
+signature: gdal_inv_geotransform(gt)
+---
+kind: function
+name: gdal_crs
+exported: true
+signature: gdal_crs(file, options = character(0))
+---
+kind: function
+name: gdal_metadata
+exported: true
+signature: gdal_metadata(file, domain_item = character(0), options = character(0), parse = TRUE)
+---
+kind: function
+name: gdal_subdatasets
+exported: true
+signature: gdal_subdatasets(file, options = character(0), name = TRUE)
+---
+kind: function
+name: gdal_polygonize
+exported: true
+signature: gdal_polygonize(x, mask = NULL, file = tempfile(), driver = "GTiff", use_integer = TRUE,geotransform, breaks = classInt::classIntervals(na.omit(as.vector(x[[1]])))$brks,use_contours = FALSE, contour_lines = FALSE, connect8 = FALSE, ...)
+---
+kind: function
+name: gdal_rasterize
+exported: true
+signature: gdal_rasterize(sf, x, gt, file, driver = "GTiff", options = character())
+---
+kind: function
+name: gdal_extract
+exported: true
+signature: gdal_extract(f, pts, resampling = c("nearest", "bilinear", "cubic", "cubicspline"))
+---
+kind: function
+name: gdal_read_mdim
+exported: true
+signature: gdal_read_mdim(file, array_name = character(0), options = character(0),offset = integer(0), count = integer(0), step = integer(0),proxy = FALSE, debug = FALSE)
+---
+kind: function
+name: gdal_write_mdim
+exported: true
+signature: gdal_write_mdim(file, driver, dimx, cdl, wkt, xy, ...,root_group_options = character(0), options = character(0),as_float = TRUE)
+---
+kind: function
+name: gdal_create
+exported: true
+signature: gdal_create(f, nxy, values, crs, xlim, ylim)
+---
+kind: function
+name: gdal_addo
+exported: true
+signature: gdal_addo(file, overviews = c(2,4,8,16), method = "NEAREST", layers = integer(0),options = character(0), config_options = character(0), clean = FALSE, read_only = FALSE)
+arguments:
+  clean: logical; if TRUE only remove overviews, do not add
+  config_options: named character vector with GDAL config options, like c(option1=value1, option2=value2)
+  file: character; file name
+  layers: 'integer; layers to create overviews for (default: all)'
+  method: 'character; method to create overview; one of: nearest, average, rms, gauss, cubic, cubicspline, lanczos, average_mp, average_magphase, mode'
+  options: character; dataset opening options
+  overviews: integer; overview levels
+  read_only: logical; if TRUE, add overviews to another file with extension .ovr added to file
+returns: TRUE, invisibly, on success
+---
+kind: function
+name: gdal_compressors
+exported: true
+signature: gdal_compressors()
+returns: named list with two character vectors, containing compressors and decompressors
+---
+kind: function
+name: st_can_transform
+exported: true
+signature: st_can_transform(src, dst)
+---
+kind: function
+name: st_transform
+exported: true
+signature: st_transform(x, crs, ...) UseMethod("st_transform")
+arguments:
+  '...': ignored
+  allow_ballpark: logical; are ballpark (low accuracy) transformations allowed? (requires GDAL >= 3.3)
+  aoi: 'area of interest, in degrees: WestLongitude, SouthLatitude, EastLongitude, NorthLatitude'
+  check: logical; if TRUE, perform a sanity check on resulting polygons
+  crs: 'target coordinate reference system: object of class crs, or input string for st_crs'
+  densify: integer, number of points for discretizing lines between bounding box corner points; see Details
+  desired_accuracy: numeric; Only coordinate operations that offer an accuracy of at least the one specified will be considered; a negative value disables this feature (requires GDAL >= 3.3)
+  dst: destination crs
+  options: character; should have "WRAPDATELINE=YES" to function; another parameter that is used is "DATELINEOFFSET=10" (where 10 is the default value)
+  partial: logical; allow for partial projection, if not all points of a geometry can be projected (corresponds to setting environment variable OGR_ENABLE_PARTIAL_REPROJECTION to TRUE)
+  path: character; PROJ search path to be set
+  pipeline: character; coordinate operation pipeline, for overriding the default operation
+  quiet: logical; print options after they have been parsed?
+  reverse: 'boolean; has only an effect when pipeline is defined: if TRUE, the inverse operation of the pipeline is applied'
+  src: source crs
+  type: character; one of have_datum_files, proj, ellps, datum, units, path, or prime_meridians; see Details.
+  x: object of class sf, sfc or sfg
+examples:
+- code: p1 = st_point(c(7,52))
+- code: p2 = st_point(c(-30,20))
+- code: sfc = st_sfc(p1, p2, crs = 4326)
+---
+kind: function
+name: st_wrap_dateline
+exported: true
+signature: st_wrap_dateline(x, options, quiet) UseMethod("st_wrap_dateline")
+---
+kind: function
+name: st_as_text
+exported: true
+signature: st_as_text(x, ...) UseMethod("st_as_text")
+arguments:
+  '...': modifiers; in particular digits can be passed to control the number of digits used
+  EWKT: logical; if TRUE, print SRID=xxx; before the WKT string if epsg is available
+  pretty: logical; if TRUE, print human-readable well-known-text representation of a coordinate reference system
+  projjson: logical; if TRUE, return projjson form (requires GDAL 3.1 and PROJ 6.2), else return well-known-text form
+  x: object of class sfg, sfc or crs
+examples:
+- code: st_as_text(st_point(1:2))
+- code: st_as_text(st_sfc(st_point(c(-90,40)), crs = 4326), EWKT = TRUE)
+---
+kind: function
+name: st_as_grob
+exported: true
+signature: st_as_grob(x, ...) UseMethod("st_as_grob")
+arguments:
+  '...': passed on to the xxxGrob function, e.g. gp = gpar(col = 'red')
+  x: object to be converted into an object class grob
+---
+kind: function
+name: st_viewport
+exported: true
+signature: st_viewport(x, ..., bbox = st_bbox(x), asp)
+arguments:
+  '...': parameters passed on to [grid]viewport
+  asp: numeric; target aspect ratio (y/x), see Details
+  bbox: the bounding box used for aspect ratio
+  x: object of class sf, sfc or sfg object
+returns: The output of the call to [grid]viewport
+examples:
+- code: library(grid)
+- code: nc = st_read(system.file("shape/nc.shp", package="sf"))
+- code: grid.newpage()
+---
+kind: function
+name: sf_extSoftVersion
+exported: true
+signature: sf_extSoftVersion()
+---
+kind: function
+name: sf_add_proj_units
+exported: true
+signature: sf_add_proj_units()
+---
+kind: function
+name: st_read_db
+exported: true
+signature: st_read_db(conn = NULL, table = NULL, query = NULL,geom_column = NULL, EWKB = TRUE, ...)
+---
+kind: function
+name: st_write_db
+exported: true
+signature: st_write_db(conn = NULL, obj, table = deparse(substitute(obj)), ...,drop = FALSE, append = FALSE)
+---
+kind: function
+name: st_graticule
+exported: true
+signature: st_graticule(x = c(-180, -90, 180, 90), crs = st_crs(x),datum = st_crs('OGC:CRS84'), ..., lon = NULL, lat = NULL, ndiscr = 100,margin = 0.001)
+arguments:
+  '...': ignored
+  crs: object of class crs, with the display coordinate reference system
+  datum: either an object of class crs with the coordinate reference system for the graticules, or NULL in which case a grid in the coordinate system of x is drawn, or NA, in which case an empty sf object is returned. If missing and x has a crs with a datum, the geographic coordinate system (datum) of x is taken.
+  lat: numeric; values in degrees North for the parallels, associated with datum
+  lon: numeric; values in degrees East for the meridians, associated with datum
+  margin: numeric; small number to trim a longlat bounding box that touches or crosses +/-180 long or +/-90 latitude.
+  ndiscr: integer; number of points to discretize a parallel or meridian
+  x: object of class sf, sfc or sfg or numeric vector with bounding box given as (minx, miny, maxx, maxy).
+returns: 'an object of class sf with additional attributes describing the type (E: meridian, N: parallel) degree value, label, start and end coordinates and angle; see example.'
+examples:
+- code: library(sf)
+- code: if (require(maps, quietly = TRUE)) {
+- code: usa = st_as_sf(map('usa', plot = FALSE, fill = TRUE))
+---
+kind: function
+name: gdal_utils
+exported: true
+signature: gdal_utils(util = "info", source, destination, options = character(0),quiet = !(util %in% c("info", "gdalinfo", "ogrinfo", "vectorinfo","mdiminfo")) || ("-multi" %in% options),processing = character(0), colorfilename = character(0),config_options = character(0), read_only = FALSE) {stopifnot(is.character(options), is.character(config_options))
+arguments:
+  colorfilename: character; name of color file for demprocessing (mandatory if processing="color-relief")
+  config_options: named character vector with GDAL config options, like c(option1=value1, option2=value2)
+  destination: character; name of output layer
+  options: character; options for the utility
+  processing: character; processing options for demprocessing
+  quiet: logical; if TRUE, suppress printing the output for info and mdiminfo, and suppress printing progress
+  read_only: 'logical; only for ogrinfo: if TRUE, source is opened in read-only mode'
+  source: character; name of input layer(s); for warp, buidvrt or mdimtranslate this can be more than one
+  util: character; one of info, warp, rasterize, translate, vectortranslate (for ogr2ogr), buildvrt, demprocessing, nearblack, grid, mdiminfo and mdimtranslate (the last two requiring GDAL 3.1), ogrinfo (requiring GDAL 3.7), footprint (requiring GDAL 3.8)
+returns: info returns a character vector with the raster metadata; all other utils return (invisibly) a logical indicating success (i.e., TRUE); in case of failure, an error is raised.
+examples:
+- code: |-
+    if (compareVersion(sf_extSoftVersion()["GDAL"], "2.1.0") == 1) {
+    # info utils can be used to list information about a raster
+- code: in_file <- system.file("tif/geomatrix.tif", package = "sf")
+- code: gdal_utils("info", in_file, options = c("-mm", "-proj4"))
+---
+kind: function
+name: st_sfc
+exported: true
+signature: st_sfc(..., crs = NA_crs_, precision = 0.0, check_ring_dir = FALSE, dim,recompute_bbox = FALSE, oriented = NA, fall_back_class = c("sfc_GEOMETRY", "sfc"))
+---
+kind: function
+name: st_geometry_type
+exported: true
+signature: st_geometry_type(x, by_geometry = TRUE)
+arguments:
+  by_geometry: logical; if TRUE, return geometry type of each geometry, else return geometry type of the set
+  x: object of class sf or sfc
+returns: a factor with the geometry type of each simple feature geometry in x, or that of the whole set
+---
+kind: function
+name: st_zm
+exported: true
+signature: st_zm(x, ..., drop = TRUE, what = "ZM") UseMethod("st_zm")
+arguments:
+  '...': ignored
+  drop: logical; drop, or (FALSE) add?
+  what: character which dimensions to drop or add
+  x: object of class sfg, sfc or sf
+examples:
+- code: st_zm(st_linestring(matrix(1:32,8)))
+- code: x = st_sfc(st_linestring(matrix(1:32,8)), st_linestring(matrix(1:8,2)))
+- code: st_zm(x)
+---
+kind: function
+name: st_precision
+exported: true
+signature: st_precision(x)
+arguments:
+  precision: numeric, or object of class units with distance units (but see details); see st_as_binary for how to do this.
+  value: precision value
+  x: object of class sfc or sf
+examples:
+- code: x <- st_sfc(st_point(c(pi, pi)))
+- code: st_precision(x)
+- code: |-
+    st_precision(x) <- 0.01
+    st_precision(x)
+---
+kind: function
+name: st_set_precision
+exported: true
+signature: st_set_precision(x, precision)
+---
+kind: function
+name: '"st_precision<-"'
+exported: true
+signature: '"st_precision<-"(x, value)'
+---
+kind: function
+name: st_coordinates
+exported: true
+signature: st_coordinates(x, ...) UseMethod("st_coordinates")
+arguments:
+  '...': ignored
+  x: object of class sf, sfc or sfg
+returns: matrix with coordinates (X, Y, possibly Z and/or M) in rows, possibly followed by integer indicators L1,...,L3 that point out to which structure the coordinate belongs; for POINT this is absent (each coordinate is a feature), for LINESTRING L1 refers to the feature, for MULTILINESTRING L1 refers to the part and L2 to the simple feature, for POLYGON L1 refers to the main ring or holes and L2 to the simple feature, for MULTIPOLYGON L1 refers to the main ring or holes, L2 to the ring id in the MULTIPOLYGON, and L3 to the simple feature. For POLYGONS, L1 can be used to identify exterior rings and inner holes. The exterior ring is when L1 is equal to 1. Interior rings are identified when L1 is greater than 1. L2 can be used to differentiate between the feature. Whereas for MULTIPOLYGON, L3 refers to the MULTIPOLYGON feature and L2 refers to the component POLYGON.
+---
+kind: function
+name: st_is_full
+exported: true
+signature: st_is_full(x, ...) UseMethod("st_is_full")
+arguments:
+  '...': ignored, except when it contains a crs argument to inform unspecified is_longlat
+  is_longlat: logical; output of st_is_longlat of the parent sfc object
+  x: object of class sfg, sfc or sf
+returns: logical, indicating whether geometries are POLYGON FULL (a spherical polygon covering the entire sphere)
+---
+kind: function
+name: st_collection_extract
+exported: true
+signature: st_collection_extract(x, type = c("POLYGON", "POINT", "LINESTRING"), warn = FALSE)
+purpose: Given an object with geometries of type GEOMETRY or GEOMETRYCOLLECTION, return an object consisting only of elements of the specified type.
+arguments:
+  type: character; one of "POLYGON", "POINT", "LINESTRING"
+  warn: logical; if TRUE, warn if attributes are assigned to sub-geometries when casting (see \link{st_cast})
+  x: an object of class sf, sfc or sfg that has mixed geometry (GEOMETRY or GEOMETRYCOLLECTION).
+returns: An object having the same class as x, with geometries consisting only of elements of the specified type. For sfg objects, an sfg object is returned if there is only one geometry of the specified type, otherwise the geometries are combined into an sfc object of the relevant type. If any subgeometries in the input are MULTI, then all of the subgeometries in the output will be MULTI.
+examples:
+- code: pt <- st_point(c(1, 0))
+- code: ls <- st_linestring(matrix(c(4, 3, 0, 0), ncol = 2))
+- code: poly1 <- st_polygon(list(matrix(c(5.5, 7, 7, 6, 5.5, 0, 0, -0.5, -0.5, 0), ncol = 2)))
+---
+kind: function
+name: sf_use_s2
+exported: true
+signature: sf_use_s2(use_s2)
+---
+kind: function
+name: st_as_s2
+exported: true
+signature: st_as_s2(x, ...) UseMethod("st_as_s2")
+---
+kind: function
+name: st_join
+exported: true
+signature: st_join(x, y, join, ...) UseMethod("st_join")
+arguments:
+  '...': 'for st_join: arguments passed on to the join function or to st_intersection when largest is TRUE; for st_filter arguments passed on to the .predicate function, e.g. prepared, or a pattern for st_relate'
+  .predicate: geometry predicate function with the same profile as st_intersects; see details
+  join: geometry predicate function with the same profile as st_intersects; see details
+  largest: logical; if TRUE, return x features augmented with the fields of y that have the largest overlap with each of the features of x; see https://github.com/r-spatial/sf/issues/578
+  left: logical; if TRUE return the left join, otherwise an inner join; see details. see also [dplyr:mutate-joins]left_join
+  suffix: length 2 character vector; see [base]merge
+  x: object of class sf
+  y: object of class sf
+returns: an object of class sf, joined based on geometry
+examples:
+- code: |-
+    a = st_sf(a = 1:3,
+    geom = st_sfc(st_point(c(1,1)), st_point(c(2,2)), st_point(c(3,3))))
+- code: |-
+    b = st_sf(a = 11:14,
+    geom = st_sfc(st_point(c(10,10)), st_point(c(2,2)), st_point(c(2,2)), st_point(c(3,3))))
+- code: st_join(a, b)
+---
+kind: function
+name: st_filter
+exported: true
+signature: st_filter(x, y, ...) UseMethod("st_filter")
+---
+kind: function
+name: st_make_grid
+exported: true
+signature: st_make_grid(x,cellsize = c(diff(st_bbox(x)[c(1,3)]), diff(st_bbox(x)[c(2,4)]))/n,offset = st_bbox(x)[c("xmin", "ymin")], n = c(10, 10),crs = if (missing(x)) NA_crs_ else st_crs(x),what = "polygons", square = TRUE, flat_topped = FALSE)
+arguments:
+  cellsize: 'numeric of length 1 or 2 with target cellsize: for square or rectangular cells the width and height, for hexagonal cells the distance between opposite edges (edge length is cellsize/sqrt(3)). A length units object can be passed, or an area unit object with area size of the square or hexagonal cell.'
+  crs: object of class crs; coordinate reference system of the target grid in case argument x is missing, if x is not missing, its crs is inherited.
+  flat_topped: logical; if TRUE generate flat topped hexagons, else generate pointy topped
+  n: integer of length 1 or 2, number of grid cells in x and y direction (columns, rows)
+  offset: numeric of length 2; lower left corner coordinates (x, y) of the grid
+  square: logical; if FALSE, create hexagonal grid
+  what: 'character; one of: "polygons", "corners", or "centers"'
+  x: object of class sf or sfc
+returns: Object of class sfc (simple feature geometry list column) with, depending on what and square, square or hexagonal polygons, corner points of these polygons, or center points of these polygons.
+examples:
+- code: plot(st_make_grid(what = "centers"), axes = TRUE)
+- code: plot(st_make_grid(what = "corners"), add = TRUE, col = 'green', pch=3)
+- code: sfc = st_sfc(st_polygon(list(rbind(c(0,0), c(1,0), c(1,1), c(0,0)))))
+---
+kind: function
+name: st_shift_longitude
+exported: true
+signature: st_shift_longitude(x)
+arguments:
+  '...': ignored
+  x: object of class sf or sfc
+examples:
+- code: pt1 = st_point(c(-170, 50))
+- code: pt2 = st_point(c(170, 50))
+- code: (sfc = st_sfc(pt1, pt2))
+---
+kind: function
+name: st_agr
+exported: true
+signature: st_agr(x, ...) UseMethod("st_agr")
+arguments:
+  '...': ignored
+  value: character, or factor with appropriate levels; if named, names should correspond to the non-geometry list-column columns of x
+  x: object of class sf
+---
+kind: function
+name: st_set_agr
+exported: true
+signature: st_set_agr(x, value)
+---
+kind: function
+name: st_as_sf
+exported: true
+signature: st_as_sf(x, ...) UseMethod("st_as_sf")
+arguments:
+  '...': passed on to st_sf, might included named arguments crs or precision
+  agr: character vector; see details section of st_sf
+  coords: 'in case of point data: names or numbers of the numeric columns holding coordinates'
+  crs: coordinate reference system to be assigned; object of class crs
+  dim: 'specify what 3- or 4-dimensional points reflect: passed on to st_point (only when argument coords is given)'
+  fill: logical; the value for fill that was used in the call to [maps]map.
+  group: 'logical; if TRUE, group id labels from [maps]map by their prefix before :'
+  na.fail: logical; if TRUE, raise an error if coordinates contain missing values
+  remove: logical; when coords or wkt is given, remove these columns from data.frame?
+  sf_column_name: character; name of the active list-column with simple feature geometries; in case there is more than one and sf_column_name is NULL, the first one is taken.
+  wkt: name or number of the character column that holds WKT encoded geometries
+  x: object to be converted into an object class sf
+examples:
+- code: pt1 = st_point(c(0,1))
+- code: pt2 = st_point(c(1,1))
+- code: st_sfc(pt1, pt2)
+---
+kind: function
+name: st_geometry
+exported: true
+signature: st_geometry(obj, ...) UseMethod("st_geometry")
+arguments:
+  '...': ignored
+  obj: object of class sf or sfc
+  value: object of class sfc, or character to set, replace, or rename the geometry of x
+  x: object of class data.frame or sf
+returns: st_geometry returns an object of class sfc, a list-column with geometries st_geometry returns an object of class sfc. Assigning geometry to a data.frame creates an sf object, assigning it to an sf object replaces the geometry list-column.
+examples:
+- code: df = data.frame(a = 1:2)
+- code: sfc = st_sfc(st_point(c(3,4)), st_point(c(10,11)))
+- code: st_geometry(sfc)
+---
+kind: function
+name: st_set_geometry
+exported: true
+signature: st_set_geometry(x, value)
+---
+kind: function
+name: st_sf
+exported: true
+signature: st_sf(..., agr = NA_agr_, row.names,stringsAsFactors = sf_stringsAsFactors(), crs, precision,sf_column_name = NULL, check_ring_dir = FALSE, sfc_last = TRUE)
+---
+kind: function
+name: st_drop_geometry
+exported: true
+signature: st_drop_geometry(x, ...) UseMethod("st_drop_geometry")
+---
+kind: function
+name: st_cast
+exported: true
+signature: st_cast(x, to, ...) UseMethod("st_cast")
+arguments:
+  '...': ignored
+  do_split: logical; if TRUE, allow splitting of geometries in sub-geometries
+  group_or_split: logical; if TRUE, group or split geometries; if FALSE, carry out a 1-1 per-geometry conversion.
+  ids: 'integer vector, denoting how geometries should be grouped (default: no grouping)'
+  to: character; target type, if missing, simplification is tried; when x is of type sfg (i.e., a single geometry) then to needs to be specified.
+  warn: logical; if TRUE, warn if attributes are assigned to sub-geometries
+  x: object of class sfg, sfc or sf
+returns: object of class to if successful, or unmodified object if unsuccessful. If information gets lost while type casting, a warning is raised. In case to is missing, st_cast.sfc will coerce combinations of "POINT" and "MULTIPOINT", "LINESTRING" and "MULTILINESTRING", "POLYGON" and "MULTIPOLYGON" into their "MULTI..." form, or in case all geometries are "GEOMETRYCOLLECTION" will return a list of all the contents of the "GEOMETRYCOLLECTION" objects, or else do nothing. In case to is specified, if to is "GEOMETRY", geometries are not converted, else, st_cast will try to coerce all elements into to; ids may be specified to group e.g. "POINT" objects into a "MULTIPOINT", if not specified no grouping takes place. If e.g. a "sfc_MULTIPOINT" is cast to a "sfc_POINT", the objects are split, so no information gets lost, unless group_or_split is FALSE.
+examples:
+- code: nc = st_read(system.file("shape/nc.shp", package="sf"))
+- code: |-
+    mpl <- st_geometry(nc)[[4]]
+    #st_cast(x) ## error 'argument "to" is missing, with no default'
+    cast_all <- function(xg) {
+    lapply(c("MULTIPOLYGON", "MULTILINESTRING", "MULTIPOINT", "POLYGON", "LINESTRING", "POINT"),
+    function(x) st_cast(xg, x))
+- code: st_sfc(cast_all(mpl))
+---
+kind: function
+name: st_is
+exported: true
+signature: st_is(x, type) UseMethod("st_is")
+arguments:
+  type: character; class, or set of classes, to test against
+  x: object of class sf, sfc or sfg
+examples:
+- code: st_is(st_point(0:1), "POINT")
+- code: sfc = st_sfc(st_point(0:1), st_linestring(matrix(1:6,,2)))
+- code: st_is(sfc, "POINT")
+---
+kind: function
+name: st_jitter
+exported: true
+signature: st_jitter(x, amount, factor = 0.002)
+arguments:
+  amount: numeric; amount of jittering applied; if missing, the amount is set to factor * the bounding box diagonal; units of coordinates.
+  factor: numeric; fractional amount of jittering to be applied
+  x: object of class sf or sfc
+examples:
+- code: nc = st_read(system.file("gpkg/nc.gpkg", package="sf"))
+- code: pts = st_centroid(st_geometry(nc))
+- code: plot(pts)
+---
+kind: function
+name: st_interpolate_aw
+exported: true
+signature: st_interpolate_aw(x, to, extensive, ...) UseMethod("st_interpolate_aw")
+---
+kind: function
+name: st_is_simple
+exported: true
+signature: st_is_simple(x)
+---
+kind: function
+name: st_is_empty
+exported: true
+signature: st_is_empty(x) sfc_is_empty(st_geometry(x))
+---
+kind: function
+name: st_relate
+exported: true
+signature: st_relate(x, y, pattern = NA_character_, sparse = !is.na(pattern), ...)
+arguments:
+  '...': may be used to specify by_element=TRUE to return a vector with element-wise relations or matches
+  pattern: character; define the pattern to match to, see details.
+  sparse: logical; should a sparse matrix be returned (TRUE) or a dense matrix?
+  x: object of class sf, sfc or sfg
+  y: object of class sf, sfc or sfg
+returns: 'In case pattern is not given, st_relate returns a dense character matrix; element [i,j] has nine characters, referring to the DE9-IM relationship between x[i] and y[j], encoded as IxIy,IxBy,IxEy,BxIy,BxBy,BxEy,ExIy,ExBy,ExEy where I refers to interior, B to boundary, and E to exterior, and e.g. BxIy the dimensionality of the intersection of the the boundary of x[i] and the interior of y[j], which is one of: 0, 1, 2, or F; digits denoting dimensionality of intersection, F denoting no intersection. When pattern is given, a dense logical matrix or sparse index list returned with matches to the given pattern; see st_intersects for a description of the returned matrix or list. See also https://en.wikipedia.org/wiki/DE-9IMfor further explanation.'
+examples:
+- code: p1 = st_point(c(0,0))
+- code: p2 = st_point(c(2,2))
+- code: |-
+    pol1 = st_polygon(list(rbind(c(0,0),c(1,0),c(1,1),c(0,1),c(0,0)))) - 0.5
+    pol2 = pol1 + 1
+---
+kind: function
+name: st_intersects
+exported: true
+signature: st_intersects(x, y, sparse = TRUE, ..., by_element = FALSE) UseMethod("st_intersects")
+---
+kind: function
+name: st_disjoint
+exported: true
+signature: st_disjoint(x, y = x, sparse = TRUE, prepared = TRUE, ...)
+---
+kind: function
+name: st_touches
+exported: true
+signature: st_touches(x, y, sparse = TRUE, prepared = TRUE, ...)
+---
+kind: function
+name: st_crosses
+exported: true
+signature: st_crosses(x, y, sparse = TRUE, prepared = TRUE, ...)
+---
+kind: function
+name: st_within
+exported: true
+signature: st_within(x, y, sparse = TRUE, prepared = TRUE, ...)
+---
+kind: function
+name: st_contains
+exported: true
+signature: st_contains(x, y, sparse = TRUE, prepared = TRUE, ..., model = "open")
+---
+kind: function
+name: st_contains_properly
+exported: true
+signature: st_contains_properly(x, y, sparse = TRUE, prepared = TRUE, ...)
+---
+kind: function
+name: st_overlaps
+exported: true
+signature: st_overlaps(x, y, sparse = TRUE, prepared = TRUE, ...)
+---
+kind: function
+name: st_equals
+exported: true
+signature: st_equals(x, y, sparse = TRUE, prepared = FALSE, ...,retain_unique = FALSE, remove_self = FALSE)
+---
+kind: function
+name: st_covers
+exported: true
+signature: st_covers(x, y, sparse = TRUE, prepared = TRUE, ..., model = "closed")
+---
+kind: function
+name: st_covered_by
+exported: true
+signature: st_covered_by(x, y = x, sparse = TRUE, prepared = TRUE, ..., model = "closed")
+---
+kind: function
+name: st_equals_exact
+exported: true
+signature: st_equals_exact(x, y, par, sparse = TRUE, prepared = FALSE, ...)
+---
+kind: function
+name: st_is_within_distance
+exported: true
+signature: st_is_within_distance(x, y = x, dist, sparse = TRUE, ..., remove_self = FALSE)
+---
+kind: function
+name: get_key_pos
+exported: true
+signature: get_key_pos(x, ...)
+---
+kind: function
+name: plot_sf
+exported: true
+signature: plot_sf(x, xlim = NULL, ylim = NULL, asp = NA, axes = FALSE, bgc = par("bg"), ...,xaxs, yaxs, lab, setParUsrBB = FALSE, bgMap = NULL, expandBB = c(0,0,0,0), graticule = NA_crs_,col_graticule = 'grey', border, extent = x)
+---
+kind: function
+name: st_crs
+exported: true
+signature: st_crs(x, ...) UseMethod("st_crs")
+arguments:
+  '...': ignored
+  authority_compliant: logical; specify whether axis order should be handled compliant to the authority; if omitted, the current value is printed.
+  name: element name
+  parameters: 'logical; FALSE by default; only for the st_crs.sfc() method: if TRUE return a classed list of coordinate reference system parameters, with named elements SemiMajor, InvFlattening, units_gdal, IsVertical, WktPretty, Wkt, Name, proj4string, epsg, yx, ProjJson, WKT1_ESRI, srid (in authority:code form), axes (a data.frame with columns name and orientation), gcs_crs with the WKT of the base geographic coordinate system, ud_unit. The list has class crs_parameters.'
+  value: 'one of (i) character: a string accepted by GDAL, (ii) integer, a valid EPSG value (numeric), or (iii) an object of class crs.'
+  x: numeric, character, or object of class sf or sfc
+returns: If x is numeric, return crs object for EPSG:x; if x is character, return crs object for x; if x is of class sf or sfc, return its crs object. Object of class crs, which is a list with elements input (length-1 character) and wkt (length-1 character). Elements may be NA valued; if all elements are NA the CRS is missing valued, and coordinates are assumed to relate to an arbitrary Cartesian coordinate system. st_axis_order returns the (logical) current value if called without argument, or (invisibly) the previous value if it is being set.
+examples:
+- code: sfc = st_sfc(st_point(c(0,0)), st_point(c(1,1)))
+- code: sf = st_sf(a = 1:2, geom = sfc)
+- code: |-
+    st_crs(sf) = 4326
+    st_geometry(sf)
+---
+kind: function
+name: st_set_crs
+exported: true
+signature: st_set_crs(x, value)
+---
+kind: function
+name: st_is_longlat
+exported: true
+signature: st_is_longlat(x)
+arguments:
+  x: object of class sf or sfc, or otherwise an object of a class that has an st_crs method returning a crs object
+returns: TRUE if x has geographic coordinates, FALSE if it has projected coordinates, or NA if is.na(st_crs(x)).
+---
+kind: function
+name: st_axis_order
+exported: true
+signature: st_axis_order(authority_compliant = logical(0))
+---
+kind: function
+name: st_as_sfc
+exported: true
+signature: st_as_sfc(x, ...) UseMethod("st_as_sfc")
+arguments:
+  '...': further arguments
+  EWKB: 'logical; if TRUE, parse as EWKB (extended WKB; PostGIS: ST_AsEWKB), otherwise as ISO WKB (PostGIS: ST_AsBinary)'
+  GeoJSON: logical; if TRUE, try to read geometries from GeoJSON text strings geometry, see \link[=st_crs]{st_crs()}
+  crs: coordinate reference system to be assigned; object of class crs
+  endian: 'integer; 0 or 1: defaults to the endian of the native machine'
+  forceMulti: logical; if TRUE, force coercion into MULTIPOLYGON or MULTILINE objects, else autodetect
+  precision: precision value; see st_as_binary
+  pureR: logical; if TRUE, use only R code, if FALSE, use compiled (C++) code; use TRUE when the endian-ness of the binary differs from the host machine (.Platform$endian).
+  spatialite: logical; if TRUE, WKB is assumed to be in the spatialite dialect, see https://www.gaia-gis.it/gaia-sins/BLOB-Geometry.html; this is only supported in native endian-ness (i.e., files written on system with the same endian-ness as that on which it is being read).
+  x: object to convert
+examples:
+- code: wkb = structure(list("01010000204071000000000000801A064100000000AC5C1441"), class = "WKB")
+- code: st_as_sfc(wkb, EWKB = TRUE)
+- code: wkb = structure(list("0x01010000204071000000000000801A064100000000AC5C1441"), class = "WKB")
+---
+kind: function
+name: as_Spatial
+exported: true
+signature: as_Spatial(from, cast = TRUE, IDs = paste0("ID", seq_along(from)))
+---
+kind: function
+name: st_point
+exported: true
+signature: st_point(x = c(NA_real_, NA_real_), dim = "XYZ")
+---
+kind: function
+name: st_multipoint
+exported: true
+signature: st_multipoint(x = matrix(numeric(0), 0, 2), dim = "XYZ") Mtrx(x, dim, type = "MULTIPOINT")
+---
+kind: function
+name: st_linestring
+exported: true
+signature: st_linestring(x = matrix(numeric(0), 0, 2), dim = "XYZ") Mtrx(x, dim, type = "LINESTRING")
+---
+kind: function
+name: st_polygon
+exported: true
+signature: st_polygon(x = list(), dim = if(length(x)) "XYZ" else "XY")
+---
+kind: function
+name: st_multilinestring
+exported: true
+signature: st_multilinestring(x = list(), dim = if (length(x)) "XYZ" else "XY")
+---
+kind: function
+name: st_multipolygon
+exported: true
+signature: st_multipolygon(x = list(), dim = if (length(x)) "XYZ" else "XY")
+---
+kind: function
+name: st_geometrycollection
+exported: true
+signature: st_geometrycollection(x = list(), dims = "XY")
+---
+kind: function
+name: st_as_binary
+exported: true
+signature: st_as_binary(x, ...) UseMethod("st_as_binary")
+arguments:
+  '...': ignored
+  EWKB: logical; use EWKB (PostGIS), or (default) ISO-WKB?
+  endian: 'character; either "big" or "little"; default: use that of platform'
+  hex: logical; return as (unclassed) hexadecimal encoded character vector?
+  precision: 'numeric; if zero, do not modify; to reduce precision: negative values convert to float (4-byte real); positive values convert to round(x*precision)/precision. See details.'
+  pureR: logical; use pure R solution, or C++?
+  srid: integer; override srid (can be used when the srid is unavailable locally).
+  x: object to convert
+examples:
+- code: st_point(c(1/3, 1/6)) |> st_sfc(precision = 1000) |> st_as_binary() |> st_as_sfc()
+- code: st_point(c(1/3, 1/6)) |> st_sfc(precision =  100) |> st_as_binary() |> st_as_sfc()
+- code: st_point(1e6 * c(1/3, 1/6)) |> st_sfc(precision = 0.01) |> st_as_binary() |> st_as_sfc()
+---
+kind: function
+name: rawToHex
+exported: true
+signature: rawToHex(x)
+arguments:
+  x: raw vector, or list with raw vectors
+---
+kind: function
+name: st_sample
+exported: true
+signature: st_sample(x, size, ...) UseMethod("st_sample")
+arguments:
+  '...': passed on to [base]sample for multipoint sampling, or to spatstat functions for spatstat sampling types (see details)
+  by_polygon: logical; for MULTIPOLYGON geometries, should the effort be split by POLYGON? See https://github.com/r-spatial/sf/issues/1480 the same as specified by size? TRUE by default. Only applies to polygons, and when type = "random".
+  exact: logical; should the length of output be exactly
+  force: logical; if TRUE continue when the sampled bounding box area is more than 1e4 times the area of interest, else (default) stop with an error. If this error is not justified, try setting oriented=TRUE, see details.
+  great_circles: logical; if TRUE, great circle arcs are used to connect the bounding box vertices, if FALSE parallels (graticules)
+  progress: logical; if TRUE show progress bar (only if size is a vector).
+  segments: units, or numeric (degrees); segment sizes for segmenting a bounding box polygon if great_circles is FALSE
+  size: sample size(s) requested; either total size, or a numeric vector with sample sizes for each feature geometry. When sampling polygons, the returned sampling size may differ from the requested size, as the bounding box is sampled, and sampled points intersecting the polygon are returned.
+  type: character; indicates the spatial sampling type; one of random, hexagonal (triangular really), regular, Fibonacci, or one of the spatstat methods such as Thomas for calling spatstat.random::rThomas (see Details).
+  warn_if_not_integer: logical; if FALSE then no warning is emitted if size is not an integer
+  x: object of class sf or sfc
+returns: an sfc object containing the sampled POINT geometries
+examples:
+- code: nc = st_read(system.file("shape/nc.shp", package="sf"))
+- code: p1 = st_sample(nc[1:3, ], 6)
+- code: p2 = st_sample(nc[1:3, ], 1:3)
+---
+kind: function
+name: st_crop
+exported: true
+signature: st_crop(x, y, ...) UseMethod("st_crop")
+arguments:
+  '...': ignored
+  x: object of class sf or sfc
+  xmax: maximum x extent of cropping area
+  xmin: minimum x extent of cropping area
+  y: numeric vector with named elements xmin, ymin, xmax and ymax, or object of class bbox, or object for which there is an st_bbox method to convert it to a bbox object
+  ymax: maximum y extent of cropping area
+  ymin: minimum y extent of cropping area
+examples:
+- code: box = c(xmin = 0, ymin = 0, xmax = 1, ymax = 1)
+- code: pol = st_sfc(st_buffer(st_point(c(.5, .5)), .6))
+- code: pol_sf = st_sf(a=1, geom=pol)
+---
+kind: function
+name: st_read
+exported: true
+signature: st_read(dsn, layer, ...) UseMethod("st_read")
+arguments:
+  '...': parameter(s) passed on to st_as_sf
+  EWKB: logical; is the WKB of type EWKB? if missing, defaults to TRUE
+  as_tibble: logical; should the returned table be of class tibble or data.frame?
+  check_ring_dir: 'logical; if TRUE, polygon ring directions are checked and if necessary corrected (when seen from above: exterior ring counter clockwise, holes clockwise)'
+  drivers: 'character; limited set of driver short names to be tried (default: try all)'
+  dsn: data source name (interpretation varies by driver - for some drivers, dsn is a file name, but may also be a folder, or contain the name and access credentials of a database); in case of GeoJSON, dsn may be the character string holding the geojson data. It can also be an open database connection.
+  fid_column_name: character; name of column to write feature IDs to; defaults to not doing this
+  geometry_column: integer or character; in case of multiple geometry fields, which one to take?
+  int64_as_string: logical; if TRUE, Int64 attributes are returned as string; if FALSE, they are returned as double and a warning is given when precision is lost (i.e., values are larger than 2^53).
+  layer: layer name (varies by driver, may be a file name without extension); in case layer is missing, st_read will read the first layer of dsn, give a warning and (unless quiet = TRUE) print a message when there are multiple layers, or give an error if there are no layers in dsn. If dsn is a database connection, then layer can be a table name or a database identifier (see \link[DBI]{Id}). It is also possible to omit layer and rather use the query argument.
+  optional: logical; passed to [base]as.data.frame; always TRUE when as_tibble is TRUE
+  options: character; driver dependent dataset open options, multiple options supported. For possible values, see the "Open options" section of the GDAL documentation of the corresponding driver, and https://github.com/r-spatial/sf/issues/1157for an example.
+  promote_to_multi: logical; in case of a mix of Point and MultiPoint, or of LineString and MultiLineString, or of Polygon and MultiPolygon, convert all to the Multi variety; defaults to TRUE
+  query: SQL query to select records; see details
+  quiet: logical; suppress info on name, driver, size and spatial reference, or signaling no or multiple layers
+  stringsAsFactors: logical; should character vectors be converted to factors? Default for read_sf or R version >= 4.1.0 is FALSE, for st_read and R version < 4.1.0 equal to default.stringsAsFactors()
+  type: integer; ISO number of desired simple feature type; see details. If left zero, and promote_to_multi is TRUE, in case of mixed feature geometry types, conversion to the highest numeric type value found will be attempted. A vector with different values for each geometry column can be given.
+  use_stream: Use TRUE to use the experimental columnar interface introduced in GDAL 3.6.
+  wkt_filter: character; WKT representation of a spatial filter (may be used as bounding box, selecting overlapping geometries); see examples
+returns: object of class sf when a layer was successfully read; in case argument layer is missing and data source dsn does not contain a single layer, an object of class sf_layers is returned with the layer names, each with their geometry type(s). Note that the number of layers may also be zero.
+examples:
+- code: nc = st_read(system.file("shape/nc.shp", package="sf"))
+- code: 'summary(nc) # note that AREA was computed using Euclidian area on lon/lat degrees'
+- code: |-
+    nc_sql = st_read(system.file("shape/nc.shp", package="sf"),
+    query = "SELECT NAME, SID74, FIPS FROM \"nc\" WHERE BIR74 > 20000")
+---
+kind: function
+name: read_sf
+exported: true
+signature: read_sf(..., quiet = TRUE, stringsAsFactors = FALSE, as_tibble = TRUE)
+---
+kind: function
+name: st_write
+exported: true
+signature: st_write(obj, dsn, layer, ...) UseMethod("st_write")
+arguments:
+  '...': other arguments passed to [DBI]dbWriteTable when dsn is a Database Connection
+  append: logical; should we append to an existing layer, or replace it? if TRUE append, if FALSE replace. The default for st_write is NA which raises an error if the layer exists. The default for write_sf is FALSE, which overwrites any existing data. See also next two arguments for more control on overwrite behavior.
+  config_options: character, named vector with GDAL config options
+  dataset_options: character; driver dependent dataset creation options; multiple options supported.
+  delete_dsn: logical; delete data source dsn before attempting to write?
+  delete_layer: logical; delete layer layer before attempting to write? The default for st_write is FALSE which raises an error if the layer exists. The default for write_sf is TRUE.
+  driver: character; name of driver to be used; if missing and dsn is not a Database Connection, a driver name is guessed from dsn; st_drivers() returns the drivers that are available with their properties; links to full driver documentation are found at https://gdal.org/en/latest/drivers/vector/index.html
+  dsn: 'data source name. Interpretation varies by driver: can be a filename, a folder, a database name, or a Database Connection (we officially test support for \link[RPostgres:Postgres]{RPostgres::Postgres()} connections).'
+  factorsAsCharacter: logical; convert factor levels to character strings (TRUE, default), otherwise into numbers when factorsAsCharacter is FALSE. For database connections, factorsAsCharacter is always TRUE.
+  fid_column_name: character, name of column with feature IDs; if specified, this column is no longer written as feature attribute.
+  layer: layer name. Varies by driver, may be a file name without extension; for database connection, it is the name of the table. If layer is missing, the basename of dsn is taken.
+  layer_options: character; driver dependent layer creation options; multiple options supported.
+  obj: object of class sf or sfc
+  quiet: logical; suppress info on name, driver, size and spatial reference
+returns: obj, invisibly
+examples:
+- code: nc = st_read(system.file("shape/nc.shp", package="sf"))
+- code: st_write(nc, paste0(tempdir(), "/", "nc.shp"))
+- code: |-
+    st_write(nc, paste0(tempdir(), "/", "nc.shp"), delete_layer = TRUE) # overwrites
+    if (require(sp, quietly = TRUE)) {
+    data(meuse, package = "sp") # loads data.frame from sp
+    meuse_sf = st_as_sf(meuse, coords = c("x", "y"), crs = 28992)
+---
+kind: function
+name: write_sf
+exported: true
+signature: write_sf(..., quiet = TRUE, append = FALSE, delete_layer = !append)
+---
+kind: function
+name: st_drivers
+exported: true
+signature: st_drivers(what = "vector", regex)
+arguments:
+  regex: character; regular expression to filter the name and long_name fields on
+  what: 'character: "vector" or "raster", anything else will return all drivers.'
+returns: A data.frame with driver metadata.
+examples:
+- code: st_drivers()
+- code: st_drivers("raster", "GeoT")
+---
+kind: function
+name: st_layers
+exported: true
+signature: st_layers(dsn, options = character(0), do_count = FALSE)
+arguments:
+  do_count: logical; if TRUE, count the features by reading them, even if their count is not reported by the driver
+  dsn: data source name (interpretation varies by driver - for some drivers, dsn is a file name, but may also be a folder, or contain the name and access credentials of a database)
+  options: character; driver dependent dataset open options, multiple options supported.
+returns: list object of class sf_layers with elements name of the layer list with for each layer the geometry types number of features (if reported; see do_count) number of fields list with for each layer the crs object
+---
+kind: function
+name: st_delete
+exported: true
+signature: st_delete(dsn, layer = character(0), driver = guess_driver_can_write(dsn), quiet = FALSE)
+---
+kind: function
+name: st_buffer
+exported: true
+signature: st_buffer(x, dist, nQuadSegs = 30,endCapStyle = "ROUND", joinStyle = "ROUND", mitreLimit = 1.0, singleSide = FALSE, ...)
+---
+kind: function
+name: st_boundary
+exported: true
+signature: st_boundary(x)
+---
+kind: function
+name: st_convex_hull
+exported: true
+signature: st_convex_hull(x)
+---
+kind: function
+name: st_concave_hull
+exported: true
+signature: st_concave_hull(x, ratio, ..., allow_holes)
+---
+kind: function
+name: st_simplify
+exported: true
+signature: st_simplify(x, preserveTopology, dTolerance = 0.0)
+---
+kind: function
+name: st_triangulate
+exported: true
+signature: st_triangulate(x, dTolerance = 0.0, bOnlyEdges = FALSE)
+---
+kind: function
+name: st_triangulate_constrained
+exported: true
+signature: st_triangulate_constrained(x)
+---
+kind: function
+name: st_inscribed_circle
+exported: true
+signature: st_inscribed_circle(x, dTolerance, ...)
+---
+kind: function
+name: st_minimum_rotated_rectangle
+exported: true
+signature: st_minimum_rotated_rectangle(x, ...)
+---
+kind: function
+name: st_minimum_bounding_circle
+exported: true
+signature: st_minimum_bounding_circle(x, ...)
+---
+kind: function
+name: st_voronoi
+exported: true
+signature: st_voronoi(x, envelope, dTolerance = 0.0, bOnlyEdges = FALSE, point_order = FALSE)
+---
+kind: function
+name: st_polygonize
+exported: true
+signature: st_polygonize(x)
+---
+kind: function
+name: st_line_merge
+exported: true
+signature: st_line_merge(x, ..., directed = FALSE)
+---
+kind: function
+name: st_centroid
+exported: true
+signature: st_centroid(x, ..., of_largest_polygon = FALSE)
+---
+kind: function
+name: st_point_on_surface
+exported: true
+signature: st_point_on_surface(x)
+---
+kind: function
+name: st_reverse
+exported: true
+signature: st_reverse(x)
+---
+kind: function
+name: st_node
+exported: true
+signature: st_node(x) UseMethod("st_node")
+---
+kind: function
+name: st_segmentize
+exported: true
+signature: st_segmentize(x, dfMaxLength, ...)
+---
+kind: function
+name: st_combine
+exported: true
+signature: st_combine(x)
+---
+kind: function
+name: st_intersection
+exported: true
+signature: st_intersection(x, y, ..., by_element = FALSE) UseMethod("st_intersection")
+---
+kind: function
+name: st_difference
+exported: true
+signature: st_difference(x, y, ...) UseMethod("st_difference")
+---
+kind: function
+name: st_sym_difference
+exported: true
+signature: st_sym_difference(x, y, ...) UseMethod("st_sym_difference")
+---
+kind: function
+name: st_snap
+exported: true
+signature: st_snap(x, y, tolerance) UseMethod("st_snap")
+---
+kind: function
+name: st_union
+exported: true
+signature: st_union(x, y, ..., by_feature = FALSE, is_coverage = FALSE) UseMethod("st_union")
+---
+kind: function
+name: st_line_sample
+exported: true
+signature: st_line_sample(x, n, density, type = "regular", sample = NULL)
+arguments:
+  density: numeric; density (points per distance unit) of the sampling, possibly a vector of length equal to the number of features (otherwise recycled); density may be of class units.
+  n: integer; number of points to choose per geometry; if missing, n will be computed as round(density * st_length(geom)).
+  sample: numeric; a vector of numbers between 0 and 1 indicating the points to sample - if defined sample overrules n, density and type.
+  type: character; indicate the sampling type, either "regular" or "random"
+  x: object of class sf, sfc or sfg
+examples:
+- code: |-
+    ls = st_sfc(st_linestring(rbind(c(0,0),c(0,1))),
+    st_linestring(rbind(c(0,0),c(10,0))))
+- code: st_line_sample(ls, density = 1)
+- code: |-
+    ls = st_sfc(st_linestring(rbind(c(0,0),c(0,1))),
+    st_linestring(rbind(c(0,0),c(.1,0))), crs = 4326)
+---
+kind: function
+name: st_line_interpolate
+exported: true
+signature: st_line_interpolate(line, dist, normalized = FALSE)
+---
+kind: function
+name: st_exterior_ring
+exported: true
+signature: st_exterior_ring(x, ...) UseMethod("st_exterior_ring")
+---
+kind: function
+name: sf_proj_info
+exported: true
+signature: sf_proj_info(type = "proj", path)
+---
+kind: function
+name: sf_project
+exported: true
+signature: sf_project(from = character(0), to = character(0), pts, keep = FALSE, warn = TRUE,authority_compliant = st_axis_order())
+arguments:
+  authority_compliant: logical; TRUE means handle axis order authority compliant (e.g. EPSG:4326 implying x=lat, y=lon), FALSE means use visualisation order (i.e. always x=lon, y=lat)
+  from: character description of source CRS, or object of class crs, or pipeline describing a transformation
+  keep: logical value controlling the handling of unprojectable points. If keep is TRUE, then such points will yield Inf or -Inf in the return value; otherwise an error is reported and nothing is returned.
+  pts: two-, three- or four-column numeric matrix, or object that can be coerced into a matrix; columns 3 and 4 contain z and t values.
+  to: character description of target CRS, or object of class crs
+  warn: logical; if TRUE, warn when non-finite values are generated
+returns: two-column numeric matrix with transformed/converted coordinates, returning invalid values as Inf
+examples:
+- code: sf_add_proj_units()
+---
+kind: function
+name: sf_proj_search_paths
+exported: true
+signature: sf_proj_search_paths(paths = character(0), with_proj = NA)
+---
+kind: function
+name: sf_proj_network
+exported: true
+signature: sf_proj_network(enable = FALSE, url = character(0))
+---
+kind: function
+name: sf_proj_pipelines
+exported: true
+signature: sf_proj_pipelines(source_crs, target_crs, authority = character(0), AOI = numeric(0),Use = "NONE", grid_availability = "USED", desired_accuracy = -1.0,strict_containment = FALSE, axis_order_authority_compliant = st_axis_order())
+---
+kind: function
+name: st_z_range
+exported: true
+signature: st_z_range(obj, ...) UseMethod("st_z_range")
+arguments:
+  '...': ignored
+  crs: object of class crs, or argument to st_crs, specifying the CRS of this bounding box.
+  obj: object to compute the z range from
+  x: object of class z_range
+returns: a numeric vector of length two, with zmin and zmax values; if obj is of class sf or sfc the object returned has a class z_range
+examples:
+- code: a = st_sf(a = 1:2, geom = st_sfc(st_point(0:2), st_point(1:3)), crs = 4326)
+- code: st_z_range(a)
+- code: st_z_range(c(zmin = 16.1, zmax = 16.6), crs = st_crs(4326))
+---
+kind: function
+name: st_normalize
+exported: true
+signature: st_normalize(x, domain = st_bbox(x), ...)
+arguments:
+  '...': ignored
+  domain: The domain x should be normalized from as a length 4 vector of the form c(xmin, ymin, xmax, ymax). Defaults to the bounding box of x
+  x: object of class sf, sfc or sfg
+examples:
+- code: p1 = st_point(c(7,52))
+- code: st_normalize(p1, domain = c(0, 0, 10, 100))
+- code: p2 = st_point(c(-30,20))
+---
+kind: function
+name: st_break_antimeridian
+exported: true
+signature: st_break_antimeridian(x, lon_0=0, tol=0.0001, ...)
+arguments:
+  '...': ignored here
+  lon_0: target central longitude (degrees)
+  tol: half of break width (degrees, default 0.0001)
+  x: object of class sf or sfc
+examples:
+- code: |-
+    if (require("maps", quietly=TRUE)) {
+    opar = par(mfrow=c(3, 2))
+- code: wld = st_as_sf(map(fill=FALSE, interior=FALSE, plot=FALSE), fill=FALSE)
+- code: |-
+    for (lon_0 in c(-170, -90, -10, 10, 90, 170)) {
+    br = st_break_antimeridian(wld, lon_0 = lon_0)
+---
+kind: function
+name: st_m_range
+exported: true
+signature: st_m_range(obj, ...) UseMethod("st_m_range")
+arguments:
+  '...': ignored
+  crs: object of class crs, or argument to st_crs, specifying the CRS of this bounding box.
+  obj: object to compute the m range from
+  x: object of class m_range
+returns: a numeric vector of length two, with mmin and mmax values; if obj is of class sf or sfc the object if obj is of class sf or sfc the object returned has a class m_range
+examples:
+- code: a = st_sf(a = 1:2, geom = st_sfc(st_point(0:3), st_point(1:4)), crs = 4326)
+- code: st_m_range(a)
+- code: st_m_range(c(mmin = 16.1, mmax = 16.6), crs = st_crs(4326))
+---
+kind: function
+name: st_nearest_points
+exported: true
+signature: st_nearest_points(x, y, ..., by_element = FALSE) UseMethod("st_nearest_points")
+arguments:
+  '...': ignored
+  by_element: logical; if FALSE (default) return nearest points between all possible pairs, if TRUE, return nearest points between row-wise x-y pairs.
+  pairwise: logical; deprecated in favour of by_element
+  x: object of class sfg, sfc or sf
+  y: object of class sfg, sfc or sf; needs to have the same number of geometries of x when by_element=TRUE
+returns: an sfc object with all two-point LINESTRING geometries of point pairs from the first to the second geometry, of length x * y if by_element=FALSE (with y cycling fastest), or lf length length(x) when by_element=TRUE. See examples for ideas how to convert these to POINT geometries.
+examples:
+- code: |-
+    r = sqrt(2)/10
+    pt1 = st_point(c(.1,.1))
+- code: pt2 = st_point(c(.9,.9))
+- code: pt3 = st_point(c(.9,.1))
+---
+kind: function
+name: st_nearest_feature
+exported: true
+signature: st_nearest_feature(x, y, ..., check_crs = TRUE, longlat = isTRUE(st_is_longlat(x)))
+arguments:
+  '...': ignored
+  check_crs: logical; should x and y be checked for CRS equality?
+  longlat: logical; does x have ellipsoidal coordinates?
+  x: object of class sfg, sfc or sf
+  y: object of class sfg, sfc or sf; if missing, features in x will be compared to all remaining features in x.
+returns: for each feature (geometry) in x the index of the nearest feature (geometry) in set y, or in the remaining set of x if y is missing; empty geometries result in NA indexes
+examples:
+- code: ls1 = st_linestring(rbind(c(0,0), c(1,0)))
+- code: ls2 = st_linestring(rbind(c(0,0.1), c(1,0.1)))
+- code: ls3 = st_linestring(rbind(c(0,1), c(1,1)))
+---
+kind: function
+name: st_bbox
+exported: true
+signature: st_bbox(obj, ...) UseMethod("st_bbox")
+arguments:
+  '...': for format.bbox, passed on to [base]format to format individual numbers
+  crs: object of class crs, or argument to st_crs, specifying the CRS of this bounding box.
+  obj: object to compute the bounding box from
+  x: object of class bbox
+returns: a numeric vector of length four, with xmin, ymin, xmax and ymax values; if obj is of class sf, sfc, Spatial or Raster, the object returned has a class bbox, an attribute crs and a method to print the bbox and an st_crs method to retrieve the coordinate reference system corresponding to obj (and hence the bounding box). st_as_sfc has a methods for bbox objects to generate a polygon around the four bounding box points.
+examples:
+- code: a = st_sf(a = 1:2, geom = st_sfc(st_point(0:1), st_point(1:2)), crs = 4326)
+- code: st_bbox(a)
+- code: st_as_sfc(st_bbox(a))
+---
+kind: function
+name: st_dimension
+exported: true
+signature: st_dimension(x, NA_if_empty = TRUE)
+---
+kind: function
+name: st_area
+exported: true
+signature: st_area(x, ...) UseMethod("st_area")
+---
+kind: function
+name: st_length
+exported: true
+signature: st_length(x, ...)
+---
+kind: function
+name: st_perimeter
+exported: true
+signature: st_perimeter(x, ...)
+---
+kind: function
+name: st_distance
+exported: true
+signature: st_distance(x, y, ..., dist_fun, by_element = FALSE,which = ifelse(isTRUE(st_is_longlat(x)), "Great Circle", "Euclidean"),par = 0.0, tolerance = 0.0)
+---
+kind: function
+name: st_line_project
+exported: true
+signature: st_line_project(line, point, normalized = FALSE)
+---
+kind: function
+name: st_is_valid
+exported: true
+signature: st_is_valid(x, ...) UseMethod("st_is_valid")
+---
+kind: function
+name: st_make_valid
+exported: true
+signature: st_make_valid(x, ...) UseMethod("st_make_valid")

@@ -1,0 +1,2663 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'collapse'. Use this context to write correct code using collapse functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: collapse
+version: 2.1.7
+language: R
+description: Advanced and Fast Data Transformation
+---
+kind: function
+name: psmat
+exported: true
+signature: psmat(x, ...) UseMethod("psmat")
+purpose: Matrix / Array from Panel Series
+arguments:
+  \dots: arguments to be passed to or from other methods, or for the plot method additional arguments passed to \link{ts.plot}.
+  array: 'data.frame / pdata.frame methods: logical. TRUE returns a 3D array (if just one column is selected a matrix is returned). FALSE returns a list of matrices.'
+  by: 'data.frame method: Same input as g, but also allows one- or two-sided formulas using the variables in x, i.e. ~ idvar or var1 + var2 ~ idvar1 + idvar2.'
+  colours: either TRUE to automatically colour by panel-groups using \link{rainbow} or a character vector of colours matching the number of panel-groups (series).
+  cols: 'data.frame method: Select columns using a function, column names, indices or a logical vector. Note: cols is ignored if a two-sided formula is passed to by.'
+  drop.index.levels: character. Either "id", "time", "all" or "none". See indexing.
+  fill: element to fill empty slots of matrix / array if panel is unbalanced. NULL will generate a NA of the right type.
+  g: a factor, GRP object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a GRP object) used to group x. If the panel is balanced an integer indicating the number of groups can also be supplied. See Examples.
+  grid: logical. Calls \link{grid} to draw gridlines on the plot.
+  labs: character. Provide a character-vector of variable labels / series titles when plotting an array.
+  legend: logical. Automatically create a legend of panel-groups.
+  t: same inputs as g/by, to indicate the time-variable(s) or second identifier(s). g and t together should fully identify the panel. If t = NULL, the data is assumed sorted and seq_col is used to generate rownames for the output matrix.
+  transpose: logical. TRUE generates the matrix such that g/by -> columns, t -> rows. Default is g/by -> rows, t -> columns.
+  x: a vector, indexed series 'indexed_series' ('pseries'), data frame or 'indexed_frame' ('pdata.frame').
+returns: A matrix or 3D array containing the data in x, where by default the rows constitute the groups-ids (g/by) and the columns the time variable or individual ids (t). 3D arrays contain the variables in the 3rd dimension. The objects have a class 'psmat', and also a 'transpose' attribute indicating whether transpose = TRUE.
+examples:
+- code: |-
+    head(wlddev)                                                    # View data
+    qsu(wlddev, pid = ~ iso3c, cols = 9:12, vlabels = TRUE)         # Sumarizing data
+    str(psmat(wlddev$PCGDP, wlddev$iso3c, wlddev$year))             # Generating matrix of GDP
+    r <- psmat(wlddev, PCGDP ~ iso3c, ~ year)                       # Same thing using data.frame method
+    plot(r, main = vlabels(wlddev)[9], xlab = "Year")               # Plot the matrix
+    str(r)                                                          # See srructure
+    str(psmat(wlddev$PCGDP, wlddev$iso3c))                          # The Data is sorted, could omit t
+    str(psmat(wlddev$PCGDP, 216))                                   # This panel is also balanced, so
+    # ..indicating the number of groups would be sufficient to obtain a matrix
+- code: |-
+    ar <- psmat(wlddev, ~ iso3c, ~ year, 9:12)                      # Get array of transposed matrices
+    str(ar)
+- code: plot(ar)
+---
+kind: function
+name: psmat.default
+exported: true
+signature: psmat.default(x, g, t = NULL, transpose = FALSE, fill = NULL, ...)
+---
+kind: function
+name: psmat.data.frame
+exported: true
+signature: psmat.data.frame(x, by, t = NULL, cols = NULL, transpose = FALSE, fill = NULL, array = TRUE, ...)
+---
+kind: function
+name: plot.psmat
+exported: true
+signature: plot.psmat(x, legend = FALSE,colours = legend,labs = NULL,grid = FALSE, ...)
+---
+kind: function
+name: qDF
+exported: true
+signature: qDF(X, row.names.col = FALSE, keep.attr = FALSE, class = "data.frame")
+---
+kind: function
+name: qDT
+exported: true
+signature: qDT(X, row.names.col = FALSE, keep.attr = FALSE, class = c("data.table", "data.frame"))
+---
+kind: function
+name: qTBL
+exported: true
+signature: qTBL(X, row.names.col = FALSE, keep.attr = FALSE, class = c("tbl_df", "tbl", "data.frame"))
+---
+kind: function
+name: qM
+exported: true
+signature: qM(X, row.names.col = NULL, keep.attr = FALSE, class = NULL, sep = ".")
+---
+kind: function
+name: fsum
+exported: true
+signature: fsum(x, ...) UseMethod("fsum")
+purpose: Fast (Grouped, Weighted) Sum for Matrix-Like Objects % Vectors, Matrix and Data Frame Columns
+arguments:
+  TRA: 'an integer or quoted operator indicating the transformation to perform: 0 - "na" | 1 - "fill" | 2 - "replace" | 3 - "-" | 4 - "-+" | 5 - "/" | 6 - "%" | 7 - "+" | 8 - "*" | 9 - "%%" | 10 - "-%%". See \link{TRA}.'
+  \dots: arguments to be passed to or from other methods. If TRA is used, passing set = TRUE will transform data by reference and return the result invisibly.
+  drop: 'matrix and data.frame method: Logical. TRUE drops dimensions and returns an atomic vector if g = NULL and TRA = NULL.'
+  fill: logical. Initialize result with 0 instead of NA when na.rm = TRUE e.g. fsum(NA, fill = TRUE) returns 0 instead of NA.
+  g: a factor, GRP object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a GRP object) used to group x.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation.'
+  keep.w: 'grouped_df method: Logical. Retain summed weighting variable after computation (if contained in grouped_df).'
+  na.rm: logical. Skip missing values in x. Defaults to TRUE and implemented at very little computational cost. If na.rm = FALSE a NA is returned when encountered.
+  nthreads: integer. The number of threads to utilize. See Details.
+  stub: character. If keep.w = TRUE and stub = TRUE (default), the summed weights column is prefixed by "sum.". Users can specify a different prefix through this argument, or set it to FALSE to avoid prefixing.
+  use.g.names: logical. Make group-names and add to the result as names (default method) or row-names (matrix and data frame methods). No row-names are generated for data.table's.
+  w: a numeric vector of (non-negative) weights, may contain missing values.
+  x: a numeric vector, matrix, data frame or grouped data frame (class 'grouped_df').
+returns: The (w weighted) sum of x, grouped by g, or (if \link{TRA} is used) x transformed by its (grouped, weighted) sum.
+examples:
+- code: mpg <- mtcars$mpg
+- code: |-
+    fsum(mpg)                         # Simple sum
+    fsum(mpg, w = mtcars$hp)          # Weighted sum (total): Weighted by hp
+    fsum(mpg, TRA = "\%")              # Simple transformation: obtain percentages of mpg
+    fsum(mpg, mtcars$cyl)             # Grouped sum
+    fsum(mpg, mtcars$cyl, mtcars$hp)  # Weighted grouped sum (total)
+- code: |-
+    fsum(mpg, mtcars[c(2,8:9)])       # More groups..
+    g <- GRP(mtcars, ~ cyl + vs + am) # Precomputing groups gives more speed !
+    fsum(mpg, g)
+---
+kind: function
+name: fsum.default
+exported: true
+signature: fsum.default(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, fill = FALSE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fsum.matrix
+exported: true
+signature: fsum.matrix(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, fill = FALSE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fsum.data.frame
+exported: true
+signature: fsum.data.frame(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, fill = FALSE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: recode_num
+exported: true
+signature: recode_num(X, ..., default = NULL, missing = NULL, set = FALSE)
+---
+kind: function
+name: recode_char
+exported: true
+signature: recode_char(X, ..., default = NULL, missing = NULL, regex = FALSE,ignore.case = FALSE, fixed = FALSE, set = FALSE)
+---
+kind: function
+name: na_locf
+exported: true
+signature: na_locf(x, set = FALSE) .Call(C_na_locf, x, set)
+---
+kind: function
+name: na_focb
+exported: true
+signature: na_focb(x, set = FALSE) .Call(C_na_focb, x, set)
+---
+kind: function
+name: replace_na
+exported: true
+signature: replace_na(X, value = 0L, cols = NULL, set = FALSE, type = "const")
+---
+kind: function
+name: replace_inf
+exported: true
+signature: replace_inf(X, value = NA, replace.nan = FALSE, set = FALSE)
+---
+kind: function
+name: replace_outliers
+exported: true
+signature: replace_outliers(X, limits, value = NA,single.limit = c("sd", "mad", "min", "max"),ignore.groups = FALSE,set = FALSE)
+---
+kind: function
+name: pad
+exported: true
+signature: pad(X, i, value = NA, method = c("auto", "xpos", "vpos"))
+purpose: Pad Matrix-Like Objects with a Value
+arguments:
+  X: a vector, matrix, data frame or list of equal-length columns.
+  i: either an integer (positive or negative) or logical vector giving positions / rows of X into which value's should be inserted, or, alternatively, a positive integer vector with length(i) == NROW(X), but with some gaps in the indices into which value's can be inserted, or a logical vector with sum(i) == NROW(X) such that value's can be inserted for FALSE values in the logical vector. See also method and Examples.
+  method: 'an integer or string specifying the use of i. The options are: lllll Int. String Description 1 "auto" automatic method selection: If i is positive integer and length(i) == NROW(X) or if i is logical and sum(i) == NROW(X), choose method "xpos", else choose "vpos". 1 "xpos" i is a vector of positive integers or a logical vector giving the positions of the the elements / rows of X. values''s are inserted where there are gaps / FALSE values in i. 2 "vpos" i is a vector of positive / negative integers or a logical vector giving the positions at which values''s / rows should be inserted into X.'
+  value: a scalar value to be replicated and inserted into X at positions / rows given by i. Default is NA.
+returns: X with elements / rows filled with value inserted at positions given by i.
+examples:
+- code: v <- 1:3
+- code: |-
+    pad(v, 1:2)       # Automatic selection of method "vpos"
+    pad(v, -(1:2))    # Same thing
+    pad(v, c(TRUE, TRUE, FALSE, FALSE, FALSE)) # Same thing
+- code: |-
+    pad(v, c(1, 3:4)) # Automatic selection of method "xpos"
+    pad(v, c(TRUE, FALSE, TRUE, TRUE, FALSE))  # Same thing
+---
+kind: function
+name: fnobs
+exported: true
+signature: fnobs(x, ...) UseMethod("fnobs")
+purpose: Fast (Grouped) Observation Count for Matrix-Like Objects % Vectors, Matrix and Data Frame Columns
+arguments:
+  TRA: 'an integer or quoted operator indicating the transformation to perform: 0 - "na" | 1 - "fill" | 2 - "replace" | 3 - "-" | 4 - "-+" | 5 - "/" | 6 - "%" | 7 - "+" | 8 - "*" | 9 - "%%" | 10 - "-%%". See \link{TRA}.'
+  \dots: arguments to be passed to or from other methods. If TRA is used, passing set = TRUE will transform data by reference and return the result invisibly.
+  drop: 'matrix and data.frame method: Logical. TRUE drops dimensions and returns an atomic vector if g = NULL and TRA = NULL.'
+  g: a factor, \link{GRP} object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a \link{GRP} object) used to group x.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation.'
+  use.g.names: logical. Make group-names and add to the result as names (default method) or row-names (matrix and data frame methods). No row-names are generated for data.table's.
+  x: a vector, matrix, data frame or grouped data frame (class 'grouped_df').
+returns: Integer. The number of non-missing observations in x, grouped by g, or (if \link{TRA} is used) x transformed by its number of non-missing observations, grouped by g.
+examples:
+- code: |-
+    fnobs(airquality$Solar.R)                   # Simple Nobs
+    fnobs(airquality$Solar.R, airquality$Month) # Grouped Nobs
+- code: fnobs(airquality)
+- code: fnobs(airquality, airquality$Month)
+---
+kind: function
+name: fnobs.default
+exported: true
+signature: fnobs.default(x, g = NULL, TRA = NULL, use.g.names = TRUE, ...)
+---
+kind: function
+name: fnobs.matrix
+exported: true
+signature: fnobs.matrix(x, g = NULL, TRA = NULL, use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: fnobs.data.frame
+exported: true
+signature: fnobs.data.frame(x, g = NULL, TRA = NULL, use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: fNobs
+exported: true
+signature: fNobs(x, ...)
+---
+kind: function
+name: fselect
+exported: true
+signature: fselect(.x, ..., return = "data")
+---
+kind: function
+name: num_vars
+exported: true
+signature: 'num_vars(x, return = "data") get_vars_indl(x, .Call(C_vtypes, x, 1L), return) # vapply(`attributes<-`(x, NULL), is.numeric, TRUE)'
+---
+kind: function
+name: char_vars
+exported: true
+signature: 'char_vars(x, return = "data") get_vars_ind(x, .Call(C_vtypes, x, 0L) %==% 17L, return) # vapply(`attributes<-`(x, NULL), is.character, TRUE)'
+---
+kind: function
+name: fact_vars
+exported: true
+signature: 'fact_vars(x, return = "data") get_vars_indl(x, .Call(C_vtypes, x, 2L), return) # vapply(`attributes<-`(x, NULL), is.factor, TRUE)'
+---
+kind: function
+name: logi_vars
+exported: true
+signature: 'logi_vars(x, return = "data") get_vars_ind(x, .Call(C_vtypes, x, 0L) %==% 11L, return) # vapply(`attributes<-`(x, NULL), is.logical, TRUE)'
+---
+kind: function
+name: date_vars
+exported: true
+signature: date_vars(x, return = "data") get_vars_indl(x, vapply(`attributes<-`(x, NULL), is_date, TRUE), return)
+---
+kind: function
+name: cat_vars
+exported: true
+signature: cat_vars(x, return = "data") get_vars_ind(x, .Call(C_vtypes, x, 1L) %!=% TRUE, return)
+---
+kind: function
+name: get_vars
+exported: true
+signature: get_vars(x, vars, return = "data", regex = FALSE, rename = FALSE, ...)
+---
+kind: function
+name: gv
+exported: true
+signature: gv(x, vars, return = "data", ...)
+---
+kind: function
+name: gvr
+exported: true
+signature: gvr(x, vars, return = "data", ...)
+---
+kind: function
+name: add_vars
+exported: true
+signature: add_vars(x, ..., pos = "end")
+---
+kind: function
+name: TRA
+exported: true
+signature: TRA(x, STATS, FUN = "-", ...) UseMethod("TRA")
+purpose: Transform Data by (Grouped) Replacing or Sweeping out Statistics
+arguments:
+  '...': arguments to be passed to or from other methods.
+  FUN: 'an integer or character string indicating the operation to perform. There are 11 supported operations: lllll Int. String Description 0 "na" or "replace_na" replace missing values in x 1 "fill" or "replace_fill" replace data and missing values in x 2 "replace" replace data but preserve missing values in x 3 "-" subtract (center on STATS) 4 "-+" subtract group-statistics but add group-frequency weighted average of group statistics (i.e. center on overall average statistic) 5 "/" divide (i.e. scale. For mean-preserving scaling see also \link{fscale}) 6 "%" compute percentages (divide and multiply by 100) 7 "+" add 8 "*" multiply 9 "%%" modulus (remainder from division by STATS) 10 "-%%" subtract modulus (make data divisible by STATS)'
+  STATS: a matching set of summary statistics. See Details and Examples.
+  g: a factor, \link{GRP} object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a \link{GRP} object) used to group x. Number of groups must match rows of STATS. See Details.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation. See Details and Examples.'
+  set: logical. TRUE transforms data by reference i.e. performs in-place modification of the data without creating a copy.
+  x: a atomic vector, matrix, data frame or grouped data frame (class 'grouped_df').
+returns: x with columns replaced or swept out using STATS, (optionally) grouped by g.
+examples:
+- code: 'v <- iris$Sepal.Length          # A numeric vector'
+- code: 'f <- iris$Species               # A factor'
+- code: |-
+    dat <- num_vars(iris)           # Numeric columns
+    m <- qM(dat)                    # Matrix of numeric data
+---
+kind: function
+name: setTRA
+exported: true
+signature: setTRA(x, STATS, FUN = "-", ...) invisible(TRA(x, STATS, FUN, ..., set = TRUE))
+---
+kind: function
+name: TRA.default
+exported: true
+signature: TRA.default(x, STATS, FUN = "-", g = NULL, set = FALSE, ...)
+---
+kind: function
+name: TRA.matrix
+exported: true
+signature: TRA.matrix(x, STATS, FUN = "-", g = NULL, set = FALSE, ...)
+---
+kind: function
+name: TRA.data.frame
+exported: true
+signature: TRA.data.frame(x, STATS, FUN = "-", g = NULL, set = FALSE, ...)
+---
+kind: function
+name: flm
+exported: true
+signature: flm(...) if(is.atomic(..1)) flm.default(...) else flm.formula(...)
+purpose: Fast (Weighted) Linear Model Fitting
+arguments:
+  '...': further arguments passed to other methods. For the formula method further arguments passed to the default method. Additional arguments can also be passed to the default method e.g. tol = value to set a numerical tolerance for the solution - applicable with methods "lm", "solve" and "qr" (default is 1e-7), or LAPACK = TRUE with method "qr" to use LAPACK routines to for the qr decomposition (typically faster than the LINPACK default).
+  X: a matrix of regressors.
+  add.icpt: logical. TRUE adds an intercept column named '(Intercept)' to X.
+  data: a named list or data frame.
+  eigen.method: 'integer. Select the method of computation used by RcppEigen::fastLmPure: lll Int. Description 0 column-pivoted QR decomposition. 1 unpivoted QR decomposition. 2 LLT Cholesky. 3 LDLT Cholesky. 4 Jacobi singular value decomposition (SVD). 5 method based on the eigenvalue-eigenvector decomposition of X''X. See vignette("RcppEigen-Introduction", package = "RcppEigen") for details on these methods and benchmark results. Run source(system.file("examples", "lmBenchmark.R", package = "RcppEigen")) to re-run the benchmark on your machine.'
+  formula: a \link{lm} formula, without factors, interaction terms or other operators (:, *, ^, -, etc.), may include regular transformations e.g. log(var), cbind(y1, y2), magrittr::multiply_by(var1, var2), magrittr::raise_to_power(var, 2).
+  method: 'an integer or character string specifying the method of computation: lllll Int. String Description 1 "lm" uses \link{.lm.fit}. 2 "solve" solve(crossprod(X), crossprod(X, y)). 3 "qr" qr.coef(qr(X), y). 4 "arma" uses RcppArmadillo::fastLmPure. 5 "chol" chol2inv(chol(crossprod(X))) \%*\% crossprod(X, y) (quite fast, requires crossprod(X) to be positive definite i.e. problematic if multicollinearity). 6 "eigen" uses RcppEigen::fastLmPure (very fast but, depending on the method, also unstable if multicollinearity).'
+  return.raw: logical. TRUE returns the original output from the different methods. For 'lm', 'arma' and 'eigen', this includes additional statistics such as residuals, fitted values or standard errors. The other methods just return coefficients but in different formats.
+  sparse: logical. TRUE coerces X to a sparse matrix using as(X, "dgCMatrix").
+  w: a weight vector.
+  weights: a weights vector or expression that results in a vector when evaluated in the data environment.
+  y: a response vector or matrix. Multiple dependent variables are only supported by methods "lm", "solve", "qr" and "chol".
+returns: If return.raw = FALSE, a matrix of coefficients with the rows corresponding to the columns of X, otherwise the raw results from the various methods are returned.
+examples:
+- code: coef <- flm(mpg ~ hp + carb, mtcars, w = wt)
+- code: flm(mtcars$mpg, qM(mtcars[c("hp","carb")]), mtcars$wt, add.icpt = TRUE)
+- code: lmcoef <- coef(lm(mpg ~ hp + carb, weights = wt, mtcars))
+---
+kind: function
+name: flm.default
+exported: true
+signature: 'flm.default(y, X, w = NULL, add.icpt = FALSE, #  sparse = FALSE,return.raw = FALSE, # only.coefmethod = c("lm", "solve", "qr", "arma", "chol", "eigen"),eigen.method = 3L, ...)'
+---
+kind: function
+name: fdiff
+exported: true
+signature: fdiff(x, n = 1, diff = 1, ...) UseMethod("fdiff")
+purpose: '% Lagged and Iterated Fast (Quasi-, Log-) Differences for Time Series and Panel Data'
+arguments:
+  \dots: arguments to be passed to or from other methods.
+  by: 'data.frame method: Same as g, but also allows one- or two-sided formulas i.e. ~ group1 or var1 + var2 ~ group1 + group2. See Examples.'
+  cols: 'data.frame method: Select columns to difference using a function, column names, indices or a logical vector. Default: All numeric variables. Note: cols is ignored if a two-sided formula is passed to by.'
+  diff: integer. A vector of integers > 1 indicating the order of differencing / log-differencing.
+  fill: value to insert when vectors are shifted. Default is NA.
+  g: a factor, \link{GRP} object, or atomic vector / list of vectors (internally grouped with \link{group}) used to group x. Note that without t, all values in a group need to be consecutive and in the right order. See Details of \link{flag}.
+  keep.ids: 'data.frame / pdata.frame / grouped_df methods: Logical. Drop all identifiers from the output (which includes all variables passed to by or t using formulas). Note: For ''grouped_df'' / ''pdata.frame'' identifiers are dropped, but the "groups" / "index" attributes are kept.'
+  log: logical. TRUE computes log-differences. See Details.
+  n: integer. A vector indicating the number of lags or leads.
+  rho: double. Autocorrelation parameter. Set to a value between 0 and 1 for quasi-differencing. Any numeric value can be supplied.
+  shift: 'pseries / pdata.frame methods: character. "time" or "row". See \link{flag} for details.'
+  stubs: logical. TRUE (default) will rename all differenced columns by adding prefixes "LnDdiff." / "FnDdiff." for differences "LnDlogdiff." / "FnDlogdiff." for log-differences and replacing "D" / "Dlog" with "QD" / "QDlog" for quasi-differences.
+  t: a time vector or list of vectors. See \link{flag}.
+  x: a numeric vector / time series, (time series) matrix, data frame, 'indexed_series' ('pseries'), 'indexed_frame' ('pdata.frame') or grouped data frame ('grouped_df').
+returns: x differenced diff times using lags n of itself. Quasi and log-differences are toggled by the rho and log arguments or the Dlog operator. Computations can be grouped by g/by and/or ordered by t. See Details and Examples.
+examples:
+- code: 'D(AirPassengers)                      # 1st difference, same as fdiff(AirPassengers)'
+- code: |-
+    D(AirPassengers, -1)                  # Forward difference
+    Dlog(AirPassengers)                   # Log-difference
+    D(AirPassengers, 1, 2)                # Second difference
+    Dlog(AirPassengers, 1, 2)             # Second log-difference
+    D(AirPassengers, 12)                  # Seasonal difference (data is monthly)
+- code: |-
+    D(AirPassengers,                      # Quasi-difference, see a better example below
+    rho = pwcor(AirPassengers, L(AirPassengers)))
+---
+kind: function
+name: fdiff.default
+exported: true
+signature: fdiff.default(x, n = 1, diff = 1, g = NULL, t = NULL, fill = NA, log = FALSE, rho = 1, stubs = TRUE, ...)
+---
+kind: function
+name: fdiff.matrix
+exported: true
+signature: fdiff.matrix(x, n = 1, diff = 1, g = NULL, t = NULL, fill = NA, log = FALSE, rho = 1, stubs = length(n) + length(diff) > 2L, ...)
+---
+kind: function
+name: fdiff.data.frame
+exported: true
+signature: fdiff.data.frame(x, n = 1, diff = 1, g = NULL, t = NULL, fill = NA, log = FALSE, rho = 1, stubs = length(n) + length(diff) > 2L, ...)
+---
+kind: function
+name: fgrowth
+exported: true
+signature: fgrowth(x, n = 1, diff = 1, ...) UseMethod("fgrowth")
+purpose: '% Lagged and Iterated Fast Growth Rates for Time Series and Panel Data'
+arguments:
+  \dots: arguments to be passed to or from other methods.
+  by: 'data.frame method: Same as g, but also allows one- or two-sided formulas i.e. ~ group1 or var1 + var2 ~ group1 + group2. See Examples.'
+  cols: 'data.frame method: Select columns to compute growth rates using a function, column names, indices or a logical vector. Default: All numeric variables. Note: cols is ignored if a two-sided formula is passed to by.'
+  diff: integer. A vector of integers > 1 indicating the order of taking growth rates, e.g. diff = 2 means computing the growth rate of the growth rate.
+  fill: value to insert when vectors are shifted. Default is NA.
+  g: a factor, \link{GRP} object, or atomic vector / list of vectors (internally grouped with \link{group}) used to group x. Note that without t, all values in a group need to be consecutive and in the right order. See Details of \link{flag}.
+  keep.ids: 'data.frame / pdata.frame / grouped_df methods: Logical. Drop all identifiers from the output (which includes all variables passed to by or t using formulas). Note: For ''grouped_df'' / ''pdata.frame'' identifiers are dropped, but the "groups" / "index" attributes are kept.'
+  logdiff: logical. Compute log-difference growth rates instead of exact growth rates. See Details.
+  n: integer. A vector indicating the number of lags or leads.
+  power: numeric. Apply a power to annualize or compound growth rates e.g. fgrowth(AirPassengers, 12, power = 1/12) is equivalent to ((AirPassengers/flag(AirPassengers, 12))^(1/12)-1)*100.
+  scale: logical. Scale factor post-applied to growth rates, default is 100 which gives growth rates in percentage terms. See Details.
+  shift: 'pseries / pdata.frame methods: character. "time" or "row". See \link{flag} for details.'
+  stubs: logical. TRUE (default) will rename all computed columns by adding a prefix "LnGdiff." / "FnGdiff.", or "LnDlogdiff." / "FnDlogdiff." if logdiff = TRUE.
+  t: a time vector or list of vectors. See \link{flag}.
+  x: a numeric vector / time series, (time series) matrix, data frame, 'indexed_series' ('pseries'), 'indexed_frame' ('pdata.frame') or grouped data frame ('grouped_df').
+returns: x where the growth rate was taken diff times using lags n of itself, scaled by scale. Computations can be grouped by g/by and/or ordered by t. See Details and Examples.
+examples:
+- code: 'G(AirPassengers)                      # Growth rate, same as fgrowth(AirPassengers)'
+- code: |-
+    G(AirPassengers, logdiff = TRUE)      # Log-difference
+    G(AirPassengers, 1, 2)                # Growth rate of growth rate
+    G(AirPassengers, 12)                  # Seasonal growth rate (data is monthly)
+- code: 'head(G(AirPassengers, -2:2, 1:3))     # Sequence of leaded/lagged and iterated growth rates'
+---
+kind: function
+name: fgrowth.default
+exported: true
+signature: fgrowth.default(x, n = 1, diff = 1, g = NULL, t = NULL, fill = NA, logdiff = FALSE, scale = 100, power = 1, stubs = TRUE, ...)
+---
+kind: function
+name: fgrowth.matrix
+exported: true
+signature: fgrowth.matrix(x, n = 1, diff = 1, g = NULL, t = NULL, fill = NA, logdiff = FALSE, scale = 100, power = 1, stubs = length(n) + length(diff) > 2L, ...)
+---
+kind: function
+name: fgrowth.data.frame
+exported: true
+signature: fgrowth.data.frame(x, n = 1, diff = 1, g = NULL, t = NULL, fill = NA, logdiff = FALSE, scale = 100, power = 1, stubs = length(n) + length(diff) > 2L, ...)
+---
+kind: function
+name: D
+exported: true
+signature: D(x, n = 1, diff = 1, ...) UseMethod("D")
+---
+kind: function
+name: Dlog
+exported: true
+signature: Dlog(x, n = 1, diff = 1, ...) UseMethod("Dlog")
+---
+kind: function
+name: G
+exported: true
+signature: G(x, n = 1, diff = 1, ...) UseMethod("G")
+---
+kind: function
+name: fsubset
+exported: true
+signature: fsubset(.x, ...) UseMethod("fsubset")
+arguments:
+  .x: object to be subsetted according to different methods.
+  \dots: 'For the matrix or data frame method: multiple comma-separated expressions indicating columns to select. Otherwise: further arguments to be passed to or from other methods.'
+  check: logical. FALSE skips checks on i and j, e.g. whether indices are negative. This offers a speedup to programmers, but can terminate R if zero or negative indices are passed.
+  drop: passed on to [ indexing operator. Only available for the matrix method.
+  drop.index.levels: character. Either "id", "time", "all" or "none". See indexing.
+  i: positive or negative row-indices or a logical vector to subset the rows of x.
+  j: 'a vector of column names, positive or negative indices or a suitable logical vector to subset the columns of x. Note: Negative indices are converted to positive ones using j <- seq_along(x)[j].'
+  subset: 'logical expression indicating elements or rows to keep: missing values are taken as FALSE. The default, matrix and pseries methods only support logical vectors or row-indices (or a character vector of rownames if the matrix has rownames).'
+  x: a data frame / list, matrix or vector/array (only i).
+returns: An object similar to .x/x containing just the selected elements (for a vector), rows and columns (for a matrix or data frame).
+examples:
+- code: fsubset(airquality, Temp > 90, Ozone, Temp)
+- code: |-
+    fsubset(airquality, Temp > 90, OZ = Ozone, Temp) # With renaming
+    fsubset(airquality, Day == 1, -Temp)
+- code: fsubset(airquality, Day == 1, -(Day:Temp))
+---
+kind: function
+name: fsubset.default
+exported: true
+signature: fsubset.default(.x, subset, ...)
+---
+kind: function
+name: fsubset.matrix
+exported: true
+signature: fsubset.matrix(.x, subset, ..., drop = FALSE)
+---
+kind: function
+name: ss
+exported: true
+signature: ss(x, i, j, check = TRUE)
+---
+kind: function
+name: fsubset.data.frame
+exported: true
+signature: fsubset.data.frame(.x, subset, ...)
+---
+kind: function
+name: ftransform
+exported: true
+signature: ftransform(.data, ...)
+arguments:
+  .cols: for expressions involving .data, .cols can be used to subset columns, e.g. mtcars |> gby(cyl) |> mtt(broom::augment(lm(mpg ~., .data)), .cols = 1:7). Can pass column names, indices, a logical vector or a selector function (e.g. is.numericr).
+  .data: a data frame or named list of columns.
+  .keep: either one of "all", "used", "unused" or "none" (see \link[dplyr]{mutate}), or columns names/indices/function as keep. Note that this does not work well with across() or other expressions supported since v1.9.0. The only sensible option you have there is to supply a character vector of all columns in the final dataset that you want to keep.
+  FUN: a single function yielding a result of length NROW(.data) or 1. See also apply.
+  \dots: further arguments of the form column = value. The value can be a combination of other columns, a scalar value, or NULL, which deletes column. Alternatively it is also possible to place a single list here, which will be treated like a list of column = value arguments. For ftransformv and fcomputev, \dots can be used to pass further arguments to FUN. The ellipsis (\dots) is always evaluated within the data frame (.data) environment. See Examples. fmutate additionally supports \link{across} statements, and evaluates tagged vector expressions sequentially. With grouped execution, dots can also contain arbitrary expressions that result in a list of data-length columns. See Examples.
+  apply: logical. TRUE (default) will apply FUN to each column selected in vars; FALSE will apply FUN to the subsetted data frame i.e. FUN(get_vars(.data, vars), ...). The latter is useful for collapse functions with data frame or grouped / panel data frame methods, yielding performance gains and enabling grouped transformations. See Examples.
+  keep: select columns to preserve using column names, indices or a function (e.g. is.numeric). By default computed columns are added after the preserved ones, unless they are assigned the same name in which case the preserved columns will be replaced in order.
+  value: a named list of replacements, it will be treated like an evaluated list of column = value arguments.
+  vars: 'variables to be transformed by applying FUN to them: select using names, indices, a logical vector or a selector function (e.g. is.numeric). Since v1.7 vars is evaluated within the .data environment, permitting expressions on columns e.g. c(col1, col3:coln).'
+returns: The modified data frame .data, or, for fcompute, a new data frame with the columns computed on .data. All attributes of .data are preserved.
+examples:
+- code: mtcars |>
+- code: |-
+    fgroup_by(cyl, vs, am) |>
+    fmutate(mean_mpg = fmean(mpg),                     # Vectorized
+    mean_mpg_base = mean(mpg),                 # Non-vectorized
+    mpg_cumpr = fcumsum(mpg) / fsum(mpg),      # Vectorized
+    mpg_cumpr_base = cumsum(mpg) / sum(mpg),   # Non-vectorized
+    mpg_cumpr_mixed = fcumsum(mpg) / sum(mpg)) # Vectorized: division by overall sum
+- code: |-
+    mtcars |> fgroup_by(cyl, vs, am) |>
+    fmutate(across(disp:qsec, list(mu = fmean, mu2 = weighted.mean), w = wt, .names = "flip"))
+---
+kind: function
+name: '`ftransform<-`'
+exported: true
+signature: '`ftransform<-`(.data, value)'
+---
+kind: function
+name: ftransformv
+exported: true
+signature: ftransformv(.data, vars, FUN, ..., apply = TRUE)
+---
+kind: function
+name: settransform
+exported: true
+signature: settransform(.data, ...)
+---
+kind: function
+name: settransformv
+exported: true
+signature: settransformv(.data, ...)
+---
+kind: function
+name: fcompute
+exported: true
+signature: fcompute(.data, ..., keep = NULL)
+---
+kind: function
+name: fcomputev
+exported: true
+signature: fcomputev(.data, vars, FUN, ..., apply = TRUE, keep = NULL)
+---
+kind: function
+name: fmutate
+exported: true
+signature: fmutate(.data, ..., .keep = "all", .cols = NULL)
+---
+kind: function
+name: fscale
+exported: true
+signature: fscale(x, ...) UseMethod("fscale")
+purpose: Fast (Grouped, Weighted) Scaling and Centering of Matrix-like Objects
+arguments:
+  \dots: arguments to be passed to or from other methods.
+  by: 'STD data.frame method: Same as g, but also allows one- or two-sided formulas i.e. ~ group1 or var1 + var2 ~ group1 + group2. See Examples.'
+  cols: 'STD (p)data.frame method: Select columns to scale using a function, column names, indices or a logical vector. Default: All numeric columns. Note: cols is ignored if a two-sided formula is passed to by.'
+  effect: 'plm methods: Select which panel identifier should be used as group-id. 1L takes the first variable in the [=indexing]index, 2L the second etc.. Index variables can also be called by name using a character string. More than one variable can be supplied.'
+  g: a factor, \link{GRP} object, or atomic vector / list of vectors (internally grouped with \link{group}) used to group x.
+  keep.by, keep.ids, keep.group_vars: 'data.frame, pdata.frame and grouped_df methods: Logical. Retain grouping / panel-identifier columns in the output. For STD.data.frame this only works if grouping variables were passed in a formula.'
+  keep.w: 'data.frame, pdata.frame and grouped_df methods: Logical. Retain column containing the weights in the output. Only works if w is passed as formula / lazy-expression.'
+  mean: the mean to center on (default is 0). If mean = FALSE, no centering will be performed. In that case the scaling is mean-preserving. A numeric value different from 0 (i.e. mean = 5) will be added to the data after subtracting out the mean(s), such that the data will have a mean of 5. A special option when performing grouped scaling and centering is mean = "overall.mean". In that case the overall mean of the data will be added after subtracting out group means.
+  na.rm: logical. Skip missing values in x or w when computing means and sd's.
+  sd: the standard deviation to scale the data to (default is 1). A numeric value different from 0 (i.e. sd = 3) will scale the data to have a standard deviation of 3. A special option when performing grouped scaling is sd = "within.sd". In that case the within standard deviation (= the standard deviation of the group-centered series) will be calculated and applied to each group. The results is that the variance of the data within each group is harmonized without forcing a certain variance (such as 1).
+  stub: character. A prefix/stub to add to the names of all transformed columns. TRUE (default) uses "STD.", FALSE will not rename columns.
+  w: a numeric vector of (non-negative) weights. STD data frame and pdata.frame methods also allow a one-sided formula i.e. ~ weightcol. The grouped_df (dplyr) method supports lazy-evaluation. See Examples.
+  x: a numeric vector, matrix, data frame, 'indexed_series' ('pseries'), 'indexed_frame' ('pdata.frame') or grouped data frame ('grouped_df').
+returns: x standardized (mean = mean, standard deviation = sd), grouped by g/by, weighted with w. See Details.
+examples:
+- code: |-
+    head(fscale(mtcars))               # Doesn't rename columns
+    head(STD(mtcars))                  # By default adds a prefix
+    qsu(STD(mtcars))                   # See that is works
+    qsu(STD(mtcars, mean = 5, sd = 3)) # Assigning a mean of 5 and a standard deviation of 3
+    qsu(STD(mtcars, mean = FALSE))     # No centering: Scaling is mean-preserving
+- code: |-
+    head(fscale(get_vars(wlddev,9:12), wlddev$iso3c))   # Standardizing 4 series within each country
+    head(STD(wlddev, ~iso3c, cols = 9:12))              # Same thing using STD, id's added
+    pwcor(fscale(get_vars(wlddev,9:12), wlddev$iso3c))  # Correlaing panel series after standardizing
+- code: |-
+    fmean(get_vars(wlddev, 9:12))                       # This calculates the overall means
+    fsd(fwithin(get_vars(wlddev, 9:12), wlddev$iso3c))  # This calculates the within standard deviations
+    head(qsu(fscale(get_vars(wlddev, 9:12),             # This group-centers on the overall mean and
+    wlddev$iso3c,                                   # group-scales to the within standard deviation
+    mean = "overall.mean", sd = "within.sd"),       # -> data harmonized in the first 2 moments
+    by = wlddev$iso3c))
+---
+kind: function
+name: fscale.default
+exported: true
+signature: fscale.default(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], mean = 0, sd = 1, ...)
+---
+kind: function
+name: fscale.matrix
+exported: true
+signature: fscale.matrix(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], mean = 0, sd = 1, ...)
+---
+kind: function
+name: fscale.data.frame
+exported: true
+signature: fscale.data.frame(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], mean = 0, sd = 1, ...)
+---
+kind: function
+name: STD
+exported: true
+signature: STD(x, ...) UseMethod("STD")
+---
+kind: function
+name: fFtest
+exported: true
+signature: fFtest(...) if(is.call(..1) || is.call(..2)) fFtest.formula(...) else fFtest.default(...)
+purpose: Fast (Weighted) F-test for Linear Models (with Factors)
+arguments:
+  X: 'a numeric vector, factor, numeric matrix or list / data frame of numeric vectors and/or factors: covariates to include in both the restricted (without exc) and unrestricted model. If left empty (X = NULL), the test amounts to the F-test of the regression of y on exc.'
+  \dots: other arguments passed to fFtest.default or to fhdwithin. Sensible options might be the lm.method argument or further control parameters to fixest::demean, the workhorse function underlying fhdwithin for higher-order centering tasks.
+  data: a named list or data frame.
+  exc: 'a numeric vector, factor, numeric matrix or list / data frame of numeric vectors and/or factors: variables to test / exclude.'
+  formula: 'a 2-part formula: y ~ exc | X, where both exc and X are expressions connected with +, and X can be omitted. Note that other operators (:, *, ^, -, etc.) are not supported, you can interact variables using standard functions like \link[=itn]{finteraction/itn} or magrittr::multiply_by inside the formula e.g. log(y) ~ x1 + itn(x2, x3) | x4 or log(y) ~ x1 + multiply_by(x2, x3) | x4.'
+  full.df: logical. If TRUE (default), the degrees of freedom are calculated as if both restricted and unrestricted models were estimated using lm() (i.e. as if factors were expanded to matrices of dummies). FALSE only uses one degree of freedom per factor.
+  w: numeric. A vector of (frequency) weights.
+  weights: a weights vector or expression that results in a vector when evaluated in the data environment.
+  y: 'a numeric vector: the dependent variable.'
+returns: 'A 5 x 3 numeric matrix of statistics. The columns contain statistics: the R-squared of the model the numerator degrees of freedom i.e. the number of variables (k) and used factor levels if full.df = TRUE the denominator degrees of freedom: N - k - 1. the F-statistic the corresponding P-value The rows show these statistics for: the Full (unrestricted) Model (y ~ exc + X) the Restricted Model (y ~ X) the Exclusion Restriction of exc. The R-squared shown is simply the difference of the full and restricted R-Squared''s, not the R-Squared of the model y ~ exc. If X = NULL, only a vector of the same 5 statistics testing the model (y ~ exc) is shown. %% ~Describe the value returned %% If it is a LIST, use %% Description of ''comp1'' %% Description of ''comp2'' %% ...'
+examples:
+- code: |-
+    fFtest(AirPassengers, qF(cycle(AirPassengers)))         # Testing for level-seasonality
+    fFtest(AirPassengers, qF(cycle(AirPassengers)),         # Seasonality test around a cubic trend
+    poly(seq_along(AirPassengers), 3))
+- code: 'fFtest(fdiff(AirPassengers), qF(cycle(AirPassengers)))  # Seasonality in first-difference'
+- code: fFtest(mpg ~ cyl + vs | hp + carb, mtcars)
+---
+kind: function
+name: fFtest.default
+exported: true
+signature: fFtest.default(y, exc, X = NULL, w = NULL, full.df = TRUE, ...)
+---
+kind: function
+name: rowbind
+exported: true
+signature: rowbind(..., idcol = NULL, row.names = FALSE, use.names = TRUE, fill = FALSE, id.factor = "auto",return = c("as.first", "data.frame", "data.table", "tibble", "list"))
+purpose: Row-Bind Lists / Data Frame-Like Objects
+arguments:
+  \dots: a single list of list-like objects (data.frames) or comma separated objects (internally assembled using list(\dots)). Names can be supplied if !is.null(idcol).
+  fill: logical. TRUE fills missing columns with NAs. When TRUE, use.names is set to TRUE.
+  id.factor: if TRUE and !isFALSE(idcols), create id column as factor instead of character or integer vector. It is also possible to specify "ordered" to generate an ordered factor id. "auto" uses TRUE if !is.null(names(l)) where l is the input list (because factors are much more memory efficient than character vectors).
+  idcol: character. The name of an id-column to be generated identifying the source of rows in the final object. Using idcol = TRUE will set the name to ".id". If the input list has names, these will form the content of the id column, otherwise integers are used. To save memory, it is advised to keep id.factor = TRUE.
+  return: an integer or string specifying what to return. 1 - "as.first" preserves the attributes of the first element of the list, 2/3/4 - "data.frame"/"data.table"/"tibble" coerces to specific objects, and 5 - "list" returns a (named) list.
+  row.names: TRUE extracts row names from all the objects in l and adds them to the output in a column named "row.names". Alternatively, a column name i.e. row.names = "variable" can be supplied.
+  use.names: logical. TRUE binds by matching column name, FALSE by position.
+returns: a long list or data frame-like object formed by combining the rows / elements of the input objects. The return argument controls the exact format of the output.
+examples:
+- code: rowbind(mtcars, mtcars)
+- code: rowbind(list(mtcars, mtcars))
+- code: rowbind(mtcars, mtcars, idcol = "id")
+---
+kind: function
+name: unlist2d
+exported: true
+signature: unlist2d(l, idcols = ".id", row.names = FALSE, recursive = TRUE, id.factor = FALSE, DT = FALSE)
+purpose: Recursive Row-Binding / Unlisting in 2D - to Data Frame
+arguments:
+  DT: logical. TRUE returns a data.table, not a data.frame.
+  id.factor: if TRUE and !isFALSE(idcols), create id columns as factors instead of character or integer vectors. Alternatively it is possible to specify id.factor = "ordered" to generate ordered factor id's. This is strongly recommended when binding lists of larger data frames, as factors are much more memory efficient than character vectors and also speed up subsequent grouping operations on these columns.
+  idcols: a character stub or a vector of names for id-columns automatically added - one for each level of nesting in l. By default the stub is ".id", so columns will be of the form ".id.1", ".id.2", etc... . if idcols = TRUE, the stub is also set to ".id". If idcols = FALSE, id-columns are omitted. The content of the id columns are the list names, or (if missing) integers for the list elements. Missing elements in asymmetric nested structures are filled up with NA. See Examples.
+  l: a unlistable list (with atomic elements in all final nodes, see \link{is_unlistable}).
+  recursive: logical. if FALSE, only process the lowest (deepest) level of l. See Details.
+  row.names: TRUE extracts row names from all the objects in l (where available) and adds them to the output in a column named "row.names". Alternatively, a column name i.e. row.names = "variable" can be supplied. For plain matrices in l, integer row names are generated.
+returns: A data frame or (if DT = TRUE) a data.table.
+examples:
+- code: l <- list(mtcars, list(mtcars, mtcars))
+- code: tail(unlist2d(l))
+- code: unlist2d(rapply2d(l, fmean))
+---
+kind: function
+name: fslice
+exported: true
+signature: fslice(x, ..., n = 1, how = "first", order.by = NULL,na.rm = .op[["na.rm"]], sort = FALSE, with.ties = FALSE)
+purpose: Fast Slicing of Matrix-Like Objects
+arguments:
+  \dots: 'for fslice: names or sequences of columns to group by - passed to \link{fselect}. If x is a matrix: atomic vectors to group x. Can be empty to operate on (un)grouped data. For fslicev: further arguments passed to \link{GRP} (such as decreasing, na.last, method).'
+  cols: select columns to group by, using column names, indices, a logical vector or a selector function (e.g. is_categorical). It can also be a list of vectors, or, if x is a matrix, a single vector.
+  how: 'character. Method to select rows. One of: "first": select first n rows "last": select last n rows "min": select n rows with minimum values of order.by "max": select n rows with maximum values of order.by'
+  n: integer or proportion (if < 1). Number of rows to select from each group. If a proportion is provided, it is converted to the equivalent number of rows using max(1, round(n * nrow(x))) or max(1, round(n * nrow(x) / N.groups)) for grouped data.
+  na.rm: logical. If TRUE, missing values in order.by are removed before selecting rows.
+  order.by: vector or column name to order by when how is "min" or "max". Must be same length as rows in x. In fslice it must not be quoted.
+  sort: logical. If TRUE, sort selected rows on the grouping columns. FALSE uses first-appearance order (including grouping columns if how is "first" or "last") - fastest.
+  with.ties: logical. If TRUE and how is "min" or "max", returns all rows with the extreme value. Currently only supported for n = 1 and sort = FALSE.
+  x: a matrix, data frame or list-like object, including 'grouped_df'.
+returns: A subset of x containing the selected rows.
+examples:
+- code: |-
+    fslice(mtcars, n = 3)                    # First 3 rows
+    fslice(mtcars, n = 3, how = "last")      # Last 3 rows
+    fslice(mtcars, n = 0.1)                  # First 10\% of rows
+- code: |-
+    fslice(mtcars, n = 3, how = "min", order.by = mpg)  # 3 cars with lowest mpg
+    fslice(mtcars, n = 3, how = "max", order.by = mpg)  # 3 cars with highest mpg
+- code: |-
+    mtcars |> fslice(cyl, n = 2)                        # First 2 cars per cylinder
+    mtcars |> fslice(cyl, n = 2, sort = TRUE)           # with sorting (slightly less efficient)
+---
+kind: function
+name: fslicev
+exported: true
+signature: fslicev(x, cols = NULL, n = 1, how = "first", order.by = NULL,na.rm = .op[["na.rm"]], sort = FALSE, with.ties = FALSE, ...)
+---
+kind: function
+name: BY
+exported: true
+signature: BY(x, ...) UseMethod("BY")
+purpose: Split-Apply-Combine Computing % (Efficient)
+arguments:
+  FUN: a function, can be scalar- or vector-valued. For vector valued functions see also reorder and expand.wide.
+  \dots: further arguments to FUN, or to BY.data.frame for the 'grouped_df' method. Since v1.9.0 data length arguments are also split by groups.
+  expand.wide: logical. If FUN is a vector-valued function returning a vector of fixed length > 1 (such as the \link{quantile} function), expand.wide can be used to return the result in a wider format (instead of stacking the resulting vectors of fixed length above each other in each output column).
+  g: a \link{GRP} object, or a factor / atomic vector / list of atomic vectors (internally converted to a \link{GRP} object) used to group x.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation. See also the Note.'
+  mc.cores: integer. Argument to \link{mclapply} indicating the number of cores to use for parallel execution. Can use \link[=detectCores]{detectCores()} to select all available cores.
+  parallel: logical. TRUE implements simple parallel execution by internally calling \link{mclapply} instead of \link{lapply}. Parallelism is across columns, except for the default method.
+  reorder: logical. If a vector-valued function is passed that preserves the data length, TRUE will reorder the result such that the elements/rows match the original data. FALSE just combines the data in order of the groups (i.e. all elements of the first group in first-appearance order followed by all elements in the second group etc..). Note that if reorder = FALSE, grouping variables, names or rownames are only retained if the grouping is on sorted data, see \link{GRP}.
+  return: 'an integer or string indicating the type of object to return. The default 1 - "same" returns the same object type (i.e. class and other attributes are retained if the underlying data type is the same, just the names for the dimensions are adjusted). 2 - "matrix" always returns the output as matrix, 3 - "data.frame" always returns a data frame and 4 - "list" returns the raw (uncombined) output. Note: 4 - "list" works together with expand.wide to return a list of matrices.'
+  simplify: logical. Simplify the result to return an object of the same class and with the same attributes. If FALSE, the raw computation retult in form of a (nested) list is returned.
+  sort: logical. Sort the groups? Internally passed to \link{GRP}, and only effective if g is not already a factor or \link{GRP} object.
+  use.g.names: logical. Make group-names and add to the result as names (default method) or row-names (matrix and data frame methods). For vector-valued functions (row-)names are only generated if the function itself creates names for the statistics e.g. quantile() adds names, range() or log() don't. No row-names are generated on data.table's.
+  x: a vector, matrix, data frame or alike object.
+returns: X where FUN was applied to every column split by g.
+examples:
+- code: 'v <- iris$Sepal.Length   # A numeric vector'
+- code: 'g <- GRP(iris$Species)   # A grouping'
+- code: |-
+    BY(v, g, sum)                                # Sum by species
+    head(BY(v, g, scale))                        # Scale by species (please use fscale instead)
+---
+kind: function
+name: BY.default
+exported: true
+signature: BY.default(x, g, FUN, ..., use.g.names = TRUE, sort = .op[["sort"]], reorder = TRUE,expand.wide = FALSE, parallel = FALSE, mc.cores = 1L,return = c("same", "vector", "list"))
+---
+kind: function
+name: BY.data.frame
+exported: true
+signature: BY.data.frame(x, g, FUN, ..., use.g.names = TRUE, sort = .op[["sort"]], reorder = TRUE,expand.wide = FALSE, parallel = FALSE, mc.cores = 1L,return = c("same", "matrix", "data.frame", "list"))
+---
+kind: function
+name: BY.matrix
+exported: true
+signature: BY.matrix(x, g, FUN, ..., use.g.names = TRUE, sort = .op[["sort"]], reorder = TRUE,expand.wide = FALSE, parallel = FALSE, mc.cores = 1L,return = c("same", "matrix", "data.frame", "list"))
+---
+kind: function
+name: fndistinct
+exported: true
+signature: fndistinct(x, ...) UseMethod("fndistinct")
+purpose: Fast (Grouped) Distinct Value Count for Matrix-Like Objects % Vectors, Matrix and Data Frame Columns
+arguments:
+  TRA: 'an integer or quoted operator indicating the transformation to perform: 0 - "na" | 1 - "fill" | 2 - "replace" | 3 - "-" | 4 - "-+" | 5 - "/" | 6 - "%" | 7 - "+" | 8 - "*" | 9 - "%%" | 10 - "-%%". See \link{TRA}.'
+  \dots: arguments to be passed to or from other methods. If TRA is used, passing set = TRUE will transform data by reference and return the result invisibly.
+  drop: 'matrix and data.frame method: Logical. TRUE drops dimensions and returns an atomic vector if g = NULL and TRA = NULL.'
+  g: a factor, \link{GRP} object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a \link{GRP} object) used to group x.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation.'
+  na.rm: 'logical. TRUE: Skip missing values in x (faster computation). FALSE: Also consider ''NA'' as one distinct value.'
+  nthreads: integer. The number of threads to utilize. Parallelism is across groups for grouped computations and at the column-level otherwise.
+  use.g.names: logical. Make group-names and add to the result as names (default method) or row-names (matrix and data frame methods). No row-names are generated for data.table's.
+  x: a vector, matrix, data frame or grouped data frame (class 'grouped_df').
+returns: Integer. The number of distinct values in x, grouped by g, or (if \link{TRA} is used) x transformed by its distinct value count, grouped by g.
+examples:
+- code: |-
+    fndistinct(airquality$Solar.R)                   # Simple distinct value count
+    fndistinct(airquality$Solar.R, airquality$Month) # Grouped distinct value count
+- code: fndistinct(airquality)
+- code: fndistinct(airquality, airquality$Month)
+---
+kind: function
+name: fndistinct.default
+exported: true
+signature: fndistinct.default(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fndistinct.matrix
+exported: true
+signature: fndistinct.matrix(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fndistinct.data.frame
+exported: true
+signature: fndistinct.data.frame(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fNdistinct
+exported: true
+signature: fNdistinct(x, ...)
+---
+kind: function
+name: fmode
+exported: true
+signature: fmode(x, ...) UseMethod("fmode")
+purpose: Fast (Grouped, Weighted) Statistical Mode for Matrix-Like Objects % Vectors, Matrix and Data Frame Columns
+arguments:
+  TRA: 'an integer or quoted operator indicating the transformation to perform: 0 - "na" | 1 - "fill" | 2 - "replace" | 3 - "-" | 4 - "-+" | 5 - "/" | 6 - "%" | 7 - "+" | 8 - "*" | 9 - "%%" | 10 - "-%%". See \link{TRA}.'
+  \dots: arguments to be passed to or from other methods. If TRA is used, passing set = TRUE will transform data by reference and return the result invisibly.
+  drop: 'matrix and data.frame method: Logical. TRUE drops dimensions and returns an atomic vector if g = NULL and TRA = NULL.'
+  g: a factor, \link{GRP} object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a \link{GRP} object) used to group x.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation.'
+  keep.w: 'grouped_df method: Logical. Retain sum of weighting variable after computation (if contained in grouped_df).'
+  na.rm: logical. Skip missing values in x. Defaults to TRUE and implemented at very little computational cost. If na.rm = FALSE, NA is treated as any other value.
+  nthreads: integer. The number of threads to utilize. Parallelism is across groups for grouped computations and at the column-level otherwise.
+  stub: character. If keep.w = TRUE and stub = TRUE (default), the summed weights column is prefixed by "sum.". Users can specify a different prefix through this argument, or set it to FALSE to avoid prefixing.
+  ties: 'an integer or character string specifying the method to resolve ties between multiple possible modes i.e. multiple values with the maximum frequency or sum of weights: lllll Int. String Description 1 "first" take the first occurring mode. 2 "min" take the smallest of the possible modes. 3 "max" take the largest of the possible modes. 4 "last" take the last occurring mode. Note: "min"/"max" don''t work with character data. % For logical data TRUE will be chosen unless ties = "min". See also Details.'
+  use.g.names: logical. Make group-names and add to the result as names (default method) or row-names (matrix and data frame methods). No row-names are generated for data.table's.
+  w: a numeric vector of (non-negative) weights, may contain missing values.
+  x: a vector, matrix, data frame or grouped data frame (class 'grouped_df').
+returns: The (w weighted) statistical mode of x, grouped by g, or (if \link{TRA} is used) x transformed by its (grouped, weighed) mode. %See also Details.
+examples:
+- code: x <- c(1, 3, 2, 2, 4, 4, 1, 7, NA, NA, NA)
+- code: |-
+    fmode(x)                            # Default is ties = "first"
+    fmode(x, ties = "last")
+- code: fmode(x, ties = "min")
+---
+kind: function
+name: fmode.default
+exported: true
+signature: fmode.default(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, ties = "first", nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fmode.matrix
+exported: true
+signature: fmode.matrix(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ties = "first", nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fmode.data.frame
+exported: true
+signature: fmode.data.frame(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ties = "first", nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: dapply
+exported: true
+signature: dapply(X, FUN, ..., MARGIN = 2, parallel = FALSE,mc.cores = 1L, return = c("same", "matrix", "data.frame"), drop = TRUE)
+purpose: Data Apply
+arguments:
+  FUN: a function, can be scalar- or vector-valued.
+  MARGIN: integer. The margin which FUN will be applied over. Default 2 indicates columns while 1 indicates rows. See also Details.
+  X: a matrix, data frame or alike object.
+  \dots: further arguments to FUN.
+  drop: logical. If the result has only one row or one column, drop = TRUE will drop dimensions and return a (named) atomic vector.
+  mc.cores: integer. Argument to \link{mclapply} indicating the number of cores to use for parallel execution. Can use \link[=detectCores]{detectCores()} to select all available cores.
+  parallel: logical. TRUE implements simple parallel execution by internally calling \link{mclapply} instead of \link{lapply}.
+  return: an integer or string indicating the type of object to return. The default 1 - "same" returns the same object type (i.e. class and other attributes are retained, just the names for the dimensions are adjusted). 2 - "matrix" always returns the output as matrix and 3 - "data.frame" always returns a data frame.
+returns: X where FUN was applied to every row or column.
+examples:
+- code: |-
+    head(dapply(mtcars, log))                      # Take natural log of each variable
+    head(dapply(mtcars, log, return = "matrix"))   # Return as matrix
+    m <- as.matrix(mtcars)
+- code: |-
+    head(dapply(m, log))                           # Same thing
+    head(dapply(m, log, return = "data.frame"))    # Return data frame from matrix
+    dapply(mtcars, sum); dapply(m, sum)            # Computing sum of each column, return as vector
+    dapply(mtcars, sum, drop = FALSE)              # This returns a data frame of 1 row
+    dapply(mtcars, sum, MARGIN = 1)                # Compute row-sum of each column, return as vector
+    dapply(m, sum, MARGIN = 1)                     # Same thing for matrices, faster t. apply(m, 1, sum)
+- code: |-
+    head(dapply(m, sum, MARGIN = 1, drop = FALSE)) # Gives matrix with one column
+    head(dapply(m, quantile, MARGIN = 1))          # Compute row-quantiles
+    dapply(m, quantile)                            # Column-quantiles
+    head(dapply(mtcars, quantile, MARGIN = 1))     # Same for data frames, output is also a data.frame
+    dapply(mtcars, quantile)
+---
+kind: function
+name: fsummarise
+exported: true
+signature: fsummarise(.data, ..., keep.group_vars = TRUE, .cols = NULL)
+purpose: Fast Summarise
+arguments:
+  .cols: for expressions involving .data, .cols can be used to subset columns, e.g. mtcars |> gby(cyl) |> smr(mctl(cor(.data), TRUE), .cols = 5:7). Can pass column names, indices, a logical vector or a selector function (e.g. is.numericr).
+  .data: a (grouped) data frame or named list of columns. Grouped data can be created with \link{fgroup_by} or dplyr::group_by.
+  \dots: name-value pairs of summary functions, \link{across} statements, or arbitrary expressions resulting in a list. See Examples. For fast performance use the [=fast-statistical-functions]Fast Statistical Functions. % The name will be the name of the variable in the result. Functions when applied to a vector need to return a scalar.
+  keep.group_vars: logical. FALSE removes grouping variables after computation.
+returns: If .data is grouped by \link{fgroup_by} or dplyr::group_by, the result is a data frame of the same class and attributes with rows reduced to the number of groups. If .data is not grouped, the result is a data frame of the same class and attributes with 1 row.
+examples:
+- code: mtcars |> fgroup_by(cyl) |> fsummarise(res = mean(mpg) + min(qsec))
+- code: mtcars |> fgroup_by(cyl) |> fsummarise(mpg = fmean(mpg) + min(qsec))
+- code: mtcars |> fgroup_by(cyl) |> fsummarise(mpg = fmean(mpg) + fmin(qsec))
+---
+kind: function
+name: t_list
+exported: true
+signature: t_list(l)
+purpose: Efficient List Transpose
+arguments:
+  l: a list of lists. Elements inside the sublists can be heterogeneous, including further lists.
+returns: l transposed such that the second layer of the list becomes the top layer and the top layer the second layer. See Examples.
+examples:
+- code: l <- list(a = list(c = 1, d = 2), b = list(c = 3, d = 4))
+- code: str(l)
+- code: str(t_list(l))
+---
+kind: function
+name: rsplit
+exported: true
+signature: rsplit(x, ...) UseMethod("rsplit")
+purpose: Fast (Recursive) Splitting
+arguments:
+  \dots: further arguments passed to \link{GRP}. Sensible choices would be sort = FALSE, decreasing = TRUE or na.last = FALSE. Note that these options only apply if fl is not already a (list of) factor(s).
+  by: 'data.frame method: Same as fl, but also allows one- or two-sided formulas i.e. ~ group1 or var1 + var2 ~ group1 + group2. See Examples.'
+  cols: 'data.frame method: Select columns to split using a function, column names, indices or a logical vector. Note: cols is ignored if a two-sided formula is passed to by.'
+  drop: logical. TRUE removes unused levels or combinations of levels from factors before splitting; FALSE retains those combinations yielding empty list elements in the output.
+  drop.dim: logical. TRUE returns atomic vectors for matrix-splits consisting of one row.
+  fl: a \link{GRP} object, or a (list of) vector(s) / factor(s) (internally converted to a \link{GRP} object(s)) used to split x.
+  flatten: logical. If fl is a list of vectors / factors, TRUE calls \link{GRP} on the list, creating a single grouping used for splitting; FALSE yields recursive splitting.
+  keep.by: logical. If a formula is passed to by, then TRUE preserves the splitting (right-hand-side) variables in the data frame.
+  simplify: 'data.frame method: Logical. TRUE calls rsplit.default if a single column is split e.g. rsplit(data, col1 ~ group1) becomes the same as rsplit(data$col1, data$group1).'
+  use.names: logical. TRUE returns a named list (like \link{split}); FALSE returns a plain list.
+  x: a vector, matrix, data.frame or list like object.
+returns: a (nested) list containing the subsets of x.
+examples:
+- code: rsplit(mtcars$mpg, mtcars$cyl)
+- code: rsplit(mtcars, mtcars$cyl)
+- code: rsplit(mtcars, mtcars[.c(cyl, vs, am)])
+---
+kind: function
+name: rsplit.default
+exported: true
+signature: rsplit.default(x, fl, drop = TRUE, flatten = FALSE, use.names = TRUE, ...)
+---
+kind: function
+name: rsplit.matrix
+exported: true
+signature: rsplit.matrix(x, fl, drop = TRUE, flatten = FALSE, use.names = TRUE, drop.dim = FALSE, ...)
+---
+kind: function
+name: rsplit.data.frame
+exported: true
+signature: 'rsplit.data.frame(x, by, drop = TRUE, flatten = FALSE, # check = TRUE,cols = NULL, keep.by = FALSE, simplify = TRUE,use.names = TRUE, ...)'
+---
+kind: function
+name: varying
+exported: true
+signature: varying(x, ...) UseMethod("varying")
+purpose: Fast Check of Variation in Data % Vectors, Matrix and Data Frame Columns
+arguments:
+  '...': arguments to be passed to or from other methods.
+  any_group: logical. If !is.null(g), FALSE will check and report variation in all groups, whereas the default TRUE only checks if there is variation within any group. See Examples.
+  by: same as g, but also allows one- or two-sided formulas i.e. ~ group1 + group2 or var1 + var2 ~ group1 + group2. See Examples
+  cols: select columns using column names, indices or a function (e.g. is.numeric). Two-sided formulas passed to by overwrite cols.
+  drop: 'matrix and data.frame methods: Logical. TRUE drops dimensions and returns an atomic vector if the result is 1-dimensional.'
+  effect: 'plm methods: Select the panel identifier by which variation in the data should be examined. 1L takes the first variable in the [=indexing]index, 2L the second etc.. Index variables can also be called by name. More than one index variable can be supplied, which will be interacted.'
+  g: a factor, GRP object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a GRP object) used to group x.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation.'
+  use.g.names: logical. Make group-names and add to the result as names (default method) or row-names (matrix and data frame methods). No row-names are generated for data.table's.
+  x: a vector, matrix, data frame, 'indexed_series' ('pseries'), 'indexed_frame' ('pdata.frame') or grouped data frame ('grouped_df'). Data must not be numeric.
+returns: A logical vector or (if !is.null(g) and any_group = FALSE), a matrix or data frame of logical vectors indicating whether the data vary (over the dimension supplied by g).
+examples:
+- code: varying(wlddev)
+- code: varying(wlddev, ~ country)
+- code: head(varying(wlddev, ~ country, any_group = FALSE))
+---
+kind: function
+name: varying.default
+exported: true
+signature: varying.default(x, g = NULL, any_group = TRUE, use.g.names = TRUE, ...)
+---
+kind: function
+name: varying.matrix
+exported: true
+signature: varying.matrix(x, g = NULL, any_group = TRUE, use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: varying.data.frame
+exported: true
+signature: varying.data.frame(x, by = NULL, cols = NULL, any_group = TRUE, use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: qsu
+exported: true
+signature: qsu(x, ...) UseMethod("qsu")
+purpose: Fast (Grouped, Weighted) Summary Statistics for Cross-Sectional and Panel Data
+arguments:
+  \dots: arguments to be passed to or from other methods.
+  array: 'logical. If computations have more than 2 dimensions (up to a maximum of 4D: variables, statistics, groups and panel-decomposition) TRUE returns an array, while FALSE returns a (nested) list of matrices.'
+  by: '(p)data.frame method: Same as g, but also allows one- or two-sided formulas i.e. ~ group1 + group2 or var1 + var2 ~ group1 + group2. See Examples.'
+  cols: select columns to summarize using column names, indices, a logical vector or a function (e.g. is.numeric). Two-sided formulas passed to by or pid overwrite cols.
+  digits: the number of digits to print after the comma/dot.
+  effect: 'plm methods: Select which panel identifier should be used for between and within transformations of the data. 1L takes the first variable in the [=indexing]index, 2L the second etc.. Index variables can also be called by name using a character string. More than one variable can be supplied.'
+  g: a factor, \link{GRP} object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a \link{GRP} object) used to group x.
+  gid: character. Name assigned to the group-id column, when summarising variables by groups.
+  higher: logical. Add higher moments (skewness and kurtosis).
+  labels: 'logical TRUE or a function: to display variable labels in the summary. See Details.'
+  na.print: character string to substitute for missing values.
+  nonsci.digits: the number of digits to print before resorting to scientific notation (default is to print out numbers with up to 9 digits and print larger numbers scientifically).
+  pid: 'same input as g/by: Specify a panel-identifier to also compute statistics on between- and within- transformed data. Data frame method also supports one- or two-sided formulas, grouped_df method supports expressions evaluated in the data environment. Transformations are taken independently from grouping with g/by (grouped statistics are computed on the transformed data if g/by is also used). However, passing any LHS variables to pid will overwrite any LHS variables passed to by.'
+  print.gap: integer. Spacing between printed columns. Passed to print.default.
+  return: logical. Don't print but instead return the formatted object.
+  stable.algo: logical. FALSE uses a faster but less stable method to calculate the standard deviation (see Details of \link{fsd}). Only available if w = NULL and higher = FALSE.
+  stringsAsFactors: logical. Make factors from dimension names of 'qsu' array. Same as option to \link{as.data.frame.table}.
+  w: a vector of (non-negative) weights. Adding weights will compute the weighted mean, sd, skewness and kurtosis, and transform the data using weighted individual means if pid is used. A "WeightSum" column will be added giving the sum of weights, see also Details. Data frame method supports formula, grouped_df method supports expression.
+  x: a vector, matrix, data frame, 'indexed_series' ('pseries') or 'indexed_frame' ('pdata.frame').
+returns: A vector, matrix, array or list of matrices of summary statistics. All matrices and arrays have a class 'qsu' and a class 'table' attached.
+examples:
+- code: |-
+    qsu(wlddev)                                 # Simple summary
+    qsu(wlddev, labels = TRUE)                  # Display variable labels
+    qsu(wlddev, higher = TRUE)                  # Add skewness and kurtosis
+- code: |-
+    qsu(wlddev, ~ region, labels = TRUE)        # Statistics by World Bank Region
+    qsu(wlddev, PCGDP + LIFEEX ~ income)        # Summarize GDP per Capita and Life Expectancy by
+    stats <- qsu(wlddev, ~ region + income,     # World Bank Income Level
+    cols = 9:10, higher = TRUE)    # Same variables, by both region and income
+- code: 'aperm(stats)                                # A different perspective on the same stats'
+---
+kind: function
+name: qsu.default
+exported: true
+signature: qsu.default(x, g = NULL, pid = NULL, w = NULL, higher = FALSE, array = TRUE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: qsu.matrix
+exported: true
+signature: qsu.matrix(x, g = NULL, pid = NULL, w = NULL, higher = FALSE, array = TRUE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: qsu.data.frame
+exported: true
+signature: qsu.data.frame(x, by = NULL, pid = NULL, w = NULL, cols = NULL, higher = FALSE, array = TRUE, labels = FALSE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: print.qsu
+exported: true
+signature: print.qsu(x, digits = .op[["digits"]] + 2L, nonsci.digits = 9, na.print = "-", return = FALSE, print.gap = 2, ...)
+---
+kind: function
+name: join
+exported: true
+signature: 'join(x, y,on = NULL, # union(names(x), names(y)),how = "left",suffix = NULL, # c("_x", "_y")validate = "m:m",  # NULL,multiple = FALSE,sort = FALSE,keep.col.order = TRUE,drop.dup.cols = FALSE,verbose = .op[["verbose"]],require = NULL, # E.g. require = list(x = 0.9, y = 0.8, on.fail = "error")column = NULL,attr = NULL, ...) { # method = c("hash", "radix")'
+arguments:
+  \dots: further arguments to \link{fmatch} (if sort = FALSE). Notably, overid can bet set to 0 or 2 (default 1) to control the matching process if the join condition more than identifies the records.
+  attr: '(optional) name for attribute providing information about the join performed (including the output of \link{fmatch}) to the result. TRUE calls this attribute "join.match". Note: this also invokes the count argument to \link{fmatch}.'
+  column: (optional) name for an extra column to generate in the output indicating which dataset a record came from. TRUE calls this column ".join" (inspired by STATA's '_merge' column). By default this column is generated as the last column, but, if keep.col.order = FALSE, it is placed after the 'on' columns. The column is a factor variable with levels corresponding to the dataset names (inferred from the input) or "matched" for matched records. Alternatively, it is possible to specify a list of 2, where the first element is the column name, and the second a length 3 (!) vector of levels e.g. column = list("joined", c("x", "y", "x_y")), where "x_y" replaces "matched". The column has an additional attribute "on.cols" giving the join columns corresponding to the factor levels. See Examples.
+  drop.dup.cols: 'instead of renaming duplicate columns in x and y using suffix, this option simply drops them: TRUE or "y" drops them from y, "x" from x.'
+  how: 'character. Join type: "left", "right", "inner", "full", "semi" or "anti". The first letter suffices.'
+  keep.col.order: logical. Keep order of columns in x? FALSE places the on columns in front.
+  multiple: logical. Handling of rows in x with multiple matches in y. The default FALSE takes the first match in y. TRUE returns every match in y (a full cartesian product), increasing the size of the joined table.
+  on: character. vector of columns to join on. NULL uses intersect(names(x), names(y)). Use a named vector to match columns named differently in x and y, e.g. c("x_id" = "y_id").
+  require: (optional) named list of the form list(x = 1, y = 0.5, fail = "warning") (or fail.with if you want to be more expressive) giving proportions of records that need to be matched and the action if any requirement fails ("message", "warning", or "error"). Any elements of the list can be omitted, the default action is "error".
+  sort: 'logical. TRUE implements a sort-merge-join: a completely separate join algorithm that sorts both datasets on the join columns using \link{radixorder} and then matches the rows without hashing. Note that in this case the result will be sorted by the join columns, whereas sort = FALSE preserves the order of rows in x.'
+  suffix: character(1 or 2). Suffix to add to duplicate column names. NULL renames duplicate y columns as paste(col, y_name, sep = "_"), where y_name = as.character(substitute(y)) i.e. the name of the data frame as passed into the function. In general, passing suffix length 1 will only rename y, whereas a length 2 suffix will rename both x and y, respectively. If verbose > 0 a message will be printed.
+  validate: character. (Optional) check if join is of specified type. One of "1:1", "1:m", "m:1" or "m:m". The default "m:m" does not perform any checks. Checks are done before the actual join step and failure results in an error. Note that this argument does not affect the result, it only triggers a check.
+  verbose: 'integer. Prints information about the join. One of 0 (off), 1 (default, see Details) or 2 (additionally prints the classes of the on columns). Note: verbose > 0 or validate != "m:m" invoke the count argument to \link{fmatch}, so verbose = 0 is slightly more efficient.'
+  x: a data frame-like object. The result will inherit the attributes of this object.
+  y: a data frame-like object to join with x.
+returns: A data frame-like object of the same type and attributes as x. "row.names" of x are only preserved in left-join operations.
+examples:
+- code: |-
+    df1 <- data.frame(
+    id1 = c(1, 1, 2, 3),
+    id2 = c("a", "b", "b", "c"),
+    name = c("John", "Jane", "Bob", "Carl"),
+    age = c(35, 28, 42, 50)
+    )
+- code: |-
+    df2 <- data.frame(
+    id1 = c(1, 2, 3, 3),
+    id2 = c("a", "b", "c", "e"),
+    salary = c(60000, 55000, 70000, 80000),
+    dept = c("IT", "Marketing", "Sales", "IT")
+    )
+- code: for(i in c("l","i","r","f","s","a"))
+---
+kind: function
+name: mrtl
+exported: true
+signature: mrtl(X, names = FALSE, ret = 0L)
+---
+kind: function
+name: mctl
+exported: true
+signature: mctl(X, names = FALSE, ret = 0L)
+---
+kind: function
+name: seqid
+exported: true
+signature: seqid(x, o = NULL, del = 1L, start = 1L, na_skip = FALSE, skip_seq = FALSE, check_o = TRUE)
+purpose: Generate Group-Id from Integer Sequences
+arguments:
+  check.o: 'logical. Programmers option: FALSE prevents checking that each element of o is in the range [1, length(x)], it only checks the length of o. This gives some extra speed, but will terminate R if any element of o is too large or too small.'
+  del: integer. The integer deliminating two consecutive points in a sequence. del = 1 lets seqid track sequences of the form c(1,2,3,..), del = 2 tracks sequences c(1,3,5,..) etc.
+  na.skip: logical. TRUE skips missing values in the sequence. The default behavior is skipping such that seqid(c(1, NA, 2)) is regarded as one sequence and coded as c(1, NA, 1).
+  o: an (optional) integer ordering vector specifying the order by which to pass through x.
+  skip.seq: logical. If na.skip = TRUE, this changes the behavior such that missing values are viewed as part of the sequence, i.e. seqid(c(1, NA, 3)) is regarded as one sequence and coded as c(1, NA, 1).
+  start: integer. The starting value of the resulting sequence id. Default is starting from 1.
+  x: a factor or integer vector. Numeric vectors will be converted to integer i.e. rounded downwards.
+returns: An integer vector of class 'qG'. See \link{qG}.
+examples:
+- code: |-
+    data <- data.frame(id = rep(1:3, each = 4),
+    time = c(1:4, 1:2, 4:5, 1:4),
+    value = rnorm(12))
+- code: data
+- code: L(data, 1, value ~ id, ~time)
+---
+kind: function
+name: groupid
+exported: true
+signature: groupid(x, o = NULL, start = 1L, na_skip = FALSE, check_o = TRUE)
+purpose: Generate Run-Length Type Group-Id
+arguments:
+  o: an (optional) integer ordering vector specifying the order by which to pass through x.
+  start: integer. The starting value of the resulting group-id. Default is starting from 1.
+  x: an atomic vector of any type. Attributes are not considered.
+returns: An integer vector of class 'qG'. See \link{qG}.
+examples:
+- code: groupid(airquality$Month)
+- code: groupid(airquality$Month, start = 0)
+- code: groupid(wlddev$country)[1:100]
+---
+kind: function
+name: fhdwithin
+exported: true
+signature: fhdwithin(x, ...) UseMethod("fhdwithin")
+---
+kind: function
+name: fhdwithin.default
+exported: true
+signature: fhdwithin.default(x, fl, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, lm.method = "qr", ...)
+---
+kind: function
+name: fhdwithin.matrix
+exported: true
+signature: fhdwithin.matrix(x, fl, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, lm.method = "qr", ...)
+---
+kind: function
+name: fhdwithin.data.frame
+exported: true
+signature: fhdwithin.data.frame(x, fl, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, variable.wise = FALSE, lm.method = "qr", ...)
+---
+kind: function
+name: HDW
+exported: true
+signature: HDW(x, ...) UseMethod("HDW")
+---
+kind: function
+name: fhdbetween
+exported: true
+signature: fhdbetween(x, ...) UseMethod("fhdbetween")
+---
+kind: function
+name: fhdbetween.default
+exported: true
+signature: fhdbetween.default(x, fl, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, lm.method = "qr", ...)
+---
+kind: function
+name: fhdbetween.matrix
+exported: true
+signature: fhdbetween.matrix(x, fl, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, lm.method = "qr", ...)
+---
+kind: function
+name: fhdbetween.data.frame
+exported: true
+signature: fhdbetween.data.frame(x, fl, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, variable.wise = FALSE, lm.method = "qr", ...)
+---
+kind: function
+name: HDB
+exported: true
+signature: HDB(x, ...) UseMethod("HDB")
+---
+kind: function
+name: fHDbetween
+exported: true
+signature: fHDbetween(x, ...)
+---
+kind: function
+name: fHDwithin
+exported: true
+signature: fHDwithin(x, ...)
+---
+kind: function
+name: ffirst
+exported: true
+signature: ffirst(x, ...) UseMethod("ffirst")
+---
+kind: function
+name: ffirst.default
+exported: true
+signature: ffirst.default(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, ...)
+---
+kind: function
+name: ffirst.matrix
+exported: true
+signature: ffirst.matrix(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: ffirst.data.frame
+exported: true
+signature: ffirst.data.frame(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: collap
+exported: true
+signature: collap(X, by, FUN = fmean, catFUN = fmode, cols = NULL, w = NULL, wFUN = fsum, custom = NULL,...,keep.by = TRUE, keep.w = TRUE, keep.col.order = TRUE, sort = .op[["sort"]], decreasing = FALSE,na.last = TRUE, return.order = sort, method = "auto", drop = TRUE, parallel = FALSE, mc.cores = 2L,return = c("wide","list","long","long_dupl"), give.names = "auto")
+purpose: Advanced Data Aggregation
+arguments:
+  FUN: a function, list of functions (i.e. list(fsum, fmean, fsd) or list(sd = fsd, myfun1 = function(x)..)), or a character vector of function names, which are automatically applied only to numeric variables.
+  X: a data frame, or an object coercible to data frame using \link{qDF}.
+  \dots: additional arguments passed to all functions supplied to FUN, catFUN, wFUN or custom. Since v1.9.0 these are also split by groups for non-[=fast-statistical-functions]Fast Statistical Functions. The behavior of [=fast-statistical-functions]Fast Statistical Functions with unused arguments is regulated by option("collapse_unused_arg_action") and defaults to "warning". collapg also allows other arguments to collap except for sort, decreasing, na.last, return.order, method and keep.by.
+  by: 'for collap: a one-or two sided formula, i.e. ~ group1 or var1 + var2 ~ group1 + group2, or a atomic vector, list of vectors or \link{GRP} object used to group X. For collapv: names or indices of grouping columns, or a logical vector or selector function such as \link{is_categorical} selecting grouping columns.'
+  catFUN: same as FUN, but applied only to categorical (non-numeric) typed columns (\link{is_categorical}).
+  cols: 'select columns to aggregate using a function, column names, indices or logical vector. Note: cols is ignored if a two-sided formula is passed to by.'
+  custom: 'a named list specifying a fully customized aggregation task. The names of the list are function names and the content columns to aggregate using this function (same input as cols). For example custom = list(fmean = 1:6, fsd = 7:9, fmode = 10:11) tells collap to aggregate columns 1-6 of X using the mean, columns 7-9 using the standard deviation etc. Notes: custom lets collap ignore any inputs passed to FUN, catFUN or cols. Since v1.6.0 you can also rename columns e.g. custom = list(fmean = c(newname = "col1", "col2"), fmode = c(newname = 3)).'
+  drop: logical. FALSE retains zero-count rows for unobserved combinations of factor levels among the grouping columns (analogous to dplyr::group_by(.drop = FALSE)). The corresponding rows in the aggregated output will contain values produced by the aggregation functions for empty groups (e.g. NA for fmean, 0 for fsum). See \link{GRP} (drop argument of GRP.default).
+  give.names: logical. Create unique names of aggregated columns by adding a prefix 'FUN.var'. 'auto' will automatically create such prefixes whenever multiple functions are applied to a column. % By default "." is used as a separator between 'FUN' and 'var'. It is also possible to choose a different separator by specifying give.names = "_", for example.
+  keep.by, keep.group_vars: logical. FALSE will omit grouping variables from the output. TRUE keeps the variables, even if passed externally in a list or vector (unlike other collapse functions).
+  keep.col.order: logical. Retain original column order post-aggregation.
+  keep.w: logical. FALSE will omit weight variable from the output i.e. no aggregation of the weights. TRUE aggregates and adds weights, even if passed externally as a vector (unlike other collapse functions).
+  mc.cores: integer. Argument to \link{mclapply} setting the number of cores to use, default is 2.
+  parallel: logical. Use \link{mclapply} instead of lapply to parallelize the computation at the column level. Not available for Windows.
+  return: character. Control the output format when aggregating with multiple functions or performing custom aggregation. "wide" (default) returns a wider data frame with added columns for each additional function. "list" returns a list of data frames - one for each function. "long" adds a column "Function" and row-binds the results from different functions using data.table::rbindlist. "long_dupl" is a special option for aggregating multi-type data using multiple FUN but only one catFUN or vice-versa. In that case the format is long and data aggregated using only one function is duplicated. See Examples.
+  sort, decreasing, na.last, return.order, method: logical / character. Arguments passed to \link{GRP.default} and affecting the row-order in the aggregated data frame and the grouping algorithm.
+  w: weights. Can be passed as numeric vector or alternatively as formula i.e. ~ weightvar in collap or column name / index etc. i.e. "weightvar" in collapv. collapg supports non-standard evaluations so weightvar can be indicated without quotes.
+  wFUN: 'same as FUN: Function(s) to aggregate weight variable if keep.w = TRUE. By default the sum of the weights is computed in each group.'
+returns: X aggregated. If X is not a data frame it is coerced to one using \link{qDF} and then aggregated.
+examples:
+- code: head(iris)
+- code: |-
+    collap(iris, ~ Species)                                        # Default: FUN = fmean for numeric
+    collapv(iris, 5)                                               # Same using collapv
+    collap(iris, ~ Species, fmedian)                               # Using the median
+    collap(iris, ~ Species, fmedian, keep.col.order = FALSE)       # Groups in-front
+    collap(iris, Sepal.Width + Petal.Width ~ Species, fmedian)     # Only '.Width' columns
+    collapv(iris, 5, cols = c(2, 4))                               # Same using collapv
+    collap(iris, ~ Species, list(fmean, fmedian))                  # Two functions
+    collap(iris, ~ Species, list(fmean, fmedian), return = "long") # Long format
+    collapv(iris, 5, custom = list(fmean = 1:2, fmedian = 3:4))    # Custom aggregation
+    collapv(iris, 5, custom = list(fmean = 1:2, fmedian = 3:4),    # Raw output, no column reordering
+    return = "list")
+- code: |-
+    collapv(iris, 5, custom = list(fmean = 1:2, fmedian = 3:4),    # A strange choice..
+    return = "long")
+---
+kind: function
+name: collapv
+exported: true
+signature: collapv(X, by, FUN = fmean, catFUN = fmode, cols = NULL, w = NULL, wFUN = fsum, custom = NULL, ...,keep.by = TRUE, keep.w = TRUE, keep.col.order = TRUE, sort = .op[["sort"]], decreasing = FALSE,na.last = TRUE, return.order = sort, method = "auto", drop = TRUE, parallel = FALSE, mc.cores = 2L,return = c("wide","list","long","long_dupl"), give.names = "auto")
+---
+kind: function
+name: collapg
+exported: true
+signature: collapg(X, FUN = fmean, catFUN = fmode, cols = NULL, w = NULL, wFUN = fsum, custom = NULL,keep.group_vars = TRUE, ...)
+---
+kind: function
+name: descr
+exported: true
+signature: descr(X, ...) UseMethod("descr")
+purpose: Detailed Statistical Description of Data Frame
+arguments:
+  Ndistinct: logical. TRUE (default) computes the number of distinct values on all variables using \link{fndistinct}.
+  Qprobs: double. Probabilities for quantiles to compute on numeric variables, passed down to \link{.quantile}. If something non-numeric is passed (i.e. NULL, FALSE, NA, "" etc.), no quantiles are computed.
+  Qtype: integer. Quantile types 5-9 following Hyndman and Fan (1996) who recommended type 8, default 7 as in \link{quantile}.
+  X: a (grouped) data frame or list of atomic vectors. Atomic vectors, matrices or arrays can be passed but will first be coerced to data frame using \link{qDF}.
+  \dots: 'for descr: other arguments passed to \link{qsu.default}. For [.descr: variable names or indices passed to [.list. The argument is unused in the print and as.data.frame methods.'
+  by: a factor, \link{GRP} object, or atomic vector / list of vectors (internally grouped with \link{GRP}), or a one- or two-sided formula e.g. ~ group1 or var1 + var2 ~ group1 + group2 to group X. See Examples.
+  cols: 'select columns to describe using column names, indices a logical vector or selector function (e.g. is.numeric). Note: cols is ignored if a two-sided formula is passed to by.'
+  compact: logical. TRUE combines statistics and quantiles to generate a more compact printout. Especially useful with groups (by).
+  digits: integer. The number of decimals to print in statistics, quantiles and percentage tables.
+  gid: character. Name assigned to the group-id column, when describing data by groups.
+  higher: 'logical. Argument is passed down to \link{qsu}: TRUE (default) computes the skewness and the kurtosis.'
+  label.attr: character. The name of a label attribute to display for each variable (if variables are labeled).
+  n: integer. The maximum number of table elements to print for categorical variables. If the number of distinct elements is <= n, the whole table is printed. Otherwise the remaining items are summed into an '... %s Others' category.
+  perc: logical. TRUE (default) adds percentages to the frequencies in the table for categorical variables, and, if !is.null(by), the percentage of observations in each group.
+  reverse: logical. TRUE prints contents in reverse order, starting with the last column, so that the dataset can be analyzed by scrolling up the console after calling descr.
+  sort.table: 'an integer or character string specifying how the frequency table should be presented: lllll Int. String Description 1 "value" sort table by values. 2 "freq" sort table by frequencies. 3 "none" return table in first-appearance order of values, or levels for factors (most efficient).'
+  stepwise: logical. TRUE prints one variable at a time. The user needs to press [enter] to see the printout for the next variable. If called from descr, the computation is also done one variable at a time, and the finished 'descr' object is returned invisibly.
+  stringsAsFactors: logical. Make factors from dimension names of 'qsu' array. Same as option to \link{as.data.frame.table}.
+  summary: logical. TRUE (default) computes and displays a summary of the frequencies, if the size of the table for a categorical variable exceeds n.
+  t.table: logical. TRUE (default) prints a transposed table.
+  table: logical. TRUE (default) computes a (sorted) frequency table for all categorical variables (excluding [=is_date]Date variables).
+  total: logical. TRUE (default) adds a 'Total' column for grouped tables (when using by argument).
+  w: a numeric vector of (non-negative) weights. the default method also supports a one-sided formulas i.e. ~ weightcol or ~ log(weightcol). The grouped_df method supports lazy-expressions (same without ~). See Examples.
+  wsum: TRUE sums the weights by groups and adds them as a 'WeightSum' column. Alternatively a name for the column can be supplied.
+  x: an object of class 'descr'.
+returns: A 2-level nested list-based object of class 'descr'. The list has the same size as the dataset, and contains the statistics computed for each variable, which are themselves stored in a list containing the class, the label, the basic statistics and quantiles / tables computed for the variable (in matrix form). The object has attributes attached providing the 'name' of the dataset, the number of rows in the dataset ('N'), an attribute 'arstat' indicating whether arrays of statistics where generated by passing arguments (e.g. pid) down to qsu.default, an attribute 'table' indicating whether table = TRUE (i.e. the object could contain tables for categorical variables), and attributes 'groups' and/or 'weights' providing a \link{GRP} object and/or weight vector for grouped and/or weighted data descriptions.
+examples:
+- code: descr(iris)
+- code: descr(wlddev)
+- code: descr(GGDC10S)
+---
+kind: function
+name: descr.default
+exported: true
+signature: descr.default(X, by = NULL, w = NULL, cols = NULL, Ndistinct = TRUE, higher = TRUE, table = TRUE, sort.table = "freq",Qprobs = c(0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99), Qtype = 7L,label.attr = "label", stepwise = FALSE, ...)
+---
+kind: function
+name: fwithin
+exported: true
+signature: fwithin(x, ...) UseMethod("fwithin")
+---
+kind: function
+name: fwithin.default
+exported: true
+signature: fwithin.default(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], mean = 0, theta = 1, ...)
+---
+kind: function
+name: fwithin.matrix
+exported: true
+signature: fwithin.matrix(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], mean = 0, theta = 1, ...)
+---
+kind: function
+name: fwithin.data.frame
+exported: true
+signature: fwithin.data.frame(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], mean = 0, theta = 1, ...)
+---
+kind: function
+name: W
+exported: true
+signature: W(x, ...) UseMethod("W")
+---
+kind: function
+name: fbetween
+exported: true
+signature: fbetween(x, ...) UseMethod("fbetween")
+---
+kind: function
+name: fbetween.default
+exported: true
+signature: fbetween.default(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, ...)
+---
+kind: function
+name: fbetween.matrix
+exported: true
+signature: fbetween.matrix(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, ...)
+---
+kind: function
+name: fbetween.data.frame
+exported: true
+signature: fbetween.data.frame(x, g = NULL, w = NULL, na.rm = .op[["na.rm"]], fill = FALSE, ...)
+---
+kind: function
+name: B
+exported: true
+signature: B(x, ...) UseMethod("B")
+---
+kind: function
+name: findex
+exported: true
+signature: findex(x)
+---
+kind: function
+name: to_plm
+exported: true
+signature: to_plm(x, row.names = FALSE)
+---
+kind: function
+name: timeid
+exported: true
+signature: timeid(x, factor = FALSE, ordered = factor, extra = FALSE)
+purpose: Generate Integer-Id From Time/Date Sequences
+arguments:
+  extra: 'logical. TRUE attaches a set of 4 diagnostic items as attributes to the result: "unique_ints": unique(unattrib(timeid(x))) - the unique integer time steps in first-appearance order. This can be useful to check the size of gaps in the sequence. %The \link{seqid} function can help in the exploration of this attribute, e.g. seqid(attr(timeid(x, extra = TRUE), "unique")) shows the number and position of the dicontinuities. "sort_unique_x": sort(unique(x)). "range_x": range(x). "step_x": vgcd(sort(unique(diff(sort(unique(x)))))) - the greatest common divisor. Note that returning these attributes does not incur additional computations.'
+  factor: logical. TRUE returns an (ordered) factor with levels corresponding to the full sequence (without irregular gaps) of time. This is useful for inclusion in the [=findex]index but might be computationally expensive for long sequences, see Details. FALSE returns a simpler object of class '\link{qG}'.
+  ordered: logical. TRUE adds a class 'ordered'.
+  x: a numeric time object such as a Date, POSIXct or other integer or double vector representing time.
+returns: A factor or '\link{qG}' object, optionally with additional attributes attached.
+examples:
+- code: oldopts <- options(max.print = 30)
+- code: timeid(wlddev$decade)
+- code: timeid(wlddev$decade, factor = TRUE)
+---
+kind: function
+name: is_irregular
+exported: true
+signature: is_irregular(x, any_id = TRUE)
+---
+kind: function
+name: reindex
+exported: true
+signature: reindex(x, index = findex(x), single = "auto")
+---
+kind: function
+name: findex_by
+exported: true
+signature: findex_by(.X, ..., single = "auto", interact.ids = TRUE)
+---
+kind: function
+name: unindex
+exported: true
+signature: unindex(x)
+---
+kind: function
+name: set_collapse
+exported: true
+signature: set_collapse(...)
+---
+kind: function
+name: get_collapse
+exported: true
+signature: get_collapse(opts = NULL) if(is.null(opts)) as.list(.op) else if(length(opts) == 1L) .op[[opts]] else `names<-`(lapply(opts, function(x) .op[[x]]), opts)
+---
+kind: function
+name: fmean
+exported: true
+signature: fmean(x, ...) UseMethod("fmean")
+purpose: Fast (Grouped, Weighted) Mean for Matrix-Like Objects % Vectors, Matrix and Data Frame Columns
+arguments:
+  TRA: 'an integer or quoted operator indicating the transformation to perform: 0 - "na" | 1 - "fill" | 2 - "replace" | 3 - "-" | 4 - "-+" | 5 - "/" | 6 - "%" | 7 - "+" | 8 - "*" | 9 - "%%" | 10 - "-%%". See \link{TRA}.'
+  \dots: arguments to be passed to or from other methods. If TRA is used, passing set = TRUE will transform data by reference and return the result invisibly.
+  drop: 'matrix and data.frame method: Logical. TRUE drops dimensions and returns an atomic vector if g = NULL and TRA = NULL.'
+  g: a factor, \link{GRP} object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a \link{GRP} object) used to group x.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation.'
+  keep.w: 'grouped_df method: Logical. Retain summed weighting variable after computation (if contained in grouped_df).'
+  na.rm: logical. Skip missing values in x. Defaults to TRUE and implemented at very little computational cost. If na.rm = FALSE a NA is returned when encountered.
+  nthreads: integer. The number of threads to utilize. See Details of \link{fsum}.
+  stub: character. If keep.w = TRUE and stub = TRUE (default), the summed weights column is prefixed by "sum.". Users can specify a different prefix through this argument, or set it to FALSE to avoid prefixing.
+  use.g.names: logical. Make group-names and add to the result as names (default method) or row-names (matrix and data frame methods). No row-names are generated for data.table's.
+  w: a numeric vector of (non-negative) weights, may contain missing values.
+  x: a numeric vector, matrix, data frame or grouped data frame (class 'grouped_df').
+returns: The (w weighted) mean of x, grouped by g, or (if \link{TRA} is used) x transformed by its (grouped, weighted) mean.
+examples:
+- code: mpg <- mtcars$mpg
+- code: |-
+    fmean(mpg)                         # Simple mean
+    fmean(mpg, w = mtcars$hp)          # Weighted mean: Weighted by hp
+    fmean(mpg, TRA = "-")              # Simple transformation: demeaning (See also ?W)
+- code: |-
+    fmean(mpg, mtcars$cyl)             # Grouped mean
+    fmean(mpg, mtcars[8:9])            # another grouped mean.
+    g <- GRP(mtcars[c(2,8:9)])
+---
+kind: function
+name: fmean.default
+exported: true
+signature: fmean.default(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fmean.matrix
+exported: true
+signature: fmean.matrix(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fmean.data.frame
+exported: true
+signature: fmean.data.frame(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: flast
+exported: true
+signature: flast(x, ...) UseMethod("flast")
+---
+kind: function
+name: flast.default
+exported: true
+signature: flast.default(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, ...)
+---
+kind: function
+name: flast.matrix
+exported: true
+signature: flast.matrix(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: flast.data.frame
+exported: true
+signature: flast.data.frame(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: fcumsum
+exported: true
+signature: fcumsum(x, ...) UseMethod("fcumsum")
+purpose: Fast (Grouped, Ordered) Cumulative Sum for Matrix-Like Objects
+arguments:
+  \dots: arguments to be passed to or from other methods.
+  check.o: 'logical. Programmers option: FALSE prevents passing o to \link{radixorderv}, requiring o to be a valid ordering vector that is integer typed with each element in the range [1, length(x)]. This gives some extra speed, but will terminate R if any element of o is too large or too small.'
+  fill: if na.rm = TRUE, setting fill = TRUE will overwrite missing values with the previous value of the cumulative sum, starting from 0.
+  g: a factor, \link{GRP} object, or atomic vector / list of vectors (internally grouped with \link{group}) used to group x.
+  keep.ids: 'pdata.frame / grouped_df methods: Logical. Drop all identifiers from the output (which includes all grouping variables and variables passed to o). Note: For grouped / panel data frames identifiers are dropped, but the "groups" / "index" attributes are kept.'
+  na.rm: logical. Skip missing values in x. Defaults to TRUE and implemented at very little computational cost.
+  o: a vector or list of vectors providing the order in which the elements of x are cumulatively summed. Will be passed to \link{radixorderv} unless check.o = FALSE.
+  shift: 'pseries / pdata.frame methods: character. "time" or "row". See \link{flag} for details. The argument here does not control ''shifting'' of data but rather the order in which elements are summed.'
+  x: a numeric vector / time series, (time series) matrix, data frame, 'indexed_series' ('pseries'), 'indexed_frame' ('pdata.frame') or grouped data frame ('grouped_df').
+returns: the cumulative sum of values in x, (optionally) grouped by g and/or ordered by o. See Details and Examples.
+examples:
+- code: fcumsum(AirPassengers)
+- code: head(fcumsum(EuStockMarkets))
+- code: fcumsum(mtcars)
+---
+kind: function
+name: fcumsum.default
+exported: true
+signature: fcumsum.default(x, g = NULL, o = NULL, na.rm = .op[["na.rm"]], fill = FALSE, check.o = TRUE, ...)
+---
+kind: function
+name: fcumsum.matrix
+exported: true
+signature: fcumsum.matrix(x, g = NULL, o = NULL, na.rm = .op[["na.rm"]], fill = FALSE, check.o = TRUE, ...)
+---
+kind: function
+name: fcumsum.data.frame
+exported: true
+signature: fcumsum.data.frame(x, g = NULL, o = NULL, na.rm = .op[["na.rm"]], fill = FALSE, check.o = TRUE, ...)
+---
+kind: function
+name: pivot
+exported: true
+signature: 'pivot(data,ids = NULL,values = NULL,names = NULL,   # list is betterlabels = NULL,how = "longer", # Better to only have one?, because the other arguments use multiple??na.rm = FALSE,factor = c("names", "labels"),check.dups = FALSE,FUN = "last",FUN.args = NULL,nthreads = .op[["nthreads"]],fill = NULL, # Fill is for pivot_widerdrop = TRUE, # Same as with dcast()sort = FALSE, # c("ids", "names")transpose = FALSE) # c(columns = FALSE, names = FALSE))'
+purpose: Fast and Easy Data Reshaping
+arguments:
+  FUN: 'function to aggregate values. At present, only a single function is allowed. [=fast-statistical-functions]Fast Statistical Functions receive vectorized execution. For maximum efficiency, a small set of internal functions is provided: "first", "last", "count", "sum", "mean", "min", or "max". In options "first"/"last"/"count" setting na.rm = TRUE skips missing values. In options "sum"/"mean"/"min"/"max" missing values are always skipped (see Details why). The fill argument is ignored in "count"/"sum"/"mean"/"min"/"max" ("count"/"sum" force fill = 0 else NA is used).'
+  FUN.args: (optional) list of arguments passed to FUN (if using an external function). Data-length arguments such as weight vectors are supported.
+  check.dups: logical. TRUE checks for duplicate 'ids'+'names' combinations, and, if 'labels' are specified, also for duplicate 'names'+'labels' combinations. The default FALSE implies that the algorithm just runs through the data, leading effectively to the FUN option to be executed (default last value). See Details.
+  data: data frame-like object (list of equal-length columns).
+  drop: 'logical. if how = "wider"|"recast" and ''names'' is a single factor variable: TRUE will check for and drop unused levels in that factor, avoiding the generation of empty columns.'
+  factor: character. Whether to generate new 'names' and/or 'labels' columns as factor variables. This is generally recommended as factors are more memory efficient than character vectors and also faster in subsequent filtering and grouping. Internally, this argument is evaluated as factor <- c("names", "labels") \%in\% factor, so passing anything other than "names" and/or "labels" will disable it.
+  fill: 'if how = "wider"|"recast": value to insert for ''ids''-''names'' combinations not present in the long format. NULL uses NA for atomic vectors and NULL for lists.'
+  how: 'character. The pivoting method: one of "longer", "wider" or "recast". These can be abbreviated by the first letter i.e. "l"/"w"/"r".'
+  ids: identifier columns to keep. Specified using column names, indices, a logical vector or an identifier function e.g. \link{is_categorical}.
+  labels: 'names of columns to generate, or retrieve variable labels from: lll how Description "longer" A string specifying the name of the column to store labels - retrieved from the data using vlabels(values). TRUE will create a column named "label". Alternatively, a (named) list with two elements: [[1]]/[["name"]] - the name of the labels column; [[2]]/[["new"]] - a (named) character vector of new labels for the ''variable'', ''label'' and ''value'' columns in the long-format frame. See Examples. "wider" column(s) containing labels of the new variables. Specified using a vector of column names, indices, a logical vector or selector function e.g. is.character. Multiple columns will be combined using \link{finteraction} with " - " as separator. "recast" (named) list with the following elements: [[1]]/[["from"]] - column(s) containing labels for the new variables, specified as in "wider"; [[2]]/[["to"]] - name of the variable to generate containing old labels; [[3]]/[["new"]] - a (named) character vector of new labels for the generated ''variable'' and ''label'' columns. If [[1]]/[["from"]] is not supplied, this can also include labels for new variables. Omitting one of the elements via a named list or setting it to NULL in a list of 3 will omit the corresponding operation i.e. either not saving existing labels or not assigning new ones.'
+  na.rm: logical. TRUE will remove missing values such that in the reshaped data there is no row missing all data columns - selected through 'values'. For wide/recast pivots using internal FUN's "first"/"last"/"count", this also toggles skipping of missing values.
+  names: 'names of columns to generate, or retrieve variable names from: lll how Description "longer" list of names for the variable and value column in the long format, respectively. If NULL, list("variable", "value") will be chosen. Alternatively, a named list length 1 or 2 can be provided using "variable"/"value" as keys e.g. list(value = "data_col"). "wider" column(s) containing names of the new variables. Specified using a vector of column names, indices, a logical vector or selector function e.g. is.character. Multiple columns will be combined using \link{finteraction} with "_" as separator. "recast" (named) list with the following elements: [[1]]/[["from"]] - column(s) containing names of the new variables, specified as in "wider"; [[2]]/[["to"]] - name of the variable to generate containing old column names. If NULL, list("variable", "variable") will be chosen.'
+  nthreads: 'integer. if how = "wider"|"recast": number of threads to use with OpenMP (default get_collapse("nthreads"), initialized to 1). Only the distribution of values to columns with how = "wider"|"recast" is multithreaded here. Since grouping id columns on a long data frame is expensive and serial, the gains are minor. With how = "long", multithreading does not make much sense as the most expensive operation is allocating the long results vectors. The rest is a couple of memset()''s in C to copy the values.'
+  sort: 'if how = "wider"|"recast": specifying "ids" applies ordered grouping on the id-columns, returning data sorted by ids. Specifying "names" sorts the names before casting (unless ''names'' is a factor), yielding columns cast in alphabetic order. Both options can be passed as a character vector, or, alternatively, TRUE can be used to enable both.'
+  transpose: 'if how = "wider"|"recast" and multiple columns are selected through ''values'': specifying "columns" applies \link{t_list} to the result before flattening, resulting in a different column order. Specifying "names" generates names of the form nami_colj, instead of colj_nami. Both options can be passed as a character vector, or, alternatively, TRUE can be used to enable both.'
+  values: columns containing the data to be reshaped. Specified like ids.
+returns: A reshaped data frame with the same class and attributes (except for 'names'/'row-names') as the input frame.
+examples:
+- code: pivot(mtcars) |> head()
+- code: pivot(iris, "Species") |> head()
+- code: 'pivot(iris, values = 1:4) |> head() # Same thing'
+---
+kind: function
+name: fnth
+exported: true
+signature: fnth(x, n = 0.5, ...) UseMethod("fnth")
+---
+kind: function
+name: fnth.default
+exported: true
+signature: fnth.default(x, n = 0.5, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, ties = "q7", nthreads = .op[["nthreads"]], o = NULL, check.o = is.null(attr(o, "sorted")), ...)
+---
+kind: function
+name: fnth.matrix
+exported: true
+signature: fnth.matrix(x, n = 0.5, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ties = "q7", nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fnth.data.frame
+exported: true
+signature: fnth.data.frame(x, n = 0.5, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ties = "q7", nthreads = .op[["nthreads"]], ...)
+---
+kind: function
+name: fmedian
+exported: true
+signature: fmedian(x, ...) UseMethod("fmedian")
+---
+kind: function
+name: fmedian.default
+exported: true
+signature: fmedian.default(x, ..., ties = "mean")
+---
+kind: function
+name: fmedian.matrix
+exported: true
+signature: fmedian.matrix(x, ..., ties = "mean")
+---
+kind: function
+name: fmedian.data.frame
+exported: true
+signature: fmedian.data.frame(x, ..., ties = "mean")
+---
+kind: function
+name: fsd
+exported: true
+signature: fsd(x, ...) UseMethod("fsd")
+---
+kind: function
+name: fsd.default
+exported: true
+signature: fsd.default(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: fsd.matrix
+exported: true
+signature: fsd.matrix(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: fsd.data.frame
+exported: true
+signature: fsd.data.frame(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: fvar
+exported: true
+signature: fvar(x, ...) UseMethod("fvar")
+---
+kind: function
+name: fvar.default
+exported: true
+signature: fvar.default(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: fvar.matrix
+exported: true
+signature: fvar.matrix(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: fvar.data.frame
+exported: true
+signature: fvar.data.frame(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, stable.algo = .op[["stable.algo"]], ...)
+---
+kind: function
+name: qtab
+exported: true
+signature: qtab(..., w = NULL, wFUN = NULL, wFUN.args = NULL,dnn = "auto", sort = .op[["sort"]],na.exclude = TRUE, drop = FALSE, method = "auto")
+purpose: Fast (Weighted) Cross Tabulation
+arguments:
+  \dots: atomic vectors or factors spanning the table dimensions, (optionally) with tags for the dimension names, or a data frame / list of these. See Examples.
+  dnn: 'the names of the table dimensions. Either passed directly as a character vector or list (internally \link{unlist}''ed), a function applied to the \dots list (e.g. \link{names}, or \link{vlabels}), or one of the following options: "auto" constructs names based on the \dots arguments, or calls \link{names} if a single list is passed as input. "namlab" does the same as "auto", but also calls \link{vlabels} on the list and appends the names by the variable labels. dnn = NULL will return a table without dimension names.'
+  sort, na.exclude, drop, method: 'arguments passed down to \link{qF}: sort = FALSE orders table dimensions in first-appearance order of items in the data (can be more efficient if vectors are not factors already). Note that for factors this option will both recast levels in first-appearance order and drop unused levels. na.exclude = FALSE includes NA''s in the table (equivalent to \link{table}''s useNA = "ifany"). drop = TRUE removes any unused factor levels (= zero frequency rows or columns). method \%in\% c("radix", "hash") provides additional control over the algorithm used to convert atomic vectors to factors.'
+  w: a single vector to aggregate over the table dimensions e.g. a vector of frequency weights.
+  wFUN: a function used to aggregate w over the table dimensions. The default NULL computes the sum of the non-missing weights via an optimized internal algorithm. [=fast-statistical-functions]Fast Statistical Functions also receive vectorized execution.
+  wFUN.args: a list of (optional) further arguments passed to wFUN. See Examples.
+returns: An array of class 'qtab' that inherits from 'table'. Thus all 'table' methods apply to it.
+examples:
+- code: qtab(iris$Species)
+- code: with(mtcars, qtab(vs, am))
+- code: qtab(mtcars[.c(vs, am)])
+---
+kind: function
+name: qtable
+exported: true
+signature: qtable(...) qtab(...)
+---
+kind: function
+name: fcount
+exported: true
+signature: fcount(x, ..., w = NULL, name = "N", add = FALSE, sort = FALSE, decreasing = FALSE, drop = TRUE)
+purpose: Efficiently Count Observations by Group
+arguments:
+  \dots: 'for fcount: names or sequences of columns to count cases by - passed to \link{fselect}. For fcountv: further arguments passed to \link{GRP} (such as decreasing, na.last, method, effect etc.). Leaving this empty will count on all columns.'
+  add: TRUE adds the count column to x. Alternatively add = "group_vars" (or add = "gv" for parsimony) can be used to retain only the variables selected for counting in x and the count.
+  cols: select columns to count cases by, using column names, indices, a logical vector or a selector function (e.g. is_categorical).
+  drop: logical. FALSE retains zero-count rows for unobserved combinations of factor levels (analogous to dplyr::count(..., .drop = FALSE)); applies only when at least one of the counted columns is a factor. See \link{GRP} (drop argument of GRP.default).
+  name: character. The name of the column containing the count or sum of weights. dplyr::count it is called "n", but "N" is more consistent with the rest of collapse and data.table.
+  sort, decreasing: arguments passed to \link{GRP} affecting the order of rows in the output (if add = FALSE), and the algorithm used for counting. In general, sort = FALSE is faster unless data is already sorted by the columns used for counting.
+  w: a numeric vector of weights, may contain missing values. In fcount this can also be the (unquoted) name of a column in the data frame. fcountv also supports a single character name. Note that the corresponding argument in dplyr::count is called wt, but collapse has a global default for weights arguments to be called w.
+  x: a data frame or list-like object, including 'grouped_df' or 'indexed_frame'. Atomic vectors or matrices can also be passed, but will be sent through \link{qDF}.
+returns: If x is a list, an object of the same type as x with a column (name) added at the end giving the count. Otherwise, if x is atomic, a data frame returned from \link[=qDF]{qDF(x)} with the count column added. By default (add = FALSE) only the unique rows of x of the columns used for counting are returned.
+examples:
+- code: fcount(mtcars, cyl, vs, am)
+- code: fcountv(mtcars, cols = .c(cyl, vs, am))
+- code: fcount(mtcars, cyl, vs, am, sort = TRUE)
+---
+kind: function
+name: fcountv
+exported: true
+signature: fcountv(x, cols = NULL, w = NULL, name = "N", add = FALSE, sort = FALSE, drop = TRUE, ...)
+---
+kind: function
+name: fprod
+exported: true
+signature: fprod(x, ...) UseMethod("fprod")
+purpose: Fast (Grouped, Weighted) Product for Matrix-Like Objects % Vectors, Matrix and Data Frame Columns
+arguments:
+  TRA: 'an integer or quoted operator indicating the transformation to perform: 0 - "na" | 1 - "fill" | 2 - "replace" | 3 - "-" | 4 - "-+" | 5 - "/" | 6 - "%" | 7 - "+" | 8 - "*" | 9 - "%%" | 10 - "-%%". See \link{TRA}.'
+  \dots: arguments to be passed to or from other methods. If TRA is used, passing set = TRUE will transform data by reference and return the result invisibly.
+  drop: 'matrix and data.frame method: Logical. TRUE drops dimensions and returns an atomic vector if g = NULL and TRA = NULL.'
+  g: a factor, \link{GRP} object, atomic vector (internally converted to factor) or a list of vectors / factors (internally converted to a \link{GRP} object) used to group x.
+  keep.group_vars: 'grouped_df method: Logical. FALSE removes grouping variables after computation.'
+  keep.w: 'grouped_df method: Logical. Retain product of weighting variable after computation (if contained in grouped_df).'
+  na.rm: logical. Skip missing values in x. Defaults to TRUE and implemented at very little computational cost. If na.rm = FALSE a NA is returned when encountered.
+  stub: character. If keep.w = TRUE and stub = TRUE (default), the weights column is prefixed by "prod.". Users can specify a different prefix through this argument, or set it to FALSE to avoid prefixing.
+  use.g.names: logical. Make group-names and add to the result as names (default method) or row-names (matrix and data frame methods). No row-names are generated for data.table's.
+  w: a numeric vector of (non-negative) weights, may contain missing values.
+  x: a numeric vector, matrix, data frame or grouped data frame (class 'grouped_df').
+returns: The (w weighted) product of x, grouped by g, or (if \link{TRA} is used) x transformed by its (grouped, weighted) product.
+examples:
+- code: mpg <- mtcars$mpg
+- code: |-
+    fprod(mpg)                         # Simple product
+    fprod(mpg, w = mtcars$hp)          # Weighted product
+    fprod(mpg, TRA = "/")              # Simple transformation: Divide by product
+    fprod(mpg, mtcars$cyl)             # Grouped product
+    fprod(mpg, mtcars$cyl, mtcars$hp)  # Weighted grouped product
+    fprod(mpg, mtcars[c(2,8:9)])       # More groups..
+    g <- GRP(mtcars, ~ cyl + vs + am)  # Precomputing groups gives more speed !
+    fprod(mpg, g)
+- code: 'fprod(mpg, g, TRA = "/")           # Groupwise divide by product'
+---
+kind: function
+name: fprod.default
+exported: true
+signature: fprod.default(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, ...)
+---
+kind: function
+name: fprod.matrix
+exported: true
+signature: fprod.matrix(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: fprod.data.frame
+exported: true
+signature: fprod.data.frame(x, g = NULL, w = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: pwnobs
+exported: true
+signature: pwnobs(X)
+---
+kind: function
+name: pwcor
+exported: true
+signature: pwcor(X, ..., w = NULL, N = FALSE, P = FALSE, array = TRUE, use = "pairwise.complete.obs")
+---
+kind: function
+name: pwcov
+exported: true
+signature: pwcov(X, ..., w = NULL, N = FALSE, P = FALSE, array = TRUE, use = "pairwise.complete.obs")
+---
+kind: function
+name: print.pwcor
+exported: true
+signature: print.pwcor(x, digits = .op[["digits"]], sig.level = 0.05, show = c("all","lower.tri","upper.tri"), spacing = 1L, return = FALSE, ...)
+---
+kind: function
+name: print.pwcov
+exported: true
+signature: print.pwcov(x, digits = .op[["digits"]], sig.level = 0.05, show = c("all","lower.tri","upper.tri"), spacing = 1L, return = FALSE, ...)
+---
+kind: function
+name: flag
+exported: true
+signature: flag(x, n = 1, ...) UseMethod("flag")
+purpose: Fast Lags and Leads for Time Series and Panel Data
+arguments:
+  \dots: arguments to be passed to or from other methods.
+  by: 'data.frame method: Same as g, but also allows one- or two-sided formulas i.e. ~ group1 or var1 + var2 ~ group1 + group2. See Examples.'
+  cols: 'data.frame method: Select columns to lag using a function, column names, indices or a logical vector. Default: All numeric variables. Note: cols is ignored if a two-sided formula is passed to by.'
+  fill: value to insert when vectors are shifted. Default is NA.
+  g: a factor, \link{GRP} object, or atomic vector / list of vectors (internally grouped with \link{group}) used to group x. Note that without t, all values in a group need to be consecutive and in the right order. See Details.
+  keep.ids: 'data.frame / pdata.frame / grouped_df methods: Logical. Drop all identifiers from the output (which includes all variables passed to by or t using formulas). Note: For ''grouped_df'' / ''pdata.frame'' identifiers are dropped, but the "groups" / "index" attributes are kept.'
+  n: integer. A vector indicating the lags / leads to compute (passing negative integers to flag or L computes leads, passing negative integers to F computes lags).
+  shift: 'pseries / pdata.frame methods: character. "time" performs a fully identified time-lag (if the index contains a time variable), whereas "row" performs a simple (group) lag, where observations are shifted based on the present order of rows (in each group). The latter is significantly faster, but requires time series / panels to be regularly spaced and sorted by time within each group.'
+  stubs: logical. TRUE (default) will rename all lagged / leaded columns by adding a stub or prefix "Ln." / "Fn.".
+  t: a time vector or list of vectors. Data frame methods also allows one-sided formula i.e. ~time. grouped_df method supports lazy-evaluation i.e. time (no quotes). Either support wrapping a transformation function e.g. ~timeid(time), qG(time) etc.. See also Details on how t is processed.
+  x: a vector / time series, (time series) matrix, data frame, 'indexed_series' ('pseries'), 'indexed_frame' ('pdata.frame') or grouped data frame ('grouped_df'). Data must not be numeric.
+returns: x lagged / leaded n-times, grouped by g/by, ordered by t. See Details and Examples.
+examples:
+- code: |-
+    L(AirPassengers)                      # 1 lag
+    flag(AirPassengers)                   # Same
+    L(AirPassengers, -1)                  # 1 lead
+- code: 'head(L(AirPassengers, -1:3))          # 1 lead and 3 lags - output as matrix'
+- code: |-
+    tsp(EuStockMarkets)                                     # Data is recorded on 260 days per year
+    freq <- frequency(EuStockMarkets)
+---
+kind: function
+name: flag.default
+exported: true
+signature: flag.default(x, n = 1, g = NULL, t = NULL, fill = NA, stubs = TRUE, ...)
+---
+kind: function
+name: flag.matrix
+exported: true
+signature: flag.matrix(x, n = 1, g = NULL, t = NULL, fill = NA, stubs = length(n) > 1L, ...)
+---
+kind: function
+name: flag.data.frame
+exported: true
+signature: flag.data.frame(x, n = 1, g = NULL, t = NULL, fill = NA, stubs = length(n) > 1L, ...)
+---
+kind: function
+name: L
+exported: true
+signature: L(x, n = 1, ...) UseMethod("L")
+---
+kind: function
+name: radixorder
+exported: true
+signature: radixorder(..., na.last = TRUE, decreasing = FALSE, starts = FALSE, group.sizes = FALSE, sort = TRUE)
+purpose: Fast Radix-Based Ordering
+returns: 'An integer ordering vector with attributes: Unless na.last = NA an attribute "sorted" indicating whether the input data was already sorted is attached. If starts = TRUE, "starts" giving a vector of group starts in the ordered data, and if group.sizes = TRUE, "group.sizes" giving the vector of group sizes are attached. In either case an attribute "maxgrpn" providing the size of the largest group is also attached.'
+examples:
+- code: radixorder(mtcars$mpg)
+- code: head(mtcars[radixorder(mtcars$mpg), ])
+- code: radixorder(mtcars$cyl, mtcars$vs)
+---
+kind: function
+name: radixorderv
+exported: true
+signature: radixorderv(x, na.last = TRUE, decreasing = FALSE, starts = FALSE, group.sizes = FALSE, sort = TRUE)
+---
+kind: function
+name: group
+exported: true
+signature: group(..., starts = FALSE, group.sizes = FALSE)
+purpose: Fast Hash-Based Grouping
+arguments:
+  \dots: comma separated atomic vectors to group. Also supports a single list of vectors for backward compatibility.
+  group.sizes: logical. If TRUE, an additional attribute "group.sizes" is attached giving the size of each group.
+  starts: logical. If TRUE, an additional attribute "starts" is attached giving a vector of group starts (= index of first-occurrence of unique rows).
+  x: an atomic vector or data frame / list of equal-length atomic vectors.
+returns: An object is of class 'qG' see \link{qG}.
+examples:
+- code: g <- groupv(wlddev, starts = TRUE)
+- code: |-
+    if(attr(g, "N.groups") == fnrow(wlddev)) wlddev else
+    ss(wlddev, attr(g, "starts"))
+---
+kind: function
+name: groupv
+exported: true
+signature: groupv(x, starts = FALSE, group.sizes = FALSE)
+---
+kind: function
+name: gsplit
+exported: true
+signature: gsplit(x = NULL, g, use.g.names = FALSE, ...)
+---
+kind: function
+name: greorder
+exported: true
+signature: greorder(x, g, ...)
+---
+kind: function
+name: GRP
+exported: true
+signature: GRP(X, ...) UseMethod("GRP")
+arguments:
+  .X: a data frame or list.
+  X: a vector, list of columns or data frame (default method), or a suitable object (conversion / extractor methods).
+  \dots: 'for fgroup_by: unquoted comma-separated column names, sequences of columns, expressions involving columns, and column names, indices, logical vectors or selector functions. See Examples. For group_by_vars, gsplit, greorder, GRPN and GRPid: further arguments passed to GRP (if g/x is not already a ''GRP'' object). For example the by argument could be used if a data frame is passed.'
+  breaks: integer. Number of breaks in the histogram of group-sizes.
+  by: if X is a data frame or list, by can indicate columns to use for the grouping (by default all columns are used). Columns must be passed using a vector of column names, indices, a one-sided formula i.e. ~ col1 + col2, a logical vector (converted to indices) or a selector function e.g. is_categorical.
+  call: logical. TRUE calls \link{match.call} and saves it in the final slot of the GRP object.
+  decreasing: logical. Should the sort order be increasing or decreasing? Can be a vector of length equal to the number of arguments in X / by (argument passed to \link{radixorder}).
+  drop, .drop: 'logical. In GRP.factor: TRUE efficiently drops unused factor levels beforehand using \link{fdroplevels}. In GRP.default/fgroup_by/gby: if FALSE and any of the grouping columns are factors, the full Cartesian product of factor levels (combined with the observed unique values of any non-factor grouping columns) is used to define the groups. Group combinations not present in the data have group.sizes of 0 and group.starts of 0L. This is analogous to dplyr::group_by(.drop = FALSE) and useful for aggregations or counts that should retain empty groups (e.g. fcount(..., drop = FALSE) or collap(..., drop = FALSE)). The default is TRUE (only observed combinations are kept). Only applies to the default method - has no effect for grouped data frames or factor/qG/pseries/pdata.frame inputs.'
+  effect: 'plm / indexed data methods: Select which panel identifier should be used as grouping variable. 1L takes the first variable in the [=findex]index, 2L the second etc., identifiers can also be passed as a character string. More than one variable can be supplied.'
+  expand: logical. TRUE returns a vector the same length as the data. FALSE returns the group sizes (computed in first-appearance-order of groups if x is not already a 'GRP' object).
+  force.char: logical. Always output group names as character vector, even if a single numeric vector was passed to GRP.default.
+  group.sizes: logical. TRUE tabulates factor levels using \link{tabulate} to create a vector of group sizes; FALSE leaves that slot empty when converting from factors.
+  horizontal: logical. TRUE arranges plots next to each other, instead of above each other. Note that the size of each group is only plotted for objects with less than 10,000 groups.
+  method: 'character. The algorithm to use for grouping: either "radix", "hash" or "auto". "auto" will chose "radix" when sort = TRUE, yielding ordered grouping via \link{radixorder}, and "hash"-based grouping in first-appearance order via \link{group} otherwise. It is possibly to put method = "radix" and sort = FALSE, which will group character data in first appearance order but sort numeric data (a good hybrid option). method = "hash" currently does not support any sorting, thus putting sort = TRUE will simply be ignored.'
+  n: integer. Number of groups to print out.
+  na.last: logical. If missing values are encountered in grouping vector/columns, assign them to the last group (argument passed to \link{radixorder}).
+  ordered: logical. TRUE adds a class 'ordered' i.e. generates an ordered factor.
+  return: 'an integer or string specifying what fgroup_vars should return. The options are: lllll Int. String Description 1 "data" full grouping columns (default) 2 "unique" unique rows of grouping columns 3 "names" names of grouping columns 4 "indices" integer indices of grouping columns 5 "named_indices" named integer indices of grouping columns 6 "logical" logical selection vector of grouping columns 7 "named_logical" named logical selection vector of grouping columns'
+  return.groups: logical. Include the unique groups in the created GRP object.
+  return.order: logical. If sort = TRUE, include the output from \link{radixorder} in the created GRP object. This brings performance improvements in gsplit (and thus also benefits grouped execution of base R functions).
+  sep: character. The separator passed to \link{paste} when creating group names from multiple grouping variables by pasting them together.
+  sort: logical. If FALSE, groups are not ordered but simply grouped in the order of first appearance of unique elements / rows. This often provides a performance gain if the data was not sorted beforehand. See also method.
+  type: linetype for plot.
+  untibble: logical. TRUE also removes classes c("tbl_df", "tbl") from X. fgroup_by attaches an attribute "was.tibble" indicating if X was a tibble prior to grouping. The argument thus defaults to TRUE if this attribute is attached and equal to FALSE, so that identical(X, X |> fgroup_by(...) |> fungroup()), regardless of the nature of X.
+  use.g.names: logical. TRUE returns a named list, like \link{split}. FALSE is slightly more efficient.
+  x, g: a 'GRP' object. For gsplit/greorder, x can be a vector of any type, or NULL to return the integer indices of the groups. gsplit/greorder/GRPN/GRPid also support vectors or data frames to be passed to g/x.
+returns: 'A list-like object of class `GRP'' containing information about the number of groups, the observations (rows) belonging to each group, the size of each group, the unique group names / definitions, whether the groups are ordered and data grouped is sorted or not, the ordering vector used to perform the ordering and the group start positions. The object is structured as follows: lllllll List-index Element-name Content type Content description [[1]] N.groups integer(1) Number of Groups [[2]] group.id integer(NROW(X)) An integer group-identifier [[3]] group.sizes integer(N.groups) Vector of group sizes [[4]] groups unique(X) or NULL Unique groups (same format as input, except for fgroup_by which uses a plain list, sorted if sort = TRUE), or NULL if return.groups = FALSE [[5]] group.vars character The names of the grouping variables [[6]] ordered logical(2) [1] Whether the groups are ordered: equal to the sort argument in the default method, or TRUE if converted objects inherit a class "ordered" and NA otherwise, [2] Whether the data (X) is already sorted: the result of !is.unsorted(group.id). If sort = FALSE (default method) the second entry is NA. [[7]] order integer(NROW(X)) or NULL Ordering vector from radixorder (with "starts" attribute), or NULL if return.order = FALSE [[8]] group.starts integer(N.groups) or NULL The first-occurrence positions/rows of the groups. Useful e.g. with ffirst(x, g, na.rm = FALSE). NULL if return.groups = FALSE. [[9]] call match.call() or NULL The GRP() call, obtained from match.call(), or NULL if call = FALSE'
+examples:
+- code: GRP(mtcars$cyl)
+- code: 'GRP(mtcars, ~ cyl + vs + am)       # Or GRP(mtcars, c("cyl","vs","am")) or GRP(mtcars, c(2,8:9))'
+- code: |-
+    g <- GRP(mtcars, ~ cyl + vs + am)  # Saving the object
+    print(g)                           # Printing it
+    plot(g)                            # Plotting it
+    GRPnames(g)                        # Retain group names
+    GRPid(g)                           # Retain group id (same as g$group.id), useful inside fmutate()
+---
+kind: function
+name: GRP.default
+exported: true
+signature: GRP.default(X, by = NULL, sort = .op[["sort"]], decreasing = FALSE, na.last = TRUE,return.groups = TRUE, return.order = sort, method = "auto",drop = TRUE, call = TRUE, ...)
+---
+kind: function
+name: is_GRP
+exported: true
+signature: is_GRP(x) inherits(x, "GRP")
+---
+kind: function
+name: GRPnames
+exported: true
+signature: GRPnames(x, force.char = TRUE, sep = ".")
+---
+kind: function
+name: GRPid
+exported: true
+signature: GRPid(x, sort = FALSE, ...)
+---
+kind: function
+name: GRPN
+exported: true
+signature: GRPN(x, expand = TRUE, ...)
+---
+kind: function
+name: as_factor_GRP
+exported: true
+signature: as_factor_GRP(x, ordered = FALSE, sep = ".")
+---
+kind: function
+name: finteraction
+exported: true
+signature: finteraction(..., factor = TRUE, ordered = FALSE, sort = factor && .op[["sort"]], method = "auto", sep = ".")
+---
+kind: function
+name: itn
+exported: true
+signature: itn(...) finteraction(...)
+---
+kind: function
+name: fgroup_by
+exported: true
+signature: 'fgroup_by(.X, ..., sort = .op[["sort"]], decreasing = FALSE, na.last = TRUE, return.groups = TRUE, return.order = sort, method = "auto", .drop = TRUE) {          #   e <- substitute(list(...))'
+---
+kind: function
+name: group_by_vars
+exported: true
+signature: group_by_vars(X, by = NULL, ...)
+---
+kind: function
+name: fungroup
+exported: true
+signature: fungroup(X, ...)
+---
+kind: function
+name: fgroup_vars
+exported: true
+signature: fgroup_vars(X, return = "data")
+---
+kind: function
+name: is_qG
+exported: true
+signature: is_qG(x) is.integer(x) && inherits(x, "qG")
+---
+kind: function
+name: as_factor_qG
+exported: true
+signature: as_factor_qG(x, ordered = FALSE, na.exclude = TRUE)
+---
+kind: function
+name: qF
+exported: true
+signature: qF(x, ordered = FALSE, na.exclude = TRUE, sort = .op[["sort"]], drop = FALSE,keep.attr = TRUE, method = "auto")
+purpose: Fast Factor Generation, Interactions and Vector Grouping
+arguments:
+  \dots: multiple atomic vectors or factors, or a single list of equal-length vectors or factors. See Details.
+  drop: logical. If x is a factor, TRUE efficiently drops unused factor levels beforehand using \link{fdroplevels}.
+  factor: logical. TRUE returns an factor, FALSE returns a 'qG' object.
+  keep.attr: logical. If TRUE and x has additional attributes apart from 'levels' and 'class', these are preserved in the conversion to factor.
+  method: 'an integer or character string specifying the method of computation: lllll Int. String Description 1 "auto" automatic selection: if(is.double(x) && sort) "radix" else if(sort && length(x) < 1e5) "rcpp_hash" else "hash". 2 "radix" use radix ordering to generate factors. Supports sort = FALSE only for character vectors. See Details. 3 "hash" use hashing to generate factors. Since v1.8.3 this is a fast hybrid implementation using \link{group} and radix ordering applied to the unique elements. See Details. 4 "rcpp_hash" the previous "hash" algorithm prior to v1.8.3: uses Rcpp::sugar::sort_unique and Rcpp::sugar::match. Only supports sort = TRUE. Note that for finteraction, method = "hash" is always unsorted and method = "rcpp_hash" is not available.'
+  na.exclude: logical. TRUE preserves missing values (i.e. no level is generated for NA). FALSE attaches an additional class "na.included" which is used to skip missing value checks performed before sending objects to C/C++. See Details.
+  ordered: logical. Adds a class 'ordered'.
+  return.groups: logical. TRUE returns the unique elements / groups / levels of x in an attribute called "groups". Unlike qF, they are not converted to character.
+  sep: character. The separator passed to \link{paste} when creating factor levels from multiple grouping variables.
+  sort: logical. TRUE sorts the levels in ascending order (like \link{factor}); FALSE provides the levels in order of first appearance, which can be significantly faster. Note that if a factor is passed as input, only sort = FALSE takes effect and unused levels will be dropped (as factors usually have sorted levels and checking sortedness can be expensive).
+  x: a atomic vector, factor or quick-group.
+returns: 'qF returns an (ordered) factor. qG returns an object of class ''qG'': an integer grouping vector with an attribute "N.groups" indicating the number of groups, and, if return.groups = TRUE, an attribute "groups" containing the vector of unique groups / elements in x corresponding to the integer-id. finteraction can return either.'
+examples:
+- code: |-
+    cylF <- qF(mtcars$cyl)     # Factor from atomic vector
+    cylG <- qG(mtcars$cyl)     # Quick-group from atomic vector
+    cylG                       # See the simple structure of this object
+- code: |-
+    cf  <- qF(wlddev$country)  # Bigger data
+    cf2 <- qF(wlddev$country, na.exclude = FALSE)  # With na.included class
+    dat <- num_vars(wlddev)
+- code: '% No code relying on suggested package'
+---
+kind: function
+name: qG
+exported: true
+signature: qG(x, ordered = FALSE, na.exclude = TRUE, sort = .op[["sort"]],return.groups = FALSE, method = "auto")
+---
+kind: function
+name: funique
+exported: true
+signature: funique(x, ...) UseMethod("funique")
+purpose: Fast Unique Elements / Rows
+arguments:
+  \dots: arguments passed to \link{radixorder}, e.g. decreasing or na.last. Only applicable if method = "radix".
+  all: logical. TRUE returns all duplicated values, including the first occurrence.
+  cols: 'compute unique rows according to a subset of columns. Columns can be selected using column names, indices, a logical vector or a selector function (e.g. is.character). Note: All columns are returned.'
+  drop.index.levels: character. Either "id", "time", "all" or "none". See indexing.
+  method: 'an integer or character string specifying the method of computation: lllll Int. String Description 1 "auto" automatic selection: hash if sort = FALSE else radix. 2 "radix" use radix ordering to determine unique values. Supports sort = FALSE but only for character data. 3 "hash" use index hashing to determine unique values. Supports sort = TRUE but only for atomic vectors (default method).'
+  sort: logical. TRUE orders the unique elements / rows. FALSE returns unique values in order of first occurrence.
+  x: a atomic vector or data frame / list of equal-length columns.
+returns: funique returns x with duplicate elements/rows removed, fnunique returns an integer giving the number of unique values/rows, fduplicated gives a logical vector with TRUE indicating duplicated elements/rows. % sorted in ascending order if sort = TRUE, and in order of first occurrence if sort = FALSE.
+examples:
+- code: funique(mtcars$cyl)
+- code: funique(gv(mtcars, c(2,8,9)))
+- code: funique(mtcars, cols = c(2,8,9))
+---
+kind: function
+name: funique.default
+exported: true
+signature: funique.default(x, sort = FALSE, method = "auto", ...)
+---
+kind: function
+name: funique.data.frame
+exported: true
+signature: funique.data.frame(x, cols = NULL, sort = FALSE, method = "auto", ...)
+---
+kind: function
+name: fnunique
+exported: true
+signature: fnunique(x)
+---
+kind: function
+name: any_duplicated
+exported: true
+signature: any_duplicated(x) fnunique(x) < (if(is.atomic(x)) length(x) else .Call(C_fnrow, x))
+---
+kind: function
+name: fduplicated
+exported: true
+signature: fduplicated(x, all = FALSE)
+---
+kind: function
+name: fdroplevels
+exported: true
+signature: fdroplevels(x, ...) UseMethod("fdroplevels")
+purpose: Fast Removal of Unused Factor Levels
+arguments:
+  \dots: not used.
+  x: a factor, or data frame / list containing one or more factors.
+returns: x with unused factor levels removed.
+examples:
+- code: f <- iris$Species[1:100]
+- code: fdroplevels(f)
+- code: identical(fdroplevels(f), droplevels(f))
+---
+kind: function
+name: fdroplevels.factor
+exported: true
+signature: fdroplevels.factor(x, ...)
+---
+kind: function
+name: fdroplevels.data.frame
+exported: true
+signature: fdroplevels.data.frame(x, ...)
+---
+kind: function
+name: rapply2d
+exported: true
+signature: rapply2d(l, FUN, ..., classes = "data.frame")
+purpose: Recursively Apply a Function to a List of Data Objects
+arguments:
+  FUN: a function that can be applied to all 'atomic' elements in l.
+  \dots: additional elements passed to FUN.
+  classes: character. Classes of list-based objects inside l that should be considered as atomic.
+  l: a list.
+returns: A list of the same structure as l, where FUN was applied to all atomic elements and list-based objects of a class included in classes.
+examples:
+- code: l <- list(mtcars, list(mtcars, as.matrix(mtcars)))
+- code: rapply2d(l, fmean)
+- code: unlist2d(rapply2d(l, fmean))
+---
+kind: function
+name: list_elem
+exported: true
+signature: list_elem(l, return = "sublist", keep.class = FALSE)
+---
+kind: function
+name: atomic_elem
+exported: true
+signature: atomic_elem(l, return = "sublist", keep.class = FALSE)
+---
+kind: function
+name: is_unlistable
+exported: true
+signature: is_unlistable(l, DF.as.list = FALSE)
+purpose: Unlistable Lists
+arguments:
+  DF.as.list: logical. TRUE treats data frames like (sub-)lists; FALSE like atomic elements.
+  l: a list.
+  x: an R object.
+returns: logical(1) - TRUE or FALSE.
+examples:
+- code: l <- list(1, 2, list(3, 4, "b", FALSE))
+- code: is_unlistable(l)
+- code: l <- list(1, 2, list(3, 4, "b", FALSE, e ~ b))
+---
+kind: function
+name: ldepth
+exported: true
+signature: ldepth(l, DF.as.list = FALSE)
+purpose: Determine the Depth / Level of Nesting of a List
+arguments:
+  DF.as.list: logical. TRUE treats data frames like (sub-)lists; FALSE like atomic elements.
+  l: a list.
+returns: A single integer indicating the depth of the list.
+examples:
+- code: l <- list(1, 2)
+- code: ldepth(l)
+- code: l <- list(1, 2, mtcars)
+---
+kind: function
+name: has_elem
+exported: true
+signature: has_elem(l, elem, recursive = TRUE, DF.as.list = FALSE, regex = FALSE, ...)
+---
+kind: function
+name: get_elem
+exported: true
+signature: get_elem(l, elem, recursive = TRUE, DF.as.list = FALSE,keep.tree = FALSE, keep.class = FALSE,regex = FALSE, invert = FALSE, ...)
+---
+kind: function
+name: reg_elem
+exported: true
+signature: reg_elem(l, recursive = TRUE, keep.tree = FALSE, keep.class = FALSE)
+---
+kind: function
+name: irreg_elem
+exported: true
+signature: irreg_elem(l, recursive = TRUE, keep.tree = FALSE, keep.class = FALSE)
+---
+kind: function
+name: psacf
+exported: true
+signature: psacf(x, ...) UseMethod("psacf")
+purpose: Auto- and Cross- Covariance and Correlation Function Estimation for Panel Series
+arguments:
+  \dots: further arguments to be passed to \link{plot.acf}.
+  by: 'data.frame method: Same input as g, but also allows one- or two-sided formulas using the variables in x, i.e. ~ idvar or var1 + var2 ~ idvar1 + idvar2.'
+  cols: 'data.frame method: Select columns using a function, column names, indices or a logical vector. Note: cols is ignored if a two-sided formula is passed to by.'
+  g: a factor, \link{GRP} object, or atomic vector / list of vectors (internally grouped with \link{group}) used to group x.
+  gscale: logical. Do a groupwise scaling / standardization of x, y (using \link{fscale} and the groups supplied to g) before computing panel-autocovariances / correlations. See Details.
+  lag.max: integer. Maximum lag at which to calculate the acf. Default is 2*sqrt(length(x)/ng) where ng is the number of groups in the panel series / supplied to g.
+  plot: logical. If TRUE (default) the acf is plotted.
+  t: a time vector or list of vectors. See \link{flag}.
+  type: character. String giving the type of acf to be computed. Allowed values are "correlation" (the default), "covariance" or "partial".
+  x, y: a numeric vector, 'indexed_series' ('pseries'), data frame or 'indexed_frame' ('pdata.frame').
+returns: An object of class 'acf', see \link{acf}. The result is returned invisibly if plot = TRUE.
+examples:
+- code: 'head(wlddev)                                                    # See also help(wlddev)'
+- code: |-
+    psacf(wlddev$PCGDP, wlddev$country, wlddev$year)                # ACF of GDP per Capita
+    psacf(wlddev, PCGDP ~ country, ~year)                           # Same using data.frame method
+    psacf(wlddev$PCGDP, wlddev$country)                             # The Data is sorted, can omit t
+    pspacf(wlddev$PCGDP, wlddev$country)                            # Partial ACF
+    psccf(wlddev$PCGDP, wlddev$LIFEEX, wlddev$country)              # CCF with Life-Expectancy at Birth
+- code: |-
+    psacf(wlddev, PCGDP + LIFEEX + ODA ~ country, ~year)            # ACF and CCF of GDP, LIFEEX and ODA
+    psacf(wlddev, ~ country, ~year, c(9:10,12))                     # Same, using cols argument
+    pspacf(wlddev, ~ country, ~year, c(9:10,12))                    # Partial ACF
+---
+kind: function
+name: psacf.default
+exported: true
+signature: psacf.default(x, g, t = NULL, lag.max = NULL, type = c("correlation", "covariance","partial"), plot = TRUE, gscale = TRUE, ...)
+---
+kind: function
+name: psacf.data.frame
+exported: true
+signature: psacf.data.frame(x, by, t = NULL, cols = is.numeric, lag.max = NULL, type = c("correlation", "covariance","partial"), plot = TRUE, gscale = TRUE, ...)
+---
+kind: function
+name: pspacf
+exported: true
+signature: pspacf(x, ...) UseMethod("pspacf")
+---
+kind: function
+name: pspacf.default
+exported: true
+signature: pspacf.default(x, g, t = NULL, lag.max = NULL, plot = TRUE, gscale = TRUE, ...)
+---
+kind: function
+name: pspacf.data.frame
+exported: true
+signature: pspacf.data.frame(x, by, t = NULL, cols = is.numeric, lag.max = NULL, plot = TRUE, gscale = TRUE, ...)
+---
+kind: function
+name: psccf
+exported: true
+signature: psccf(x, y, ...) UseMethod("psccf")
+---
+kind: function
+name: psccf.default
+exported: true
+signature: psccf.default(x, y, g, t = NULL, lag.max = NULL, type = c("correlation", "covariance"), plot = TRUE, gscale = TRUE, ...)
+---
+kind: function
+name: massign
+exported: true
+signature: massign(nam, values, envir = parent.frame()) invisible(.Call(C_multiassign, nam, values, envir))
+---
+kind: function
+name: vlabels
+exported: true
+signature: vlabels(X, attrn = "label", use.names = TRUE) .Call(C_vlabels, X, attrn, use.names)
+---
+kind: function
+name: setLabels
+exported: true
+signature: setLabels(X, value = NULL, attrn = "label", cols = NULL)
+---
+kind: function
+name: vclasses
+exported: true
+signature: vclasses(X, use.names = TRUE)
+---
+kind: function
+name: vtypes
+exported: true
+signature: vtypes(X, use.names = TRUE)
+---
+kind: function
+name: vlengths
+exported: true
+signature: vlengths(X, use.names = TRUE) .Call(C_vlengths, X, use.names)
+---
+kind: function
+name: namlab
+exported: true
+signature: namlab(X, class = FALSE, attrn = "label", N = FALSE, Ndistinct = FALSE)
+---
+kind: function
+name: add_stub
+exported: true
+signature: add_stub(X, stub, pre = TRUE, cols = NULL)
+---
+kind: function
+name: rm_stub
+exported: true
+signature: rm_stub(X, stub, pre = TRUE, regex = FALSE, cols = NULL, ...)
+---
+kind: function
+name: setRownames
+exported: true
+signature: setRownames(object, nm = if(is.atomic(object)) seq_row(object) else NULL)
+---
+kind: function
+name: setColnames
+exported: true
+signature: setColnames(object, nm)
+---
+kind: function
+name: setDimnames
+exported: true
+signature: setDimnames(object, dn, which = NULL)
+---
+kind: function
+name: all_identical
+exported: true
+signature: all_identical(...)
+---
+kind: function
+name: all_obj_equal
+exported: true
+signature: all_obj_equal(...)
+---
+kind: function
+name: all_funs
+exported: true
+signature: all_funs(expr) .Call(C_all_funs, expr)
+---
+kind: function
+name: cinv
+exported: true
+signature: cinv(x) chol2inv(chol(x))
+---
+kind: function
+name: vec
+exported: true
+signature: vec(X)
+---
+kind: function
+name: unattrib
+exported: true
+signature: unattrib(object) `attributes<-`(object, NULL)
+---
+kind: function
+name: setAttrib
+exported: true
+signature: setAttrib(object, a) .Call(C_setAttrib, object, a)
+---
+kind: function
+name: setattrib
+exported: true
+signature: setattrib(object, a)
+---
+kind: function
+name: copyAttrib
+exported: true
+signature: copyAttrib(to, from) .Call(C_copyAttrib, to, from)
+---
+kind: function
+name: copyMostAttrib
+exported: true
+signature: copyMostAttrib(to, from) .Call(C_copyMostAttrib, to, from)
+---
+kind: function
+name: is_categorical
+exported: true
+signature: is_categorical(x) !is.numeric(x)
+---
+kind: function
+name: is_date
+exported: true
+signature: is_date(x) inherits(x, c("Date","POSIXlt","POSIXct"))
+---
+kind: function
+name: whichv
+exported: true
+signature: whichv(x, value, invert = FALSE) .Call(C_whichv, x, value, invert)
+---
+kind: function
+name: whichNA
+exported: true
+signature: whichNA(x, invert = FALSE) .Call(C_whichv, x, NA, invert)
+---
+kind: function
+name: frange
+exported: true
+signature: frange(x, na.rm = .op[["na.rm"]], finite = FALSE) .Call(C_frange, x, na.rm, finite)
+---
+kind: function
+name: alloc
+exported: true
+signature: alloc(value, n, simplify = TRUE) .Call(C_alloc, value, n, simplify)
+---
+kind: function
+name: vgcd
+exported: true
+signature: vgcd(x) .Call(C_vecgcd, x)
+---
+kind: function
+name: fdist
+exported: true
+signature: fdist(x, v = NULL, ..., method = "euclidean", nthreads = .op[["nthreads"]]) .Call(C_fdist, if(is.atomic(x)) x else qM(x), v, method, nthreads)
+purpose: Fast and Flexible Distance Computations
+arguments:
+  \dots: not used. A placeholder for possible future arguments.
+  method: 'an integer or character string indicating the method of computing distances. lllll Int. String Description 1 "euclidean" euclidean distance 2 "euclidean_squared" squared euclidean distance (more efficient) %Note: The mahalanobis distance can be computed using: x_mahal = t(forwardsolve(t(chol(cov(x))), t(x))). See Examples.'
+  nthreads: integer. The number of threads to use. If v = NULL (full distance matrix), multithreading is along the distance matrix columns (decreasing thread loads as matrix is lower triangular). If v is supplied, multithreading is at the sub-column level (across elements).
+  v: an (optional) numeric (double) vector such that length(v) == NCOL(x), to compute distances with (the rows of) x. Other vector types will be coerced.
+  x: a numeric vector or matrix. Data frames/lists can be passed but will be converted to matrix using \link{qM}. Non-numeric (double) inputs will be coerced.
+returns: If v = NULL, a full lower-triangular distance matrix between the rows of x is computed and returned as a 'dist' object (all methods apply, see \link{dist}). Otherwise, a numeric vector of distances of each row of x with v is returned. See Examples.
+examples:
+- code: m = as.matrix(mtcars)
+- code: 'str(fdist(m)) # Same as dist(m)'
+- code: d = fdist(m, fmean(m))
+---
+kind: function
+name: allNA
+exported: true
+signature: allNA(x) .Call(C_allNA, x, TRUE)
+---
+kind: function
+name: anyv
+exported: true
+signature: anyv(x, value) .Call(C_anyallv, x, value, FALSE)
+---
+kind: function
+name: allv
+exported: true
+signature: allv(x, value) .Call(C_anyallv, x, value, TRUE)
+---
+kind: function
+name: copyv
+exported: true
+signature: copyv(X, v, R, ..., invert = FALSE, vind1 = FALSE, xlist = FALSE)
+---
+kind: function
+name: setv
+exported: true
+signature: setv(X, v, R, ..., invert = FALSE, vind1 = FALSE, xlist = FALSE)
+---
+kind: function
+name: setop
+exported: true
+signature: setop(X, op, V, ..., rowwise = FALSE)
+---
+kind: function
+name: missing_cases
+exported: true
+signature: missing_cases(X, cols = NULL, prop = 0, count = FALSE)
+---
+kind: function
+name: na_rm
+exported: true
+signature: 'na_rm(x) .Call(C_na_rm, x)  # x[!is.na(x)'
+---
+kind: function
+name: na_omit
+exported: true
+signature: na_omit(X, cols = NULL, na.attr = FALSE, prop = 0, ...)
+---
+kind: function
+name: na_insert
+exported: true
+signature: na_insert(X, prop = 0.1, value = NA, set = FALSE)
+---
+kind: function
+name: fnlevels
+exported: true
+signature: fnlevels(x) length(attr(x, "levels"))
+---
+kind: function
+name: fnrow
+exported: true
+signature: 'fnrow(X) .Call(C_fnrow, X)  # if(is.list(X)) length(.subset2(X, 1L)) else dim(X)'
+---
+kind: function
+name: fncol
+exported: true
+signature: fncol(X) if(is.list(X)) length(unclass(X)) else dim(X)
+---
+kind: function
+name: fdim
+exported: true
+signature: fdim(X)
+---
+kind: function
+name: seq_row
+exported: true
+signature: seq_row(X) seq_len(.Call(C_fnrow, X))
+---
+kind: function
+name: seq_col
+exported: true
+signature: seq_col(X) if(is.list(X)) seq_along(unclass(X)) else seq_len(dim(X)[2L])
+---
+kind: function
+name: as_numeric_factor
+exported: true
+signature: as_numeric_factor(X, keep.attr = TRUE)
+---
+kind: function
+name: as_integer_factor
+exported: true
+signature: as_integer_factor(X, keep.attr = TRUE)
+---
+kind: function
+name: as_character_factor
+exported: true
+signature: as_character_factor(X, keep.attr = TRUE)
+---
+kind: function
+name: fmatch
+exported: true
+signature: fmatch(x, table, nomatch = NA_integer_, count = FALSE, overid = 1L) .Call(C_fmatch, x, table, nomatch, count, overid)
+arguments:
+  \dots: further arguments to fmatch.
+  count: 'logical. Counts number of (unique) matches and attaches 4 attributes: "N.nomatch": The number of elements in x not matched = sum(result == nomatch). "N.groups": The size of the table = NROW(table). "N.distinct": The number of unique matches = fndistinct(result[result != nomatch]). "class": The \link[=qG]{"qG"} class: needed for optimized computations on the results object (e.g. funique(result), which is needed for a full join). Note that computing these attributes requires an extra pass through the matching vector. Also note that these attributes contain no general information about whether either x or table are unique, except for two special cases when N.groups = N.distinct (table is unique) or length(result) = N.distinct (x is unique). Otherwise use \link{any_duplicated} to check x/table.'
+  e: the error message thrown by ckmatch for non-matched elements. The message is followed by the comma-separated non-matched elements.
+  nomatch: integer. Value to be returned in the case when no match is found. Default is NA_integer_.
+  overid: 'integer. If x/table are lists/data frames, fmatch compares the rows incrementally, starting with the first two columns, and matching further columns as necessary (see Details). Overidentification corresponds to the case when a subset of the columns uniquely identify the data. In this case this argument controls the behavior: 0: Early termination: stop matching additional columns. Most efficient. 1: Continue matching columns and issue a warning that the data is overidentified. 2: Continue matching columns without warning.'
+  table: a vector, list or data frame to match against.
+  x: a vector, list or data frame whose elements are matched against table. If a list/data frame, matches are found by comparing rows, unlike \link{match} which compares columns.
+returns: Integer vector containing the positions of first matches of x in table. nomatch is returned for elements of x that have no match in table. If count = TRUE, the result has additional attributes and a class \link[=qG]{"qG"}.
+examples:
+- code: x <- c("b", "c", "a", "e", "f", "ff")
+- code: fmatch(x, letters)
+- code: fmatch(x, letters, nomatch = 0)
+---
+kind: function
+name: ckmatch
+exported: true
+signature: ckmatch(x, table, e = "Unknown columns:", ...) if(anyNA(m <- fmatch(x, table, NA_integer_, ...))) stop(paste(e, if(is.list(x)) paste(c("\n", capture.output(ss(x, is.na(m)))), collapse = "\n") else paste(x[is.na(m)], collapse = ", ")))
+---
+kind: function
+name: fmin
+exported: true
+signature: fmin(x, ...) UseMethod("fmin")
+---
+kind: function
+name: fmin.default
+exported: true
+signature: fmin.default(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, ...)
+---
+kind: function
+name: fmin.matrix
+exported: true
+signature: fmin.matrix(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: fmin.data.frame
+exported: true
+signature: fmin.data.frame(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: fmax
+exported: true
+signature: fmax(x, ...) UseMethod("fmax")
+---
+kind: function
+name: fmax.default
+exported: true
+signature: fmax.default(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, ...)
+---
+kind: function
+name: fmax.matrix
+exported: true
+signature: fmax.matrix(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: fmax.data.frame
+exported: true
+signature: fmax.data.frame(x, g = NULL, TRA = NULL, na.rm = .op[["na.rm"]], use.g.names = TRUE, drop = TRUE, ...)
+---
+kind: function
+name: fquantile
+exported: true
+signature: fquantile(x, probs = c(0, 0.25, 0.5, 0.75, 1), w = NULL,o = if(length(x) > 1e5L && length(probs) > log(length(x))) radixorder(x) else NULL,na.rm = .op[["na.rm"]], type = 7L, names = TRUE,check.o = is.null(attr(o, "sorted")))
+purpose: Fast (Weighted) Sample Quantiles and Range
+arguments:
+  check.o: logical. If o is supplied, TRUE runs through o once and checks that it is valid, i.e. that each element is in [1, length(x)]. Set to FALSE for significant speedup if o is known to be valid.
+  finite: logical. Omit all non-finite values.
+  na.rm: logical. Remove missing values, default TRUE.
+  names: logical. Generates names of the form paste0(round(probs * 100, 1), "\%") (in C). Set to FALSE for speedup.
+  o: integer. An vector giving the ordering of the elements in x, such that identical(x[o], sort(x)). If available this considerably speeds up the estimation.
+  probs: numeric vector of probabilities with values in [0,1].
+  type: integer. Quantile types 4-9. See \link{quantile}. Further details are provided in Hyndman and Fan (1996) who recommended type 8. The default method is type 7.
+  w: a numeric vector of strictly positive sampling weights. Missing weights are only supported if x is also missing.
+  x: a numeric or integer vector.
+returns: A vector of quantiles. If names = TRUE, fquantile generates names as paste0(round(probs * 100, 1), "\%") (in C).
+examples:
+- code: frange(mtcars$mpg)
+- code: fquantile(mtcars$mpg)
+- code: w = alloc(abs(rnorm(1)), 32)
+---
+kind: function
+name: mrtl
+exported: true
+signature: mrtl(X, names = FALSE, return = "list")
+---
+kind: function
+name: mctl
+exported: true
+signature: mctl(X, names = FALSE, return = "list")
+---
+kind: function
+name: seqid
+exported: true
+signature: seqid(x, o = NULL, del = 1L, start = 1L, na.skip = FALSE, skip.seq = FALSE, check.o = TRUE)
+purpose: Generate Group-Id from Integer Sequences
+arguments:
+  check.o: 'logical. Programmers option: FALSE prevents checking that each element of o is in the range [1, length(x)], it only checks the length of o. This gives some extra speed, but will terminate R if any element of o is too large or too small.'
+  del: integer. The integer deliminating two consecutive points in a sequence. del = 1 lets seqid track sequences of the form c(1,2,3,..), del = 2 tracks sequences c(1,3,5,..) etc.
+  na.skip: logical. TRUE skips missing values in the sequence. The default behavior is skipping such that seqid(c(1, NA, 2)) is regarded as one sequence and coded as c(1, NA, 1).
+  o: an (optional) integer ordering vector specifying the order by which to pass through x.
+  skip.seq: logical. If na.skip = TRUE, this changes the behavior such that missing values are viewed as part of the sequence, i.e. seqid(c(1, NA, 3)) is regarded as one sequence and coded as c(1, NA, 1).
+  start: integer. The starting value of the resulting sequence id. Default is starting from 1.
+  x: a factor or integer vector. Numeric vectors will be converted to integer i.e. rounded downwards.
+returns: An integer vector of class 'qG'. See \link{qG}.
+examples:
+- code: |-
+    data <- data.frame(id = rep(1:3, each = 4),
+    time = c(1:4, 1:2, 4:5, 1:4),
+    value = rnorm(12))
+- code: data
+- code: L(data, 1, value ~ id, ~time)
+---
+kind: function
+name: groupid
+exported: true
+signature: groupid(x, o = NULL, start = 1L, na.skip = FALSE, check.o = TRUE)
+purpose: Generate Run-Length Type Group-Id
+arguments:
+  o: an (optional) integer ordering vector specifying the order by which to pass through x.
+  start: integer. The starting value of the resulting group-id. Default is starting from 1.
+  x: an atomic vector of any type. Attributes are not considered.
+returns: An integer vector of class 'qG'. See \link{qG}.
+examples:
+- code: groupid(airquality$Month)
+- code: groupid(airquality$Month, start = 0)
+- code: groupid(wlddev$country)[1:100]
+---
+kind: function
+name: roworder
+exported: true
+signature: roworder(X, ..., na.last = TRUE, verbose = .op[["verbose"]])
+purpose: Fast Reordering of Data Frame Rows
+arguments:
+  X: a data frame or list of equal-length columns.
+  \dots: comma-separated columns of X to sort by e.g. var1, var2. Negatives i.e. -var1, var2 can be used to sort in decreasing order of var1. Internally all expressions are turned into strings and startsWith(expr, "-") is used to detect this, thus it does not negate the actual values (which may as well be strings), and you cannot apply any other functions to columns inside roworder() to induce different sorting behavior.
+  cols: select columns to sort by using a function, column names, indices or a logical vector. The default NULL sorts by all columns in order of occurrence (from left to right).
+  decreasing: logical. Should the sort order be increasing or decreasing? Can also be a vector of length equal to the number of arguments in cols (argument passed to \link{radixorder}).
+  na.last: logical. If TRUE, missing values in the sorting columns are placed last; if FALSE, they are placed first; if NA they are removed (argument passed to \link{radixorder}).
+  neworder: an ordering vector, can be < nrow(X). if pos = "front" or pos = "end", a logical vector can also be supplied. This argument overwrites cols.
+  pos: integer or character. Different arrangement options if !is.null(neworder) && length(neworder) < nrow(X). lllll Int. String Description 1 "front" move rows in neworder to the front (top) of X (the default). 2 "end" move rows in neworder to the end (bottom) of X. 3 "exchange" just exchange the order of rows in neworder, other rows remain in the same position. 4 "after" place all further selected rows behind the first selected row.
+  verbose: logical. 1L (default) prints a message when ordering a grouped or indexed frame, indicating that this is not efficient and encouraging reordering the data prior to the grouping/indexing step. Users can also set verbose = 2L to also toggle a message if x is already sorted, implying that no copy was made and the call to roworder(v) is redundant.
+returns: A copy of X with rows reordered. If X is already sorted, X is simply returned.
+examples:
+- code: head(roworder(airquality, Month, -Ozone))
+- code: 'head(roworder(airquality, Month, -Ozone, na.last = NA))  # Removes the missing values in Ozone'
+- code: head(roworderv(airquality, c("Month", "Ozone"), decreasing = c(FALSE, TRUE)))
+---
+kind: function
+name: roworderv
+exported: true
+signature: roworderv(X, cols = NULL, neworder = NULL, decreasing = FALSE, na.last = TRUE, pos = "front", verbose = .op[["verbose"]])
+---
+kind: function
+name: colorder
+exported: true
+signature: colorder(.X, ..., pos = "front")
+purpose: Fast Reordering of Data Frame Columns
+arguments:
+  .X, X: a data frame or list.
+  \dots: 'for colorder: Column names of .X in the new order (can also use sequences i.e. col1:coln, newname = colk, \dots). For colorderv: Further arguments to \link{grep} if regex = TRUE.'
+  neworder: a vector of column names, positive indices, a suitable logical vector, a function such as is.numeric, or a vector of regular expressions matching column names (if regex = TRUE).
+  pos: integer or character. Different options regarding column arrangement if ...length() < ncol(.X) (or length(neworder) < ncol(X)). lllll Int. String Description 1 "front" move specified columns to the front (the default). 2 "end" move specified columns to the end. 3 "exchange" just exchange the positions of selected columns, other columns remain in the same position. 4 "after" place all further selected columns behind the first selected column.
+  regex: logical. TRUE will do regular expression search on the column names of X using a (vector of) regular expression(s) passed to neworder. Matching is done using \link{grep}. Note that multiple regular expressions will be matched in the order they are passed, and \link{funique} will be applied to the resulting set of indices.
+returns: .X/X with columns reordered (no deep copies).
+examples:
+- code: head(colorder(mtcars, vs, cyl:hp, am))
+- code: head(colorder(mtcars, vs, cyl:hp, am, pos = "end"))
+- code: head(colorder(mtcars, vs, cyl:hp, am, pos = "after"))
+---
+kind: function
+name: colorderv
+exported: true
+signature: colorderv(X, neworder = radixorder(names(X)), pos = "front", regex = FALSE, ...)
+---
+kind: function
+name: frename
+exported: true
+signature: frename(.x, ..., cols = NULL, .nse = TRUE)
+purpose: Fast Renaming and Relabelling Objects
+arguments:
+  .nse: logical. TRUE allows non-standard evaluation of tagged vector expressions, allowing you to supply new names without quotes. Set to FALSE for programming or passing vectors of names.
+  .x: 'for (f/set)rename: an R object with a "names" attribute. For (set)relabel: a named list.'
+  \dots: either tagged vector expressions of the form name = newname / name = newlabel (frename also supports newname = name), a (named) vector of names/labels, or a single function (+ optional arguments to the function) applied to all names/labels (of columns/elements selected in cols).
+  attrn: character. Name of attribute to store labels or retrieve labels from.
+  cols: If \dots is a function, select a subset of columns/elements to rename/relabel using names, indices, a logical vector or a function applied to the columns if .x is a list (e.g. is.numeric).
+returns: .x renamed / relabelled. setrename and setrelabel return .x invisibly.
+examples:
+- code: |-
+    head(frename(iris, Sepal.Length = SL, Sepal.Width = SW,
+    Petal.Length = PL, Petal.Width = PW))
+- code: |-
+    head(frename(iris, Sepal.Length = "S L", Sepal.Width = "S W",
+    Petal.Length = "P L", Petal.Width = "P W"))
+- code: |-
+    head(frename(iris, SL = Sepal.Length, SW = Sepal.Width,
+    PL = Petal.Length, PW = Petal.Width))
+---
+kind: function
+name: setrename
+exported: true
+signature: setrename(.x, ..., cols = NULL, .nse = TRUE)
+---
+kind: function
+name: relabel
+exported: true
+signature: relabel(.x, ..., cols = NULL, attrn = "label")
+---
+kind: function
+name: setrelabel
+exported: true
+signature: setrelabel(.x, ..., cols = NULL, attrn = "label")
