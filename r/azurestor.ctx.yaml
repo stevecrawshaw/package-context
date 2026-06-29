@@ -1,0 +1,623 @@
+---
+kind: context_header
+llm_instructions: This is an LLM-optimized API specification for the R package 'AzureStor'. Use this context to write correct code using AzureStor functions. Each 'function' record describes a public function with its signature, arguments, and purpose. The 'package' record contains metadata. All listed functions are part of the public API.
+---
+kind: package
+schema_version: '1.1'
+name: AzureStor
+version: 3.7.1
+language: R
+description: Storage Management in 'Azure'
+---
+kind: function
+name: do_container_op
+exported: true
+signature: do_container_op(container, operation="", options=list(), headers=list(), http_verb="GET", ...)
+---
+kind: function
+name: call_storage_endpoint
+exported: true
+signature: call_storage_endpoint(endpoint, path, options=list(), headers=list(), body=NULL, ...,http_verb=c("GET", "DELETE", "PUT", "POST", "HEAD", "PATCH"),http_status_handler=c("stop", "warn", "message", "pass"),timeout=getOption("azure_storage_timeout"),progress=NULL, return_headers=(http_verb == "HEAD"))
+---
+kind: function
+name: storage_save_rds
+exported: true
+signature: storage_save_rds(object, container, file, ...)
+---
+kind: function
+name: storage_load_rds
+exported: true
+signature: storage_load_rds(container, file, ...)
+---
+kind: function
+name: storage_save_rdata
+exported: true
+signature: storage_save_rdata(..., container, file, envir=parent.frame())
+---
+kind: function
+name: storage_load_rdata
+exported: true
+signature: storage_load_rdata(container, file, envir=parent.frame(), ...)
+---
+kind: function
+name: storage_write_delim
+exported: true
+signature: storage_write_delim(object, container, file, delim="\t", ...)
+---
+kind: function
+name: storage_write_csv
+exported: true
+signature: storage_write_csv(object, container, file, ...)
+---
+kind: function
+name: storage_write_csv2
+exported: true
+signature: storage_write_csv2(object, container, file, ...)
+---
+kind: function
+name: storage_read_delim
+exported: true
+signature: storage_read_delim(container, file, delim="\t", ...)
+---
+kind: function
+name: storage_read_csv
+exported: true
+signature: storage_read_csv(container, file, ...)
+---
+kind: function
+name: storage_read_csv2
+exported: true
+signature: storage_read_csv2(container, file, ...)
+---
+kind: function
+name: file_share
+exported: true
+signature: file_share(endpoint, ...)
+arguments:
+  '...': Further arguments passed to lower-level functions.
+  api_version: If an endpoint object is not supplied, the storage API version to use when interacting with the host. Currently defaults to "2019-07-07".
+  confirm: For deleting a share, whether to ask for confirmation.
+  endpoint: Either a file endpoint object as created by storage_endpoint, or a character string giving the URL of the endpoint.
+  key, token, sas: 'If an endpoint object is not supplied, authentication credentials: either an access key, an Azure Active Directory (AAD) token, or a SAS, in that order of priority.'
+  name: The name of the file share to get, create, or delete.
+  x: For the print method, a file share object.
+returns: For file_share and create_file_share, an S3 object representing an existing or created share respectively. For list_file_shares, a list of such objects.
+examples:
+- code: endp <- file_endpoint("https://mystorage.file.core.windows.net/", key="access_key")
+- code: list_file_shares(endp)
+- code: file_share(endp, "myshare")
+---
+kind: function
+name: list_file_shares
+exported: true
+signature: list_file_shares(endpoint, ...)
+---
+kind: function
+name: create_file_share
+exported: true
+signature: create_file_share(endpoint, ...)
+---
+kind: function
+name: delete_file_share
+exported: true
+signature: delete_file_share(endpoint, ...)
+---
+kind: function
+name: list_azure_files
+exported: true
+signature: list_azure_files(share, dir="/", info=c("all", "name"),prefix=NULL, recursive=FALSE)
+---
+kind: function
+name: upload_azure_file
+exported: true
+signature: upload_azure_file(share, src, dest=basename(src), create_dir=FALSE, blocksize=2^22, put_md5=FALSE,use_azcopy=FALSE)
+---
+kind: function
+name: multiupload_azure_file
+exported: true
+signature: multiupload_azure_file(share, src, dest, recursive=FALSE, create_dir=recursive, blocksize=2^22,put_md5=FALSE, use_azcopy=FALSE,max_concurrent_transfers=10)
+---
+kind: function
+name: download_azure_file
+exported: true
+signature: download_azure_file(share, src, dest=basename(src), blocksize=2^22, overwrite=FALSE,check_md5=FALSE, use_azcopy=FALSE)
+---
+kind: function
+name: multidownload_azure_file
+exported: true
+signature: multidownload_azure_file(share, src, dest, recursive=FALSE, blocksize=2^22, overwrite=FALSE,check_md5=FALSE, use_azcopy=FALSE,max_concurrent_transfers=10)
+---
+kind: function
+name: delete_azure_file
+exported: true
+signature: delete_azure_file(share, file, confirm=TRUE)
+---
+kind: function
+name: create_azure_dir
+exported: true
+signature: create_azure_dir(share, dir, recursive=FALSE)
+---
+kind: function
+name: delete_azure_dir
+exported: true
+signature: delete_azure_dir(share, dir, recursive=FALSE, confirm=TRUE)
+---
+kind: function
+name: azure_file_exists
+exported: true
+signature: azure_file_exists(share, file)
+---
+kind: function
+name: azure_dir_exists
+exported: true
+signature: azure_dir_exists(share, dir)
+---
+kind: function
+name: storage_upload
+exported: true
+signature: storage_upload(container, ...)
+---
+kind: function
+name: storage_multiupload
+exported: true
+signature: storage_multiupload(container, ...)
+---
+kind: function
+name: storage_download
+exported: true
+signature: storage_download(container, ...)
+---
+kind: function
+name: storage_multidownload
+exported: true
+signature: storage_multidownload(container, ...)
+---
+kind: function
+name: download_from_url
+exported: true
+signature: download_from_url(src, dest, key=NULL, token=NULL, sas=NULL, ..., overwrite=FALSE)
+---
+kind: function
+name: upload_to_url
+exported: true
+signature: upload_to_url(src, dest, key=NULL, token=NULL, sas=NULL, ...)
+---
+kind: function
+name: get_storage_properties
+exported: true
+signature: get_storage_properties(object, ...)
+---
+kind: function
+name: get_adls_file_acl
+exported: true
+signature: get_adls_file_acl(filesystem, file)
+---
+kind: function
+name: get_adls_file_status
+exported: true
+signature: get_adls_file_status(filesystem, file)
+---
+kind: function
+name: storage_endpoint
+exported: true
+signature: storage_endpoint(endpoint, key=NULL, token=NULL, sas=NULL, api_version, service)
+arguments:
+  '...': For the print method, further arguments passed to lower-level functions.
+  api_version: The storage API version to use when interacting with the host. Defaults to "2019-07-07".
+  endpoint: The URL (hostname) for the endpoint. This must be of the form http[s]://\{account-name\}.\{type\}.\{core-host-name\}, where type is one of "dfs" (corresponding to ADLSgen2), "blob", "file", "queue" or "table". On the public Azure cloud, endpoints will be of the form https://\{account-name\}.\{type\}.core.windows.net.
+  key: The access key for the storage account.
+  sas: A shared access signature (SAS) for the account.
+  service: 'For storage_endpoint, the service endpoint type: either "blob", "file", "adls", "queue" or "table". If this is missing, it is inferred from the endpoint hostname.'
+  token: An Azure Active Directory (AAD) authentication token. This can be either a string, or an object of class AzureToken created by [AzureRMR:reexports]AzureRMR::get_azure_token. The latter is the recommended way of doing it, as it allows for automatic refreshing of expired tokens.
+  x: For the print method, a storage endpoint object.
+returns: storage_endpoint returns an object of S3 class "adls_endpoint", "blob_endpoint", "file_endpoint", "queue_endpoint" or "table_endpoint" depending on the type of endpoint. All of these also inherit from class "storage_endpoint". adls_endpoint, blob_endpoint and file_endpoint return an object of the respective class. Note that while endpoint classes exist for all storage types, currently AzureStor only includes methods for interacting with ADLSgen2, blob and file storage.
+examples:
+- code: |-
+    stor <- AzureRMR::get_azure_login()$
+    get_subscription("sub_id")$
+    get_resource_group("rgname")$
+    get_storage_account("mystorage")
+- code: stor$get_blob_endpoint()
+- code: blob_endpoint("https://mystorage.blob.core.windows.net/", key="access_key")
+---
+kind: function
+name: blob_endpoint
+exported: true
+signature: blob_endpoint(endpoint, key=NULL, token=NULL, sas=NULL,api_version=getOption("azure_storage_api_version"))
+---
+kind: function
+name: file_endpoint
+exported: true
+signature: file_endpoint(endpoint, key=NULL, token=NULL, sas=NULL,api_version=getOption("azure_storage_api_version"))
+---
+kind: function
+name: adls_endpoint
+exported: true
+signature: adls_endpoint(endpoint, key=NULL, token=NULL, sas=NULL,api_version=getOption("azure_storage_api_version"))
+---
+kind: function
+name: list_blob_versions
+exported: true
+signature: list_blob_versions(container, blob)
+---
+kind: function
+name: delete_blob_version
+exported: true
+signature: delete_blob_version(container, blob, version, confirm=TRUE)
+---
+kind: function
+name: storage_container
+exported: true
+signature: storage_container(endpoint, ...)
+---
+kind: function
+name: create_storage_container
+exported: true
+signature: create_storage_container(endpoint, ...)
+---
+kind: function
+name: delete_storage_container
+exported: true
+signature: delete_storage_container(endpoint, ...)
+---
+kind: function
+name: list_storage_containers
+exported: true
+signature: list_storage_containers(endpoint, ...)
+---
+kind: function
+name: list_storage_files
+exported: true
+signature: list_storage_files(container, ...)
+---
+kind: function
+name: create_storage_dir
+exported: true
+signature: create_storage_dir(container, ...)
+---
+kind: function
+name: delete_storage_dir
+exported: true
+signature: delete_storage_dir(container, ...)
+---
+kind: function
+name: delete_storage_file
+exported: true
+signature: delete_storage_file(container, ...)
+---
+kind: function
+name: storage_file_exists
+exported: true
+signature: storage_file_exists(container, file, ...)
+---
+kind: function
+name: storage_dir_exists
+exported: true
+signature: storage_dir_exists(container, dir, ...)
+---
+kind: function
+name: create_storage_snapshot
+exported: true
+signature: create_storage_snapshot(container, file, ...)
+---
+kind: function
+name: list_storage_snapshots
+exported: true
+signature: list_storage_snapshots(container, ...)
+---
+kind: function
+name: delete_storage_snapshot
+exported: true
+signature: delete_storage_snapshot(container, file, ...)
+---
+kind: function
+name: list_storage_versions
+exported: true
+signature: list_storage_versions(container, ...)
+---
+kind: function
+name: delete_storage_version
+exported: true
+signature: delete_storage_version(container, file, ...)
+---
+kind: function
+name: adls_filesystem
+exported: true
+signature: adls_filesystem(endpoint, ...)
+arguments:
+  '...': Further arguments passed to lower-level functions.
+  api_version: If an endpoint object is not supplied, the storage API version to use when interacting with the host. Currently defaults to "2019-07-07".
+  confirm: For deleting a filesystem, whether to ask for confirmation.
+  endpoint: Either an ADLSgen2 endpoint object as created by storage_endpoint or adls_endpoint, or a character string giving the URL of the endpoint.
+  key, token, sas: 'If an endpoint object is not supplied, authentication credentials: either an access key, an Azure Active Directory (AAD) token, or a SAS, in that order of priority. Currently the sas argument is unused.'
+  name: The name of the filesystem to get, create, or delete.
+  x: For the print method, a filesystem object.
+returns: For adls_filesystem and create_adls_filesystem, an S3 object representing an existing or created filesystem respectively. For list_adls_filesystems, a list of such objects.
+examples:
+- code: endp <- adls_endpoint("https://mystorage.dfs.core.windows.net/", key="access_key")
+- code: list_adls_filesystems(endp)
+- code: adls_filesystem(endp, "myfs")
+---
+kind: function
+name: list_adls_filesystems
+exported: true
+signature: list_adls_filesystems(endpoint, ...)
+---
+kind: function
+name: create_adls_filesystem
+exported: true
+signature: create_adls_filesystem(endpoint, ...)
+---
+kind: function
+name: delete_adls_filesystem
+exported: true
+signature: delete_adls_filesystem(endpoint, ...)
+---
+kind: function
+name: list_adls_files
+exported: true
+signature: list_adls_files(filesystem, dir="/", info=c("all", "name"),recursive=FALSE)
+---
+kind: function
+name: multiupload_adls_file
+exported: true
+signature: multiupload_adls_file(filesystem, src, dest, recursive=FALSE, blocksize=2^22, lease=NULL,put_md5=FALSE, use_azcopy=FALSE,max_concurrent_transfers=10)
+---
+kind: function
+name: upload_adls_file
+exported: true
+signature: upload_adls_file(filesystem, src, dest=basename(src), blocksize=2^24, lease=NULL,put_md5=FALSE, use_azcopy=FALSE)
+---
+kind: function
+name: multidownload_adls_file
+exported: true
+signature: multidownload_adls_file(filesystem, src, dest, recursive=FALSE, blocksize=2^24, overwrite=FALSE,check_md5=FALSE, use_azcopy=FALSE,max_concurrent_transfers=10)
+---
+kind: function
+name: download_adls_file
+exported: true
+signature: download_adls_file(filesystem, src, dest=basename(src), blocksize=2^24, overwrite=FALSE,check_md5=FALSE, use_azcopy=FALSE)
+---
+kind: function
+name: delete_adls_file
+exported: true
+signature: delete_adls_file(filesystem, file, confirm=TRUE)
+---
+kind: function
+name: create_adls_dir
+exported: true
+signature: create_adls_dir(filesystem, dir)
+---
+kind: function
+name: delete_adls_dir
+exported: true
+signature: delete_adls_dir(filesystem, dir, recursive=FALSE, confirm=TRUE)
+---
+kind: function
+name: adls_file_exists
+exported: true
+signature: adls_file_exists(filesystem, file)
+---
+kind: function
+name: adls_dir_exists
+exported: true
+signature: adls_dir_exists(filesystem, dir)
+---
+kind: function
+name: call_azcopy
+exported: true
+signature: call_azcopy(..., env=NULL, silent=getOption("azure_storage_azcopy_silent", FALSE))
+---
+kind: function
+name: blob_container
+exported: true
+signature: blob_container(endpoint, ...)
+arguments:
+  '...': Further arguments passed to lower-level functions.
+  api_version: If an endpoint object is not supplied, the storage API version to use when interacting with the host. Currently defaults to "2019-07-07".
+  confirm: For deleting a container, whether to ask for confirmation.
+  endpoint: Either a blob endpoint object as created by storage_endpoint, or a character string giving the URL of the endpoint.
+  key, token, sas: 'If an endpoint object is not supplied, authentication credentials: either an access key, an Azure Active Directory (AAD) token, or a SAS, in that order of priority. If no authentication credentials are provided, only public (anonymous) access to the share is possible.'
+  lease: For deleting a leased container, the lease ID.
+  name: The name of the blob container to get, create, or delete.
+  public_access: For creating a container, the level of public access to allow.
+  x: For the print method, a blob container object.
+returns: For blob_container and create_blob_container, an S3 object representing an existing or created container respectively. For list_blob_containers, a list of such objects.
+examples:
+- code: endp <- blob_endpoint("https://mystorage.blob.core.windows.net/", key="access_key")
+- code: list_blob_containers(endp)
+- code: blob_container(endp, "mycontainer")
+---
+kind: function
+name: list_blob_containers
+exported: true
+signature: list_blob_containers(endpoint, ...)
+---
+kind: function
+name: create_blob_container
+exported: true
+signature: create_blob_container(endpoint, ...)
+---
+kind: function
+name: delete_blob_container
+exported: true
+signature: delete_blob_container(endpoint, ...)
+---
+kind: function
+name: list_blobs
+exported: true
+signature: list_blobs(container, dir="/", info=c("partial", "name", "all"),prefix=NULL, recursive=TRUE)
+---
+kind: function
+name: upload_blob
+exported: true
+signature: upload_blob(container, src, dest=basename(src), type=c("BlockBlob", "AppendBlob"),blocksize=if(type == "BlockBlob") 2^24 else 2^22,lease=NULL, put_md5=FALSE, append=FALSE, use_azcopy=FALSE)
+---
+kind: function
+name: multiupload_blob
+exported: true
+signature: multiupload_blob(container, src, dest, recursive=FALSE, type=c("BlockBlob", "AppendBlob"),blocksize=if(type == "BlockBlob") 2^24 else 2^22,lease=NULL, put_md5=FALSE, append=FALSE, use_azcopy=FALSE,max_concurrent_transfers=10)
+---
+kind: function
+name: download_blob
+exported: true
+signature: download_blob(container, src, dest=basename(src), blocksize=2^24, overwrite=FALSE, lease=NULL,check_md5=FALSE, use_azcopy=FALSE, snapshot=NULL, version=NULL)
+---
+kind: function
+name: multidownload_blob
+exported: true
+signature: multidownload_blob(container, src, dest, recursive=FALSE, blocksize=2^24, overwrite=FALSE, lease=NULL,check_md5=FALSE, use_azcopy=FALSE,max_concurrent_transfers=10)
+---
+kind: function
+name: delete_blob
+exported: true
+signature: delete_blob(container, blob, confirm=TRUE)
+---
+kind: function
+name: create_blob_dir
+exported: true
+signature: create_blob_dir(container, dir)
+---
+kind: function
+name: delete_blob_dir
+exported: true
+signature: delete_blob_dir(container, dir, recursive=FALSE, confirm=TRUE)
+---
+kind: function
+name: blob_exists
+exported: true
+signature: blob_exists(container, blob)
+---
+kind: function
+name: blob_dir_exists
+exported: true
+signature: blob_dir_exists(container, dir)
+---
+kind: function
+name: get_account_sas
+exported: true
+signature: get_account_sas(key=self$list_keys()[1], start=NULL, expiry=NULL, services="bqtf", permissions="rl",resource_types="sco", ip=NULL, protocol=NULL)
+---
+kind: function
+name: get_user_delegation_key
+exported: true
+signature: get_user_delegation_key(token=self$token, key_start=NULL, key_expiry=NULL)
+---
+kind: function
+name: revoke_user_delegation_keys
+exported: true
+signature: revoke_user_delegation_keys()
+---
+kind: function
+name: get_user_delegation_sas
+exported: true
+signature: get_user_delegation_sas(key, resource, start=NULL, expiry=NULL, permissions="rl",resource_type="c", ip=NULL, protocol=NULL, snapshot_time=NULL)
+---
+kind: function
+name: get_service_sas
+exported: true
+signature: get_service_sas(key=self$list_keys()[1], resource, service, start=NULL, expiry=NULL, permissions="r",resource_type=NULL, ip=NULL, protocol=NULL, policy=NULL, snapshot_time=NULL, directory_depth=NULL)
+---
+kind: function
+name: get_storage_metadata
+exported: true
+signature: get_storage_metadata(object, ...)
+---
+kind: function
+name: set_storage_metadata
+exported: true
+signature: set_storage_metadata(object, ...)
+---
+kind: function
+name: sign_request
+exported: true
+signature: sign_request(endpoint, ...)
+arguments:
+  '...': Further arguments to pass to individual methods.
+  endpoint: An endpoint object.
+returns: A named list of request headers. One of these should be the Authorization header containing the request signature.
+---
+kind: function
+name: get_account_sas
+exported: true
+signature: get_account_sas(account, ...)
+---
+kind: function
+name: get_user_delegation_key
+exported: true
+signature: get_user_delegation_key(account, ...)
+---
+kind: function
+name: revoke_user_delegation_keys
+exported: true
+signature: revoke_user_delegation_keys(account)
+---
+kind: function
+name: get_user_delegation_sas
+exported: true
+signature: get_user_delegation_sas(account, ...)
+---
+kind: function
+name: get_service_sas
+exported: true
+signature: get_service_sas(account, ...)
+---
+kind: function
+name: create_blob_snapshot
+exported: true
+signature: create_blob_snapshot(container, blob, ...)
+---
+kind: function
+name: list_blob_snapshots
+exported: true
+signature: list_blob_snapshots(container, blob)
+---
+kind: function
+name: delete_blob_snapshot
+exported: true
+signature: delete_blob_snapshot(container, blob, snapshot, confirm=TRUE)
+---
+kind: function
+name: copy_url_to_storage
+exported: true
+signature: copy_url_to_storage(container, src, dest, ...)
+---
+kind: function
+name: multicopy_url_to_storage
+exported: true
+signature: multicopy_url_to_storage(container, src, dest, ...)
+---
+kind: function
+name: copy_url_to_blob
+exported: true
+signature: copy_url_to_blob(container, src, dest, lease=NULL, async=FALSE, auth_header=NULL)
+---
+kind: function
+name: multicopy_url_to_blob
+exported: true
+signature: multicopy_url_to_blob(container, src, dest, lease=NULL, async=FALSE, max_concurrent_transfers=10,auth_header=NULL)
+---
+kind: function
+name: acquire_lease
+exported: true
+signature: acquire_lease(container, blob="", duration=60, lease=NULL)
+---
+kind: function
+name: break_lease
+exported: true
+signature: break_lease(container, blob="", period=NULL)
+---
+kind: function
+name: release_lease
+exported: true
+signature: release_lease(container, blob="", lease)
+---
+kind: function
+name: renew_lease
+exported: true
+signature: renew_lease(container, blob="", lease)
+---
+kind: function
+name: change_lease
+exported: true
+signature: change_lease(container, blob="", lease, new_lease)
